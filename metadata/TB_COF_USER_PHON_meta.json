@@ -1,0 +1,105 @@
+{
+    "table_name": "TB_COF_USER_PHON",
+    "schema": "dbo",
+    "columns": [
+        {
+            "name": "verification_id",
+            "type": "int",
+            "primary_key": true,
+            "autoincrement": true,
+            "nullable": false
+        },
+        {
+            "name": "phone_number",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "phone_number",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "verification_code",
+            "type": "varchar(6)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "purpose",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "purpose",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "is_verified",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "is_verified",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "attempts_count",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "expires_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "verified_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "created_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        }
+    ],
+    "procedures": {
+        "get_all": "PRC_TB_COF_USER_PHON_GET_ALL",
+        "get_by_id": "PRC_TB_COF_USER_PHON_GET_BY_ID",
+        "create": "PRC_TB_COF_USER_PHON_INSERT",
+        "update": "PRC_TB_COF_USER_PHON_UPDATE",
+        "delete": "PRC_TB_COF_USER_PHON_DELETE"
+    },
+    "description": "Auto-generated metadata for dbo.TB_COF_USER_PHON"
+}

@@ -1,0 +1,93 @@
+name: Deploy Test Backend 8886 (KSTD)
+
+on:
+  push:
+    branches: ["master"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      SSH_HOST: 210.217.42.139
+      SSH_PORT: 8880
+      SSH_USER: jssadmin
+      APP_DIR: /home/jssadmin/8886_TestBackEnd
+      PM2_NAME: test-backend-8886
+      APP_PORT: 8886
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup SSH key
+        shell: bash
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY_B64 }}" | base64 -d > ~/.ssh/id_rsa
+          sed -i 's/\r$//' ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p "${SSH_PORT}" "${SSH_HOST}" >> ~/.ssh/known_hosts
+
+      - name: Debug repo files (runner)
+        shell: bash
+        run: |
+          set -e
+          echo "Runner pwd: $(pwd)"
+          ls -al
+          test -f requirements.txt && echo "✅ requirements.txt exists in repo" || (echo "❌ requirements.txt NOT in repo root" && exit 1)
+
+      - name: Rsync backend to server
+        shell: bash
+        run: |
+          set -e
+          rsync -avz --delete \
+            --exclude ".venv" \
+            --exclude ".env" \
+            --exclude "__pycache__" \
+            --exclude ".git" \
+            --exclude ".idea" \
+            --exclude ".github" \
+            -e "ssh -p ${SSH_PORT} -i ~/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            ./ \
+            ${SSH_USER}@${SSH_HOST}:${APP_DIR}/
+
+      - name: Debug server files (after rsync)
+        shell: bash
+        run: |
+          set -e
+          ssh -p ${SSH_PORT} -i ~/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            ${SSH_USER}@${SSH_HOST} "ls -al ${APP_DIR}; echo '---'; test -f ${APP_DIR}/requirements.txt && echo '✅ requirements.txt on server' || (echo '❌ requirements.txt missing on server' && exit 1)"
+
+      - name: Install deps & Restart PM2
+        shell: bash
+        run: |
+          set -e
+          ssh -p ${SSH_PORT} -i ~/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+          ${SSH_USER}@${SSH_HOST} "bash -lc '
+            set -e
+            cd ${APP_DIR}
+
+            if [ ! -d .venv ]; then
+              python3 -m venv .venv
+            fi
+
+            .venv/bin/python -m pip install --upgrade pip
+            .venv/bin/python -m pip install -r requirements.txt
+
+            if ! command -v pm2 >/dev/null 2>&1; then
+              sudo npm i -g pm2
+            fi
+
+            if pm2 list | grep -q \"${PM2_NAME}\"; then
+              pm2 restart ${PM2_NAME} --update-env
+            else
+              pm2 start .venv/bin/python \
+                --name ${PM2_NAME} \
+                -- -m uvicorn app.main:app --host 0.0.0.0 --port ${APP_PORT}
+            fi
+
+            pm2 save
+            pm2 ls
+          '"

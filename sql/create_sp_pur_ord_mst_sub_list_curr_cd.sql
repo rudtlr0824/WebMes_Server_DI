@@ -1,0 +1,51 @@
+USE KSTD;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_PUR_ORD_MST_SUB_LIST
+    @CHNL_CD    NVARCHAR(10),
+    @PUR_ORD_NO NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT T1.CHNL_CD AS CHNL_CD
+         , T1.PUR_ORD_NO
+         , T1.PUR_CO_CD
+         , T2.CO_NM
+         , T1.AREA_CD
+         , dbo.CD_SYS_CLSS_FNC(T1.CHNL_CD, 'L-002', T1.AREA_CD) AS AREA_NM
+         , CONVERT(VARCHAR, T1.PUR_DT, 23) AS PUR_DT
+         , T1.PUR_ITM_CD
+         , dbo.CD_SYS_CLSS_FNC(T1.CHNL_CD, 'S-054', T1.PUR_ITM_CD) AS PUR_ITM_NM
+         , CONVERT(VARCHAR, T1.PUR_DUE_DT, 23) AS PUR_DUE_DT
+         , T1.PUR_CLZ_FLG
+         , T1.PUR_RMK
+         , T1.PUR_NM
+         , T1.PUR_CTRT_NM
+         , T1.PY_GV_CNDTN
+         , T1.PUR_N1ST_CD
+         , dbo.CD_SYS_CLSS_FNC(T1.CHNL_CD, 'L-111', T1.PUR_N1ST_CD) AS PUR_N1ST_NM
+         , T1.PUR_N2ND_CD
+         , dbo.CD_SYS_CLSS_FNC(T1.CHNL_CD, 'S-053', T1.PUR_N2ND_CD) AS PUR_N2ND_NM
+         , T1.PUR_DOC_FILE_NM
+         , T1.PUR_DOC_FILE
+         , T1.CRE_USR_ID
+         , dbo.USR_NM_FNC(T1.CHNL_CD, T1.CRE_USR_ID) AS CRE_USR_NM
+         , CONVERT(VARCHAR, T1.CRE_DT, 121) AS CRE_DT
+         , T1.UPD_USR_ID
+         , (SELECT CONVERT(VARCHAR, X.UPD_DT, 121)
+              FROM TB_PUR_ORD_DTL X
+             WHERE X.CHNL_CD    = T1.CHNL_CD
+               AND X.PUR_ORD_NO = T1.PUR_ORD_NO
+               AND X.PUR_ORD_SEQ = (SELECT MAX(Y.PUR_ORD_SEQ) FROM TB_PUR_ORD_DTL Y WHERE Y.PUR_ORD_NO = T1.PUR_ORD_NO)
+           ) AS UPD_DT
+         , T2.HDQTR_PHN_NO
+         , COALESCE(T1.CURR_CD, 'KRW') AS CURR_CD
+      FROM TB_PUR_ORD    T1
+         , TB_CD_CO      T2
+     WHERE T1.CHNL_CD    = @CHNL_CD
+       AND T1.CHNL_CD    = T2.CHNL_CD
+       AND T1.PUR_CO_CD  = T2.CO_NO
+       AND T1.PUR_ORD_NO = @PUR_ORD_NO;
+END
+GO

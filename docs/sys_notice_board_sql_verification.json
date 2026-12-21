@@ -1,0 +1,394 @@
+{
+  "verified_on": "2026-10-23",
+  "channel": "C250915-SY",
+  "mode": "sql",
+  "preflight": {
+    "database_name": "KSTD",
+    "server_name": "WIN-FTAR0QLUFKD\\JSS",
+    "login_name": "gsdb",
+    "database_user": "dbo",
+    "procedures": [
+      {
+        "name": "SP_SYS_NTC_INSERT",
+        "definition": "CREATE PROCEDURE [dbo].[SP_SYS_NTC_INSERT]\r\n@CHNL_CD varchar(50), @TIT_DESC nvarchar(200), @SUBJ_DESC nvarchar(MAX), @FILE_NM nvarchar(200), @NTC_FILE varbinary(MAX), @LOGIN_USR_ID varchar(50), @NTC_CD varchar(1) = 'A'\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    INSERT INTO TB_SYS_NTC (\r\n          CHNL_CD\r\n        , NTC_CD\r\n        -- ❌ NTC_NO 제거 (IDENTITY)\r\n        , NTC_SEQ\r\n        , TIT_DESC\r\n        , SUBJ_DESC\r\n        , FILE_NM\r\n        , NTC_FILE\r\n        , CRE_USR_ID\r\n        , CRE_DT\r\n        , UPD_USR_ID\r\n        , UPD_DT\r\n    )\r\n    VALUES (\r\n          @CHNL_CD\r\n        , @NTC_CD\r\n        , '1'\r\n        , @TIT_DESC\r\n        , @SUBJ_DESC\r\n        , @FILE_NM\r\n        , @NTC_FILE\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n    );\r\n    /* 방금 등록된 공지사항 번호 반환 */\r\nSELECT CAST(SCOPE_IDENTITY() AS INT) AS NTC_NO;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@TIT_DESC",
+            "type_name": "nvarchar",
+            "max_length": 400,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@SUBJ_DESC",
+            "type_name": "nvarchar",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@FILE_NM",
+            "type_name": "nvarchar",
+            "max_length": 400,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_FILE",
+            "type_name": "varbinary",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@LOGIN_USR_ID",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_DETAIL",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_DETAIL\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_NO  VARCHAR(200),\r\n    @NTC_CD VARCHAR(1) = 'A'\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    SELECT\r\n          (SELECT X.USR_N1ST_NM\r\n             FROM dbo.TB_SYS_USR AS X\r\n            WHERE X.CHNL_CD = T1.CHNL_CD\r\n              AND X.USR_ID = T1.CRE_USR_ID\r\n          ) AS CRE_USR_NM\r\n        , CONVERT(VARCHAR, T1.CRE_DT, 23) AS CRE_DT\r\n        , CONVERT(VARCHAR, T1.UPD_DT, 23) AS UPD_DT\r\n        , T1.SUBJ_DESC\r\n        , T1.FILE_NM\r\n        , CASE\r\n              WHEN T1.NTC_FILE IS NOT NULL\r\n               AND DATALENGTH(T1.NTC_FILE) > 0\r\n              THEN 1\r\n              ELSE 0\r\n          END AS HAS_FILE\r\n    FROM dbo.TB_SYS_NTC AS T1\r\n    WHERE T1.CHNL_CD = @CHNL_CD\r\n      AND T1.NTC_CD = @NTC_CD\r\n      AND T1.NTC_NO = @NTC_NO\r\n      AND T1.NTC_SEQ = 1;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "varchar",
+            "max_length": 200,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_UPDATE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_UPDATE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_NO      INT,\r\n    @TIT_DESC    NVARCHAR(200),\r\n    @SUBJ_DESC   NVARCHAR(MAX),\r\n    @UPD_USR_ID  VARCHAR(50),\r\n    @NTC_CD VARCHAR(1) = 'A'\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    UPDATE TB_SYS_NTC\r\n       SET TIT_DESC   = @TIT_DESC      -- 공지사항 제목\r\n         , SUBJ_DESC  = @SUBJ_DESC     -- 공지사항 내용\r\n         , UPD_USR_ID = @UPD_USR_ID    -- 수정자\r\n         , UPD_DT     = GETDATE()      -- 수정일\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = @NTC_CD\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = '1';              -- 고정값\r\n    SELECT @@ROWCOUNT AS AFFECTED_ROWS;\r\nEND",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "int",
+            "max_length": 4,
+            "precision": 10,
+            "scale": 0
+          },
+          {
+            "name": "@TIT_DESC",
+            "type_name": "nvarchar",
+            "max_length": 400,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@SUBJ_DESC",
+            "type_name": "nvarchar",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@UPD_USR_ID",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_DELETE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_DELETE\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_NO  INT,\r\n    @NTC_CD VARCHAR(1) = 'A'\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    DELETE FROM TB_SYS_NTC\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = @NTC_CD      -- 공지사항/게시판 대상 유형\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = '1';     -- 고정값\r\n    SELECT @@ROWCOUNT AS AFFECTED_ROWS;\r\nEND",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "int",
+            "max_length": 4,
+            "precision": 10,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_LIST",
+        "definition": "-- Omitted boundaries mean an open interval; request list uses a separate procedure.\r\nCREATE PROCEDURE dbo.SP_SYS_NTC_LIST\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_CD  CHAR(1),\r\n    @FM_DT   DATETIME,\r\n    @TO_DT   DATETIME\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n        ROW_NUMBER() OVER (ORDER BY CRE_DT DESC) AS RN,\r\n        TIT_DESC,\r\n        CONVERT(VARCHAR, CRE_DT, 23) AS CRE_DT,\r\n        NTC_NO\r\n    FROM TB_SYS_NTC\r\n    WHERE CHNL_CD = @CHNL_CD\r\n      AND NTC_CD  = @NTC_CD\r\n      AND (@FM_DT IS NULL OR CRE_DT >= DATEADD(DAY, DATEDIFF(DAY, 0, @FM_DT), 0))\r\n      AND (@TO_DT IS NULL OR CRE_DT < DATEADD(DAY, DATEDIFF(DAY, 0, @TO_DT) + 1, 0));\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "char",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@FM_DT",
+            "type_name": "datetime",
+            "max_length": 8,
+            "precision": 23,
+            "scale": 3
+          },
+          {
+            "name": "@TO_DT",
+            "type_name": "datetime",
+            "max_length": 8,
+            "precision": 23,
+            "scale": 3
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_FILE_UPDATE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_UPDATE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_CD      VARCHAR(1),\r\n    @NTC_NO      NUMERIC(8, 0),\r\n    @NTC_SEQ     NUMERIC(3, 0),\r\n    @FILE_NM     VARCHAR(500),\r\n    @NTC_FILE    VARBINARY(MAX),\r\n    @UPD_USR_ID  VARCHAR(20)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n    SET XACT_ABORT ON;\r\n\r\n    IF @NTC_CD NOT IN ('A', 'B', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    BEGIN TRY\r\n        BEGIN TRANSACTION;\r\n\r\n        UPDATE dbo.TB_SYS_NTC\r\n           SET FILE_NM     = @FILE_NM\r\n             , NTC_FILE    = @NTC_FILE\r\n             , UPD_USR_ID  = @UPD_USR_ID\r\n             , UPD_DT      = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND NTC_CD  = @NTC_CD\r\n           AND NTC_NO  = @NTC_NO\r\n           AND NTC_SEQ = @NTC_SEQ;\r\n\r\n        DECLARE @AFFECTED_ROWS INT = @@ROWCOUNT;\r\n\r\n        COMMIT TRANSACTION;\r\n\r\n        SELECT @AFFECTED_ROWS AS AFFECTED_ROWS;\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF XACT_STATE() <> 0\r\n            ROLLBACK TRANSACTION;\r\n        THROW;\r\n    END CATCH;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_SEQ",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "@FILE_NM",
+            "type_name": "varchar",
+            "max_length": 500,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_FILE",
+            "type_name": "varbinary",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@UPD_USR_ID",
+            "type_name": "varchar",
+            "max_length": 20,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_FILE_DELETE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DELETE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_CD      VARCHAR(1),\r\n    @NTC_NO      NUMERIC(8, 0),\r\n    @NTC_SEQ     NUMERIC(3, 0),\r\n    @UPD_USR_ID  VARCHAR(20)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n    SET XACT_ABORT ON;\r\n\r\n    IF @NTC_CD NOT IN ('A', 'B', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    BEGIN TRY\r\n        BEGIN TRANSACTION;\r\n\r\n        UPDATE dbo.TB_SYS_NTC\r\n           SET FILE_NM     = NULL\r\n             , NTC_FILE    = NULL\r\n             , UPD_USR_ID  = @UPD_USR_ID\r\n             , UPD_DT      = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND NTC_CD  = @NTC_CD\r\n           AND NTC_NO  = @NTC_NO\r\n           AND NTC_SEQ = @NTC_SEQ\r\n           AND NTC_FILE IS NOT NULL\r\n           AND DATALENGTH(NTC_FILE) > 0;\r\n\r\n        DECLARE @AFFECTED_ROWS INT = @@ROWCOUNT;\r\n\r\n        COMMIT TRANSACTION;\r\n\r\n        SELECT @AFFECTED_ROWS AS AFFECTED_ROWS;\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF XACT_STATE() <> 0\r\n            ROLLBACK TRANSACTION;\r\n        THROW;\r\n    END CATCH;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_SEQ",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "@UPD_USR_ID",
+            "type_name": "varchar",
+            "max_length": 20,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_FILE_DOWNLOAD",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DOWNLOAD\r\n(\r\n    @CHNL_CD  VARCHAR(50),\r\n    @NTC_CD   VARCHAR(1),\r\n    @NTC_NO   NUMERIC(8, 0),\r\n    @NTC_SEQ  NUMERIC(3, 0)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD NOT IN ('A', 'B', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    SELECT FILE_NM\r\n         , NTC_FILE\r\n      FROM dbo.TB_SYS_NTC\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = @NTC_CD\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = @NTC_SEQ;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_SEQ",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      }
+    ],
+    "triggers": [],
+    "test_user": [
+      {
+        "USR_ID": "SY",
+        "USR_N1ST_NM": "시스템관리자"
+      }
+    ],
+    "counts": [
+      {
+        "NTC_CD": "A",
+        "row_count": 26
+      },
+      {
+        "NTC_CD": "B",
+        "row_count": 19
+      }
+    ],
+    "identity": "458",
+    "table_fingerprint": "e225bf6f70e61bd309a0036666c74a54223570196079cfdf199a70c00a40745e",
+    "request_definitions_unchanged": true
+  },
+  "spid": 73,
+  "result_sets": [
+    [
+      {
+        "NTC_NO": 459
+      }
+    ],
+    [
+      {
+        "NTC_NO": 460
+      }
+    ],
+    [
+      {
+        "result": "ROLLBACK_OK",
+        "a_number": 459,
+        "c_number": 460,
+        "marker": "NOTICE_REVIEW_0F20DE876F6541ED8E733819DAA85559"
+      }
+    ]
+  ],
+  "final_transaction": [
+    0,
+    0
+  ],
+  "success": true,
+  "after_fingerprint": "e225bf6f70e61bd309a0036666c74a54223570196079cfdf199a70c00a40745e",
+  "existing_data_unchanged": true,
+  "residual_count": 0,
+  "separate_connection_spid": 151,
+  "definitions_after_unchanged": true,
+  "identity_after": "460"
+}

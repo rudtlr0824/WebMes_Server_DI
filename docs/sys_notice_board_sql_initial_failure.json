@@ -1,0 +1,27 @@
+{
+  "phase": "initial_sql_fixture_failure",
+  "error": "SQL 515: missing UPD_USR_ID in collision fixture; diagnostic StopIteration corrected",
+  "existing_data_unchanged": true,
+  "before_identity": "456",
+  "after_identity": "458",
+  "before_counts": [
+    {
+      "NTC_CD": "A",
+      "row_count": 26
+    },
+    {
+      "NTC_CD": "B",
+      "row_count": 19
+    }
+  ],
+  "after_counts": [
+    {
+      "NTC_CD": "A",
+      "row_count": 26
+    },
+    {
+      "NTC_CD": "B",
+      "row_count": 19
+    }
+  ]
+}

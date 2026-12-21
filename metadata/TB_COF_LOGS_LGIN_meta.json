@@ -1,0 +1,147 @@
+{
+    "table_name": "TB_COF_LOGS_LGIN",
+    "schema": "dbo",
+    "columns": [
+        {
+            "name": "attempt_id",
+            "type": "int",
+            "primary_key": true,
+            "autoincrement": true,
+            "nullable": false
+        },
+        {
+            "name": "email_or_phone",
+            "type": "nvarchar(510)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "masked_identifier",
+            "type": "nvarchar(510)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "ip_address",
+            "type": "varchar(45)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "user_agent",
+            "type": "ntext",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "login_method",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "success",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "success",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "success",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "failure_reason",
+            "type": "nvarchar(1000)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "failure_code",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "required_fields_missing",
+            "type": "nvarchar(1000)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "user_status",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "session_info",
+            "type": "nvarchar(1000)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "attempted_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "attempted_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "attempted_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        }
+    ],
+    "procedures": {
+        "get_all": "PRC_TB_COF_LOGS_LGIN_GET_ALL",
+        "get_by_id": "PRC_TB_COF_LOGS_LGIN_GET_BY_ID",
+        "create": "PRC_TB_COF_LOGS_LGIN_INSERT",
+        "update": "PRC_TB_COF_LOGS_LGIN_UPDATE",
+        "delete": "PRC_TB_COF_LOGS_LGIN_DELETE"
+    },
+    "description": "Auto-generated metadata for dbo.TB_COF_LOGS_LGIN"
+}

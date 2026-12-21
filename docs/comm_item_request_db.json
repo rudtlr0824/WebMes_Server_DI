@@ -1,0 +1,892 @@
+{
+  "checked_at_utc": "2026-10-28T02:39:04.178838+00:00",
+  "database": "KSTD",
+  "view_definition": 1,
+  "requested_procedures": [
+    {
+      "name": "SP_COMM_ITM_RQST_LIST",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_LIST\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 의뢰 마스터 목록 조회\r\n\r\n   [조회 조건]\r\n   1. CHNL_CD : 로그인 채널\r\n   2. FM_DT   : 청구일자 시작일\r\n   3. TO_DT   : 청구일자 종료일\r\n   4. SEARCH  : 청구번호 / 요청부서 / 요청자 검색\r\n\r\n   [비고]\r\n   - 날짜 미입력 시 전체 기간 조회\r\n   - 요청부서명 및 요청자명은 관련 마스터 확인 후 추가\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_LIST\r\n      @CHNL_CD VARCHAR(50)\r\n    , @FM_DT   VARCHAR(10) = NULL\r\n    , @TO_DT   VARCHAR(10) = NULL\r\n    , @SEARCH  VARCHAR(200) = NULL\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ST_DT DATE = TRY_CONVERT(DATE, NULLIF(@FM_DT, ''));\r\n    DECLARE @ED_DT DATE = TRY_CONVERT(DATE, NULLIF(@TO_DT, ''));\r\n\r\n    /* 날짜 형식 및 기간 검증 */\r\n    IF (NULLIF(@FM_DT, '') IS NOT NULL AND @ST_DT IS NULL)\r\n       OR (NULLIF(@TO_DT, '') IS NOT NULL AND @ED_DT IS NULL)\r\n       OR (@ST_DT IS NOT NULL AND @ED_DT IS NOT NULL AND @ST_DT > @ED_DT)\r\n    BEGIN\r\n        RAISERROR(N'청구일자 조회기간이 올바르지 않습니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    SELECT ROW_NUMBER() OVER (ORDER BY T1.RQST_DT DESC, T1.RQST_ITM_NO DESC) AS RN\r\n         , T1.CHNL_CD\r\n         , T1.RQST_ITM_NO\r\n         , CONVERT(VARCHAR(10), T1.RQST_DT, 23) AS RQST_DT\r\n         , T1.RQST_DEPT_ID\r\n         , T1.RQST_USR_ID\r\n         , T1.CRE_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.CRE_DT, 120) AS CRE_DT\r\n         , T1.UPD_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.UPD_DT, 120) AS UPD_DT\r\n      FROM dbo.TB_COMM_ITM_RQST T1\r\n     WHERE T1.CHNL_CD = @CHNL_CD\r\n       AND (@ST_DT IS NULL OR T1.RQST_DT >= @ST_DT)\r\n       AND (@ED_DT IS NULL OR T1.RQST_DT < DATEADD(DAY, 1, @ED_DT))\r\n       AND (NULLIF(@SEARCH, '') IS NULL\r\n         OR T1.RQST_ITM_NO LIKE '%' + @SEARCH + '%'\r\n         OR T1.RQST_DEPT_ID LIKE '%' + @SEARCH + '%'\r\n         OR T1.RQST_USR_ID LIKE '%' + @SEARCH + '%')\r\n     ORDER BY T1.RQST_DT DESC, T1.RQST_ITM_NO DESC;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@FM_DT",
+          "type": "varchar",
+          "max_length": 10,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@TO_DT",
+          "type": "varchar",
+          "max_length": 10,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@SEARCH",
+          "type": "varchar",
+          "max_length": 200,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_DTL_LIST",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_LIST\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 청구서번호별 자재청구 품목 상세 조회\r\n\r\n   [조회 조건]\r\n   1. CHNL_CD     : 로그인 채널\r\n   2. RQST_ITM_NO : 청구서번호\r\n\r\n   [업무 규칙]\r\n   - 불출수량 >= 1 : 수정 및 삭제 불가\r\n   - 불출수량 0/NULL : 수정 및 삭제 가능\r\n   - 불출수량은 화면에서 조회만 가능\r\n\r\n   [조회 내용]\r\n   - 청구 상세 정보\r\n   - 품목명 및 규격\r\n   - 요청부서 및 요청자\r\n   - 수정·삭제 가능 여부\r\n\r\n   ※ 단위명은 품목마스터 컬럼 확인 후 보완\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_LIST\r\n      @CHNL_CD     VARCHAR(50)\r\n    , @RQST_ITM_NO VARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT ROW_NUMBER() OVER (ORDER BY T1.RQST_ITM_SEQ) AS RN\r\n         , T1.CHNL_CD\r\n         , T1.RQST_ITM_NO\r\n         , T1.RQST_ITM_SEQ\r\n         , T1.RQST_ITM_CD\r\n         , T2.ITM_NM\r\n         , T2.UOM_CD      \r\n         , T2.ITM_SZ_NM\r\n         , T1.RQST_ITM_QTY\r\n         , T1.RQST_ITM_RSN\r\n         , T1.RQST_ITM_RMK\r\n         , ISNULL(T1.RQST_OUT_QTY, 0) AS RQST_OUT_QTY\r\n         , CASE WHEN ISNULL(T1.RQST_OUT_QTY, 0) >= 1 THEN 'N' ELSE 'Y' END AS EDITABLE_FLG\r\n         , T3.RQST_DEPT_ID\r\n         , T3.RQST_USR_ID\r\n         , T1.CRE_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.CRE_DT, 120) AS CRE_DT\r\n         , T1.UPD_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.UPD_DT, 120) AS UPD_DT\r\n      FROM dbo.TB_COMM_ITM_RQST_DTL T1\r\n      LEFT JOIN dbo.TB_CD_ITM T2 ON T2.CHNL_CD = T1.CHNL_CD AND T2.ITM_CD = T1.RQST_ITM_CD\r\n      INNER JOIN dbo.TB_COMM_ITM_RQST T3 ON T3.CHNL_CD = T1.CHNL_CD AND T3.RQST_ITM_NO = T1.RQST_ITM_NO\r\n     WHERE T1.CHNL_CD = @CHNL_CD\r\n       AND T1.RQST_ITM_NO = @RQST_ITM_NO\r\n     ORDER BY T1.RQST_ITM_SEQ;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_NO",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_INSERT",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_INSERT\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 의뢰 마스터 등록\r\n\r\n   [청구번호 생성]\r\n   DO + YYMMDD + '-' + 4자리 순번\r\n   예 : DO261028-0001\r\n\r\n   [업무 규칙]\r\n   - 채널 및 청구일자별 순번 관리\r\n   - 요청부서/요청자는 화면에서 선택한 값 저장\r\n   - 등록자는 실제 로그인 사용자\r\n   - 동일 채널·일자 동시 등록 시 중복 방지\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_INSERT\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_DT       DATE\r\n    , @RQST_DEPT_ID  VARCHAR(50)\r\n    , @RQST_USR_ID   VARCHAR(50)\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @RQST_ITM_NO VARCHAR(50);\r\n    DECLARE @PREFIX VARCHAR(20);\r\n    DECLARE @NEXT_SEQ INT;\r\n    DECLARE @LOCK_RESULT INT;\r\n    DECLARE @LOCK_RESOURCE NVARCHAR(255);\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n\r\n    IF @RQST_DT IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'청구일자, 채널코드, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    SET @PREFIX = 'DO' + CONVERT(CHAR(6), @RQST_DT, 12) + '-';\r\n    SET @LOCK_RESOURCE = N'COMM_ITM_RQST_' + @CHNL_CD + N'_' + @PREFIX;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 기존 트랜잭션이 있으면 SAVEPOINT 사용 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_INS;\r\n\r\n        /* 채널 및 청구일자별 채번 잠금 */\r\n        EXEC @LOCK_RESULT = sys.sp_getapplock\r\n              @Resource = @LOCK_RESOURCE\r\n            , @LockMode = 'Exclusive'\r\n            , @LockOwner = 'Transaction'\r\n            , @LockTimeout = 10000;\r\n\r\n        IF @LOCK_RESULT < 0\r\n        BEGIN\r\n            RAISERROR(N'청구번호 채번 잠금에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 해당 채널·일자의 마지막 번호 조회 */\r\n        SELECT @NEXT_SEQ = ISNULL(MAX(TRY_CONVERT(INT, RIGHT(RQST_ITM_NO, 4))), 0) + 1\r\n          FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO LIKE @PREFIX + '[0-9][0-9][0-9][0-9]'\r\n           AND LEN(RQST_ITM_NO) = LEN(@PREFIX) + 4;\r\n\r\n        IF @NEXT_SEQ > 9999\r\n        BEGIN\r\n            RAISERROR(N'해당 날짜의 청구번호가 최대 순번을 초과했습니다.', 16, 1);\r\n        END;\r\n\r\n        SET @RQST_ITM_NO = @PREFIX + RIGHT('0000' + CONVERT(VARCHAR(10), @NEXT_SEQ), 4);\r\n\r\n        /* 청구서 마스터 등록 */\r\n        INSERT INTO dbo.TB_COMM_ITM_RQST\r\n        (\r\n              CHNL_CD\r\n            , RQST_ITM_NO\r\n            , RQST_DT\r\n            , RQST_DEPT_ID\r\n            , RQST_USR_ID\r\n            , CRE_USR_ID\r\n            , CRE_DT\r\n            , UPD_USR_ID\r\n            , UPD_DT\r\n        )\r\n        VALUES\r\n        (\r\n              @CHNL_CD\r\n            , @RQST_ITM_NO\r\n            , @RQST_DT\r\n            , @RQST_DEPT_ID\r\n            , @RQST_USR_ID\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n        );\r\n\r\n        /* 프로시저가 시작한 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구서가 등록되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_INS;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_DT",
+          "type": "date",
+          "max_length": 3,
+          "precision": 10,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_DEPT_ID",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_USR_ID",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@LOGIN_USR_ID",
+          "type": "varchar",
+          "max_length": 20,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_DTL_INSERT",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_INSERT\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 의뢰 상세 품목 등록\r\n\r\n   [업무 규칙]\r\n   1. 기존 마스터 청구번호에 상세 품목 등록\r\n   2. 청구번호별 RQST_ITM_SEQ 자동 생성\r\n   3. 요청수량은 0보다 커야 함\r\n   4. 신규 등록 시 RQST_OUT_QTY = 0\r\n   5. 등록자 및 수정자는 로그인 사용자\r\n   6. 동일 청구번호의 동시 등록 시 순번 중복 방지\r\n   7. 외부 트랜잭션 존재 시 해당 트랜잭션 유지\r\n\r\n   [주의]\r\n   - 실제 자재불출 및 재고 차감은 수행하지 않음\r\n   - 불출수량은 등록 API에서 입력받지 않음\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_INSERT\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_ITM_CD   VARCHAR(50)\r\n    , @RQST_ITM_QTY  NUMERIC(25,13)\r\n    , @RQST_ITM_RSN  VARCHAR(500) = NULL\r\n    , @RQST_ITM_RMK  VARCHAR(500) = NULL\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @RQST_ITM_SEQ NUMERIC(3,0);\r\n    DECLARE @NEXT_SEQ INT;\r\n    DECLARE @LOCK_RESULT INT;\r\n    DECLARE @LOCK_RESOURCE NVARCHAR(255);\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널, 청구번호, 품번, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    IF @RQST_ITM_QTY IS NULL OR @RQST_ITM_QTY <= 0\r\n    BEGIN\r\n        RAISERROR(N'청구수량은 0보다 커야 합니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    SET @LOCK_RESOURCE = N'COMM_ITM_RQST_DTL_' + @CHNL_CD + N'_' + @RQST_ITM_NO;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 외부 트랜잭션이 없으면 직접 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DTL_INS;\r\n\r\n        /* 동일 청구번호 상세 순번 채번 잠금 */\r\n        EXEC @LOCK_RESULT = sys.sp_getapplock\r\n              @Resource = @LOCK_RESOURCE\r\n            , @LockMode = 'Exclusive'\r\n            , @LockOwner = 'Transaction'\r\n            , @LockTimeout = 10000;\r\n\r\n        IF @LOCK_RESULT < 0\r\n            RAISERROR(N'청구상세 순번 채번 잠금에 실패했습니다.', 16, 1);\r\n\r\n        /* 청구서 마스터 존재 확인 */\r\n        IF NOT EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'해당 청구번호의 마스터 데이터가 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 청구번호 내 다음 상세 순번 생성 */\r\n        SELECT @NEXT_SEQ = ISNULL(MAX(CONVERT(INT, RQST_ITM_SEQ)), 0) + 1\r\n          FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO;\r\n\r\n        /* NUMERIC(3,0) 최대 999 */\r\n        IF @NEXT_SEQ > 999\r\n        BEGIN\r\n            RAISERROR(N'청구상세 순번은 최대 999번까지 등록할 수 있습니다.', 16, 1);\r\n        END;\r\n\r\n        SET @RQST_ITM_SEQ = @NEXT_SEQ;\r\n\r\n        /* 상세 품목 등록 */\r\n        INSERT INTO dbo.TB_COMM_ITM_RQST_DTL\r\n        (\r\n              CHNL_CD\r\n            , RQST_ITM_NO\r\n            , RQST_ITM_SEQ\r\n            , RQST_ITM_CD\r\n            , RQST_ITM_QTY\r\n            , RQST_ITM_RSN\r\n            , RQST_ITM_RMK\r\n            , RQST_OUT_QTY\r\n            , CRE_USR_ID\r\n            , CRE_DT\r\n            , UPD_USR_ID\r\n            , UPD_DT\r\n        )\r\n        VALUES\r\n        (\r\n              @CHNL_CD\r\n            , @RQST_ITM_NO\r\n            , @RQST_ITM_SEQ\r\n            , @RQST_ITM_CD\r\n            , @RQST_ITM_QTY\r\n            , @RQST_ITM_RSN\r\n            , @RQST_ITM_RMK\r\n            , 0\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n        );\r\n\r\n        /* 직접 시작한 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 품목이 등록되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @RQST_ITM_SEQ AS RQST_ITM_SEQ;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DTL_INS;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_NO",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_QTY",
+          "type": "numeric",
+          "max_length": 13,
+          "precision": 25,
+          "scale": 13,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_RSN",
+          "type": "varchar",
+          "max_length": 500,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_RMK",
+          "type": "varchar",
+          "max_length": 500,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@LOGIN_USR_ID",
+          "type": "varchar",
+          "max_length": 20,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_UPDATE",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_UPDATE\r\n   메뉴       : 자재청구 의뢰등록\r\n   대상테이블 : TB_COMM_ITM_RQST\r\n\r\n   [기능]\r\n   자재청구 의뢰 마스터 정보 수정\r\n\r\n   [수정 가능]\r\n   1. RQST_DT      : 청구일자\r\n   2. RQST_DEPT_ID : 요청부서\r\n   3. RQST_USR_ID  : 요청자\r\n\r\n   [수정 불가]\r\n   1. CHNL_CD      : 채널코드\r\n   2. RQST_ITM_NO  : 청구번호\r\n   3. CRE_USR_ID   : 최초 등록자\r\n   4. CRE_DT       : 최초 등록일\r\n\r\n   [업무 규칙]\r\n   - 청구번호 존재 여부 확인\r\n   - 로그인 사용자로 수정자 저장\r\n   - 수정일자는 GETDATE() 사용\r\n   - 상세 품목 및 불출수량은 변경하지 않음\r\n   - 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n   - 정상 처리 시 실제 데이터 수정\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_UPDATE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_DT       DATE\r\n    , @RQST_DEPT_ID  VARCHAR(50)\r\n    , @RQST_USR_ID   VARCHAR(50)\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR @RQST_DT IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드, 청구번호, 청구일자, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 외부 트랜잭션이 없으면 직접 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_UPD;\r\n\r\n        /* 청구번호 존재 여부 확인 */\r\n        IF NOT EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'수정할 자재청구 의뢰정보가 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 자재청구 마스터 수정 */\r\n        UPDATE dbo.TB_COMM_ITM_RQST\r\n           SET RQST_DT = @RQST_DT\r\n             , RQST_DEPT_ID = @RQST_DEPT_ID\r\n             , RQST_USR_ID = @RQST_USR_ID\r\n             , UPD_USR_ID = @LOGIN_USR_ID\r\n             , UPD_DT = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO;\r\n\r\n        /* 프로시저 자체 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 의뢰정보가 수정되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_UPD;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_NO",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_DT",
+          "type": "date",
+          "max_length": 3,
+          "precision": 10,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_DEPT_ID",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_USR_ID",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@LOGIN_USR_ID",
+          "type": "varchar",
+          "max_length": 20,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_DTL_UPDATE",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_UPDATE\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 상세 품목 수정\r\n\r\n   [수정 가능]\r\n   1. RQST_ITM_CD  : 요청 품번\r\n   2. RQST_ITM_QTY : 요청수량\r\n   3. RQST_ITM_RSN : 청구사유\r\n   4. RQST_ITM_RMK : 비고\r\n\r\n   [업무 규칙]\r\n   1. 기존 상세 품목 존재 여부 확인\r\n   2. RQST_OUT_QTY >= 1이면 수정 금지\r\n   3. RQST_OUT_QTY = 0/NULL이면 수정 가능\r\n   4. 요청수량은 0보다 커야 함\r\n   5. 불출수량 및 최초 등록정보는 변경하지 않음\r\n   6. 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_UPDATE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_ITM_SEQ  NUMERIC(3,0)\r\n    , @RQST_ITM_CD   VARCHAR(50)\r\n    , @RQST_ITM_QTY  NUMERIC(25,13)\r\n    , @RQST_ITM_RSN  VARCHAR(500) = NULL\r\n    , @RQST_ITM_RMK  VARCHAR(500) = NULL\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n    DECLARE @RQST_OUT_QTY INT;\r\n\r\n    /* 필수값 및 수량 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR @RQST_ITM_SEQ IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널, 청구번호, 상세순번, 품번, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    IF @RQST_ITM_QTY IS NULL OR @RQST_ITM_QTY <= 0\r\n    BEGIN\r\n        RAISERROR(N'청구수량은 0보다 커야 합니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 1. 트랜잭션 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DTL_UPD;\r\n\r\n        /* 2. 대상 상세 행 잠금 및 불출수량 확인 */\r\n        SELECT @RQST_OUT_QTY = RQST_OUT_QTY\r\n          FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ;\r\n\r\n        IF @@ROWCOUNT = 0\r\n        BEGIN\r\n            RAISERROR(N'수정할 자재청구 상세 품목이 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 3. 불출된 상세 품목 수정 차단 */\r\n        IF ISNULL(@RQST_OUT_QTY, 0) >= 1\r\n        BEGIN\r\n            RAISERROR(N'이미 불출된 품목은 수정할 수 없습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 4. 상세 품목 수정 */\r\n        UPDATE dbo.TB_COMM_ITM_RQST_DTL\r\n           SET RQST_ITM_CD = @RQST_ITM_CD\r\n             , RQST_ITM_QTY = @RQST_ITM_QTY\r\n             , RQST_ITM_RSN = @RQST_ITM_RSN\r\n             , RQST_ITM_RMK = @RQST_ITM_RMK\r\n             , UPD_USR_ID = @LOGIN_USR_ID\r\n             , UPD_DT = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ\r\n           AND ISNULL(RQST_OUT_QTY, 0) < 1;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n        BEGIN\r\n            RAISERROR(N'자재청구 상세 품목 수정에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 5. 정상 처리 시 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 상세 품목이 수정되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @RQST_ITM_SEQ AS RQST_ITM_SEQ;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DTL_UPD;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_NO",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_SEQ",
+          "type": "numeric",
+          "max_length": 5,
+          "precision": 3,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_QTY",
+          "type": "numeric",
+          "max_length": 13,
+          "precision": 25,
+          "scale": 13,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_RSN",
+          "type": "varchar",
+          "max_length": 500,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_RMK",
+          "type": "varchar",
+          "max_length": 500,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@LOGIN_USR_ID",
+          "type": "varchar",
+          "max_length": 20,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_DTL_DELETE",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_DELETE\r\n   메뉴       : 자재청구 의뢰등록\r\n   대상테이블 : TB_COMM_ITM_RQST_DTL\r\n   기능       : 자재청구 상세 품목 삭제\r\n\r\n   [업무 규칙]\r\n   1. CHNL_CD + RQST_ITM_NO + RQST_ITM_SEQ 기준 삭제\r\n   2. 상세 품목이 존재하지 않으면 오류 반환\r\n   3. RQST_OUT_QTY >= 1이면 삭제 금지\r\n   4. RQST_OUT_QTY = 0 또는 NULL이면 삭제 허용\r\n   5. 마스터 및 다른 상세 품목은 변경하지 않음\r\n   6. 기존 상세 순번은 재정렬하지 않음\r\n   7. 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_DELETE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_ITM_SEQ  NUMERIC(3,0)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n    DECLARE @RQST_OUT_QTY INT;\r\n    DECLARE @ROW_CNT INT;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR @RQST_ITM_SEQ IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드, 청구번호, 상세순번은 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 1. 트랜잭션 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DTL_DEL;\r\n\r\n        /* 2. 삭제 대상 존재 여부 및 불출수량 확인 */\r\n        SELECT @RQST_OUT_QTY = RQST_OUT_QTY\r\n          FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ;\r\n\r\n        SET @ROW_CNT = @@ROWCOUNT;\r\n\r\n        IF @ROW_CNT = 0\r\n        BEGIN\r\n            RAISERROR(N'삭제할 자재청구 상세 품목이 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 3. 불출된 품목 삭제 차단 */\r\n        IF ISNULL(@RQST_OUT_QTY, 0) >= 1\r\n        BEGIN\r\n            RAISERROR(N'이미 불출된 품목은 삭제할 수 없습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 4. 상세 품목 삭제 */\r\n        DELETE FROM dbo.TB_COMM_ITM_RQST_DTL\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ\r\n           AND ISNULL(RQST_OUT_QTY, 0) < 1;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n        BEGIN\r\n            RAISERROR(N'자재청구 상세 품목 삭제에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 5. 프로시저 자체 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 상세 품목이 삭제되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @RQST_ITM_SEQ AS RQST_ITM_SEQ;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DTL_DEL;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_NO",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_SEQ",
+          "type": "numeric",
+          "max_length": 5,
+          "precision": 3,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    },
+    {
+      "name": "SP_COMM_ITM_RQST_DELETE",
+      "objects": [
+        {
+          "type_desc": "SQL_STORED_PROCEDURE",
+          "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DELETE\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 마스터 및 상세 전체 삭제\r\n\r\n   [삭제 규칙]\r\n   1. 마스터 존재 여부 확인\r\n   2. 상세에 RQST_OUT_QTY >= 1인 품목 존재 시 전체 삭제 금지\r\n   3. 불출되지 않은 상세 품목 전체 삭제\r\n   4. 상세 삭제 후 마스터 삭제 (FK 제약 고려)\r\n   5. 오류 발생 시 전체 ROLLBACK\r\n   6. 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n\r\n   ※ 실제 재고 및 불출내역은 변경하지 않음\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DELETE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n    DECLARE @DEL_DTL_CNT INT = 0;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드와 청구번호는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 1. 트랜잭션 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DEL;\r\n\r\n        /* 2. 마스터 존재 여부 확인 및 잠금 */\r\n        IF NOT EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'삭제할 자재청구 의뢰정보가 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 3. 불출된 상세 품목 존재 여부 검증 */\r\n        IF EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n               AND RQST_OUT_QTY >= 1\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'이미 불출된 품목이 존재하여 자재청구서를 삭제할 수 없습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 4. 상세 품목 전체 삭제 */\r\n        DELETE FROM dbo.TB_COMM_ITM_RQST_DTL\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND ISNULL(RQST_OUT_QTY, 0) < 1;\r\n\r\n        SET @DEL_DTL_CNT = @@ROWCOUNT;\r\n\r\n        /* 5. 마스터 삭제 */\r\n        DELETE FROM dbo.TB_COMM_ITM_RQST\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n        BEGIN\r\n            RAISERROR(N'자재청구 마스터 삭제에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 6. 직접 시작한 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 의뢰정보가 삭제되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @DEL_DTL_CNT AS DEL_DTL_CNT;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DEL;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n\r\n    END CATCH;\r\nEND;"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "@CHNL_CD",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        },
+        {
+          "name": "@RQST_ITM_NO",
+          "type": "varchar",
+          "max_length": 50,
+          "precision": 0,
+          "scale": 0,
+          "is_output": false
+        }
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_ITM_NO",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_DEPT_ID",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_USR_ID",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "CRE_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "UPD_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_NO",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_SEQ",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 3,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_QTY",
+      "type": "numeric",
+      "max_length": 13,
+      "precision": 25,
+      "scale": 13,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_RSN",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_RMK",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "CRE_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "UPD_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_definition": null
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_OUT_QTY",
+      "type": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_definition": null
+    }
+  ],
+  "keys": [
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "XPKTB_COMM_ITM_RQST",
+      "is_primary_key": true,
+      "column_name": "CHNL_CD",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "XPKTB_COMM_ITM_RQST",
+      "is_primary_key": true,
+      "column_name": "RQST_ITM_NO",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "XPKTB_COMM_ITM_RQST_DTL",
+      "is_primary_key": true,
+      "column_name": "CHNL_CD",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "XPKTB_COMM_ITM_RQST_DTL",
+      "is_primary_key": true,
+      "column_name": "RQST_ITM_NO",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "XPKTB_COMM_ITM_RQST_DTL",
+      "is_primary_key": true,
+      "column_name": "RQST_ITM_SEQ",
+      "key_ordinal": 3
+    }
+  ],
+  "foreign_keys": [
+    {
+      "name": "XFKTB_COMM_ITM_RQST_DTL",
+      "parent_table": "TB_COMM_ITM_RQST_DTL",
+      "parent_column": "CHNL_CD",
+      "referenced_table": "TB_COMM_ITM_RQST",
+      "referenced_column": "CHNL_CD",
+      "delete_referential_action_desc": "NO_ACTION"
+    },
+    {
+      "name": "XFKTB_COMM_ITM_RQST_DTL",
+      "parent_table": "TB_COMM_ITM_RQST_DTL",
+      "parent_column": "RQST_ITM_NO",
+      "referenced_table": "TB_COMM_ITM_RQST",
+      "referenced_column": "RQST_ITM_NO",
+      "delete_referential_action_desc": "NO_ACTION"
+    }
+  ],
+  "related_modules": [
+    {
+      "schema_name": "dbo",
+      "name": "SP_CD_ITM_CALL",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "CREATE   PROCEDURE dbo.SP_CD_ITM_CALL\r\n(\r\n    @CHNL_CD VARCHAR(50)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT T1.ITM_GRP_CLSS_CD\r\n         , X3.CLSS_DESC\r\n         , T1.ITM_CD\r\n         , T1.ITM_NM\r\n         , T1.ITM_SZ_NM\r\n         , T1.N1ST_ITM_GRP_CD\r\n         , X1.N1ST_ITM_GRP_NM\r\n         , T1.N2ND_ITM_GRP_CD\r\n         , X2.N2ND_ITM_GRP_NM\r\n         , CASE WHEN T1.DELT_FLG = 'N' THEN '사용' ELSE '미사용' END AS DELT_FLG\r\n    FROM TB_CD_ITM T1\r\n    OUTER APPLY (\r\n              SELECT X.ITM_GRP_NM AS N1ST_ITM_GRP_NM\r\n                FROM TB_CD_ITM_GRP X\r\n               WHERE 1 = 1\r\n                 AND X.ITM_GRP_CLSS_CD = T1.ITM_GRP_CLSS_CD\r\n                 AND X.PRNT_ITM_GRP_CD = 'T'\r\n                 AND X.ITM_GRP_CD = T1.N1ST_ITM_GRP_CD\r\n                 AND X.CHNL_CD = T1.CHNL_CD\r\n        ) X1\r\n    OUTER APPLY (\r\n              SELECT X.ITM_GRP_NM AS N2ND_ITM_GRP_NM\r\n                FROM TB_CD_ITM_GRP X\r\n               WHERE 1 = 1\r\n                 AND X.ITM_GRP_CLSS_CD = T1.ITM_GRP_CLSS_CD\r\n                 AND X.PRNT_ITM_GRP_CD = T1.N1ST_ITM_GRP_CD\r\n                 AND X.ITM_GRP_CD = T1.N2ND_ITM_GRP_CD\r\n                 AND X.CHNL_CD = T1.CHNL_CD\r\n        ) X2\r\n    OUTER APPLY (\r\n              SELECT X.CLSS_DESC\r\n                FROM TB_SYS_CLSS_CD X\r\n               WHERE X.USE_ST_DT <= GETDATE()\r\n                 AND X.USE_END_DT >= GETDATE()\r\n                 AND X.DELT_FLG = 'N'\r\n                 AND X.CLSS_TP_CD = 'L-001'\r\n                 AND X.CLSS_CD = T1.ITM_GRP_CLSS_CD\r\n                 AND X.CHNL_CD = T1.CHNL_CD\r\n        ) X3\r\n    WHERE T1.CHNL_CD = @CHNL_CD\r\n    ORDER BY T1.ITM_CD;\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_SYS_USR_LIST",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_USR_LIST\r\n(\r\n    @CHNL_CD VARCHAR(50)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          T1.GRP_ID\r\n        , T1.GRP_NM\r\n        , T1.GRP_DESC\r\n        , T1.PRNT_GRP_ID\r\n\r\n        -- 상위 그룹명 조회\r\n        -- GRP_ID가 INT일 수 있으므로 VARCHAR로 변환 후 비교\r\n        , ISNULL(\r\n            (\r\n                SELECT A.GRP_NM\r\n                  FROM TB_SYS_GRP AS A\r\n                 WHERE A.CHNL_CD = @CHNL_CD\r\n                   AND CAST(A.GRP_ID AS VARCHAR(50)) = T1.PRNT_GRP_ID\r\n            ), ''\r\n          ) AS PRNT_GRP_NM\r\n\r\n        , T1.USR_ID\r\n\r\n        -- 사용자면 \"사용자ID 사용자명\"\r\n        -- 그룹이면 \"그룹ID 그룹명\"\r\n        , ISNULL(\r\n              CAST(T1.USR_ID AS VARCHAR(50)) + ' ' + T1.USR_N1ST_NM,\r\n              T1.GRP_ID + ' ' + T1.GRP_NM\r\n          ) AS USR_N1ST_NM\r\n\r\n        -- 사용자명이 있으면 사용자, 없으면 그룹\r\n        -- 기존 로직 유지\r\n        , ISNULL(T1.USR_N1ST_NM, 'G') AS IS_GROUP\r\n\r\n        , ISNULL(T1.DELT_FLG, '') AS DELT_FLG\r\n        , T1.CHNL_CD\r\n    FROM\r\n    (\r\n        /* =========================================================\r\n           1. 그룹 조회\r\n           - TB_SYS_GRP 기준\r\n           - GRP_ID, PRNT_GRP_ID는 화면 트리 구조에서 쓰기 위해 VARCHAR로 통일\r\n        ========================================================= */\r\n        SELECT\r\n              'A' AS GBN\r\n            , CAST(T1.GRP_ID AS VARCHAR(50)) AS GRP_ID\r\n            , T1.GRP_NM\r\n            , T1.GRP_DESC\r\n            , CAST(T1.PRNT_GRP_ID AS VARCHAR(50)) AS PRNT_GRP_ID\r\n            , CAST(NULL AS VARCHAR(50)) AS USR_ID\r\n            , CAST(NULL AS VARCHAR(100)) AS USR_N1ST_NM\r\n            , CAST(NULL AS VARCHAR(1)) AS DELT_FLG\r\n            , T1.CHNL_CD\r\n        FROM TB_SYS_GRP T1\r\n        WHERE T1.GRP_TP_CD = 'G'\r\n          AND T1.CHNL_CD = @CHNL_CD\r\n\r\n        UNION ALL\r\n\r\n        /* =========================================================\r\n           2. 그룹에 속한 사용자 조회\r\n           - 사용자 행은 USR_ID를 GRP_ID처럼 내려줌\r\n           - 부모 ID는 사용자의 소속 그룹 ID\r\n           - JOIN 시 INT/VARCHAR 충돌 방지를 위해 양쪽 모두 VARCHAR 변환\r\n        ========================================================= */\r\n        SELECT\r\n              'B' AS GBN\r\n            , CAST(T2.USR_ID AS VARCHAR(50)) AS GRP_ID\r\n            , T1.GRP_NM\r\n            , T1.GRP_DESC\r\n            , CAST(T1.GRP_ID AS VARCHAR(50)) AS PRNT_GRP_ID\r\n            , CAST(T2.USR_ID AS VARCHAR(50)) AS USR_ID\r\n            , T2.USR_N1ST_NM\r\n            , T2.DELT_FLG\r\n            , T1.CHNL_CD\r\n        FROM TB_SYS_GRP T1\r\n        INNER JOIN TB_SYS_USR T2\r\n            ON CAST(T1.GRP_ID AS VARCHAR(50)) = CAST(T2.GRP_ID AS VARCHAR(50))\r\n           AND T1.CHNL_CD = T2.CHNL_CD\r\n        WHERE T1.GRP_TP_CD = 'G'\r\n          AND T1.CHNL_CD = @CHNL_CD\r\n\r\n    ) T1\r\n    ORDER BY T1.PRNT_GRP_ID, T1.GRP_ID;\r\n\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_SYS_USR_DTL",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "CREATE   PROCEDURE dbo.SP_SYS_USR_DTL\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @USR_ID  VARCHAR(50)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          USR_ID\r\n        , USR_PWD\r\n        , USR_N1ST_NM\r\n        , USR_LST_NM\r\n        , GRP_ID\r\n        , ISNULL(\r\n            (SELECT GRP_NM\r\n               FROM TB_SYS_GRP AS A\r\n              WHERE A.CHNL_CD = @CHNL_CD\r\n                AND A.GRP_ID = B.GRP_ID\r\n            ), ''\r\n          ) AS GRP_NM\r\n        , PHN_NO\r\n        , CELL_PHN_NO\r\n        , EML_ID\r\n        , ADDR\r\n        , DTL_ADDR\r\n        , LST_LGN_IP\r\n        , LST_LGN_DT\r\n        , DELT_FLG\r\n        , CRE_USR_ID\r\n        , CRE_DT\r\n        , UPD_USR_ID\r\n        , UPD_DT\r\n        , EMPE_NO\r\n        , RESDNT_RGST_NO\r\n        , OFC_PSN_CD\r\n        , dbo.CD_SYS_CLSS_FNC(@CHNL_CD, 'G-001', OFC_PSN_CD) AS OFC_PSN_NM\r\n        , CONVERT(VARCHAR, JOIN_CO_DT, 23) AS JOIN_CO_DT\r\n        , CONVERT(VARCHAR, RESGN_CO_DT, 23) AS RESGN_CO_DT\r\n        , dbo.CD_SYS_CLSS_FNC(@CHNL_CD, 'L-002', EMPE_PLC_NM) AS EMPE_PLC_CD\r\n        , EMPE_PLC_NM\r\n        , LAST_ORD_NO\r\n        , USR_IMG\r\n        , SGN_NM\r\n        , CHNL_CD\r\n        , (SELECT x.CHNL_NM\r\n             FROM TB_CHNL_CD AS x\r\n            WHERE DELT_FLG = 'N'\r\n              AND CHNL_CD = @CHNL_CD\r\n          ) AS CHNL_NM\r\n        , CASE WHEN ISNULL(TM_PAY_FLG, 'N') = 'Y' THEN 1 ELSE 0 END AS TM_PAY_FLG\r\n        , TM_PAY_AMT\r\n        , EMP_LOC_CD\r\n        , dbo.CD_SYS_CLSS_FNC(@CHNL_CD, 'S-051', EMP_LOC_CD) AS EMP_LOC_NM\r\n    FROM TB_SYS_USR AS B\r\n    WHERE B.USR_ID = @USR_ID\r\n      AND B.CHNL_CD = @CHNL_CD;\r\n\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_CD_ITM_LIST",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "CREATE PROCEDURE [dbo].[SP_CD_ITM_LIST]\r\n    @CHNL_CD VARCHAR(50),\r\n    @ITM_GRP_CLSS_CD VARCHAR(50) = NULL\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          T1.CHNL_CD\r\n        , T1.ITM_CD\r\n        , T1.ITM_NM\r\n        , T1.CAR_ITM_NM\r\n        , T1.CAR_TP_NM\r\n        , T1.PROD_LOC_CD\r\n        , T1.PROD_LOC_NM\r\n        , T1.ITM_GRP_CLSS_CD\r\n        , T1.ITM_GRP_CLSS_NM\r\n        , T1.N1ST_ITM_GRP_CD\r\n        , T1.N1ST_ITM_GRP_NM\r\n        , T1.N2ND_ITM_GRP_CD\r\n        , T1.N2ND_ITM_GRP_NM\r\n        , T1.ITM_SZ_NM\r\n        , T1.ITM_LOC_CD\r\n        , T1.ITM_LOC_NM\r\n        , T1.SUB_ITM_CD\r\n        , T1.SUM_ITM_NM\r\n        , T1.UOM_CD\r\n        , T1.UOM_NM\r\n        , T1.ITM_ORD_CD\r\n        , T1.ITM_ORD_NM\r\n        , ISNULL(T1.UOM_WGT, 0) AS UOM_WGT\r\n        , ISNULL(T1.SFSTK_QTY, 0) AS SFSTK_QTY\r\n        , ISNULL(T1.LD_TM_VAL, 0) AS LD_TM_VAL\r\n        , ISNULL(T1.LOT_VAL, 0) AS LOT_VAL\r\n        , T1.STO_TM_VAL\r\n        , T1.TACT_TM_VAL\r\n        , T1.CYC_TM_VAL\r\n        , T1.CRE_DT\r\n        , ISNULL(T1.MOQ_QTY, 0) AS MOQ_QTY\r\n        , T1.ABC_CD\r\n        , T1.ABC_NM\r\n        , T1.ACT_INSP_CD\r\n        , T1.ACT_INSP_NM\r\n        , T1.QLTY_INSP_CD\r\n        , T1.QLTY_INSP_NM\r\n        , T1.ITM_DESC\r\n        , T1.ACT_INSP_FLG\r\n        , CASE WHEN T1.DELT_FLG = 'N' THEN '사용' ELSE '미사용' END AS DELT_FLG\r\n\r\n        -- 아래는 나중에 사용할 수 있는 컬럼\r\n        , T1.ITM_PLSTE_NO\r\n        , T1.ITM_PLSTE_FILE_NM\r\n        , T1.ITM_PLSTE_FILE\r\n        , T1.ITM_STD_FILE\r\n        , T1.ITM_STD_FILE_NM\r\n        , T1.MTRL_NM_CD\r\n        , T1.BOD_LEN_VAL\r\n        , T1.SCRW_LEN_CD\r\n        , ISNULL(T1.MD_PER_QTY, 0) AS MD_PER_QTY\r\n        , ISNULL(T1.PK_PER_QTY, 0) AS PK_PER_QTY\r\n        , T1.MAX_TOR_VAL\r\n        , T1.MIN_TOR_VAL\r\n        , T1.INSP_ITM_GRP_CD\r\n        , T1.INSP_ITM_GRP_NM\r\n        , T1.UOM_RUN_WGT\r\n        , CONVERT(VARCHAR, T1.PROD_RGST_DT, 23) AS PROD_RGST_DT\r\n        , T1.HD_LEN_CD\r\n        , T1.SCRW_BOD_LEN_VAL\r\n        , T1.SKIN_HDL_CD\r\n        , T1.ITM_LEN\r\n    FROM MV_TB_CD_ITM T1\r\n    WHERE T1.CHNL_CD = @CHNL_CD\r\n      AND (@ITM_GRP_CLSS_CD IS NULL OR T1.ITM_GRP_CLSS_CD = @ITM_GRP_CLSS_CD)\r\n    ORDER BY T1.ITM_GRP_CLSS_CD, T1.ITM_CD;\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_SAL_CLT_BIL_INSERT",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저 : dbo.SP_SAL_CLT_BIL_INSERT\r\n   메뉴     : 영업관리 > 수금관리\r\n   기능     : 수금 마스터 + 수주별 디테일 일괄 등록\r\n\r\n   [기존 기능 유지]\r\n   1. 거래처 / 영업지역 / 수주번호 검증\r\n   2. 동일 수주 중복 등록 방지\r\n   3. 거래처 단위 동시 등록 잠금\r\n   4. 수금번호 자동채번 APYYMMDD-####\r\n   5. 수금 마스터 + 디테일 등록\r\n   6. 채번정보 갱신 및 트랜잭션 처리\r\n\r\n   [추가 기능]\r\n   1. CLT_BIL_CD : 입금정보\r\n   2. CLT_DC_RT  : 할인율, 기본 0\r\n   3. LOSS_FLG   : 차손처리 여부, 기본 N\r\n   4. 수주별 할인액 자동 계산\r\n   5. 마스터 할인액 합계 저장\r\n   6. 수금액 + 할인액 기준 미수잔액 초과 검증\r\n\r\n   [계산]\r\n   디테일 할인액 = ROUND(수금액 * 할인율 / 100, 3)\r\n   총수금액       = SUM(디테일 수금액)\r\n   총할인액       = SUM(디테일 할인액)\r\n   채권감소액     = 총수금액 + 총할인액\r\n\r\n   ※ 차손처리는 Y/N 저장만 수행\r\n   ※ 실제 채권잔액 조회 반영은 관련 조회 SP 수정 필요\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_SAL_CLT_BIL_INSERT\r\n      @CHNL_CD      VARCHAR(50)\r\n    , @AREA_CD      VARCHAR(20)\r\n    , @CLT_BIL_DT   DATE\r\n    , @CLT_CO_CD    VARCHAR(20)\r\n    , @DETAIL_JSON  NVARCHAR(MAX)\r\n    , @USR_ID       VARCHAR(20)\r\n    , @CLT_CD       VARCHAR(10) = NULL\r\n    , @BANK_ACCT_CD VARCHAR(20) = NULL\r\n    , @BANK_ACCT_NM VARCHAR(100) = NULL\r\n    , @CLT_USR_NM   VARCHAR(50) = NULL\r\n    , @BIL_RMK      VARCHAR(100) = NULL\r\n\r\n    /* 신규 파라미터 : 기존 호출 호환을 위해 마지막에 추가 */\r\n    , @CLT_BIL_CD   VARCHAR(10) = NULL\r\n    , @CLT_DC_RT    NUMERIC(15,3) = 0\r\n    , @LOSS_FLG     VARCHAR(1) = 'N'\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n    SET XACT_ABORT ON;\r\n\r\n    DECLARE @CLT_BIL_NO VARCHAR(20)\r\n          , @FMT_LAST VARCHAR(30)\r\n          , @FUNC_NO VARCHAR(30)\r\n          , @PREFIX VARCHAR(8)\r\n          , @LAST_SEQ INT\r\n          , @NEXT_SEQ INT\r\n          , @TOTAL_AMT NUMERIC(28,3)\r\n          , @TOTAL_DC_AMT NUMERIC(28,3)\r\n          , @TOTAL_SETTLE_AMT NUMERIC(28,3)\r\n          , @LOCK_RESULT INT\r\n          , @LOCK_RESOURCE NVARCHAR(255)\r\n          , @NO_LOCK_RESOURCE NVARCHAR(255)\r\n          , @NOW DATETIME;\r\n\r\n    /* ========================================================\r\n       1. 기본 입력값 정리 및 검증\r\n       ======================================================== */\r\n    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');\r\n    SET @AREA_CD = NULLIF(LTRIM(RTRIM(@AREA_CD)), '');\r\n    SET @CLT_CO_CD = NULLIF(LTRIM(RTRIM(@CLT_CO_CD)), '');\r\n    SET @USR_ID = NULLIF(LTRIM(RTRIM(@USR_ID)), '');\r\n\r\n    SET @CLT_BIL_CD = NULLIF(LTRIM(RTRIM(@CLT_BIL_CD)), '');\r\n    SET @CLT_DC_RT = ISNULL(@CLT_DC_RT, 0);\r\n    SET @LOSS_FLG = ISNULL(NULLIF(UPPER(LTRIM(RTRIM(@LOSS_FLG))), ''), 'N');\r\n\r\n    IF @CHNL_CD IS NULL THROW 52101, 'CHNL_CD is required.', 1;\r\n    IF @AREA_CD IS NULL THROW 52102, 'AREA_CD is required.', 1;\r\n    IF @CLT_BIL_DT IS NULL THROW 52103, 'CLT_BIL_DT is required.', 1;\r\n    IF @CLT_CO_CD IS NULL THROW 52104, 'CLT_CO_CD is required.', 1;\r\n    IF @USR_ID IS NULL THROW 52105, 'USR_ID is required.', 1;\r\n\r\n    IF ISJSON(@DETAIL_JSON) <> 1 OR LEFT(LTRIM(ISNULL(@DETAIL_JSON, '')), 1) <> '['\r\n        THROW 52106, 'DETAIL_JSON must be a JSON array.', 1;\r\n\r\n    /* 할인율은 0 ~ 100% */\r\n    IF @CLT_DC_RT < 0 OR @CLT_DC_RT > 100\r\n        THROW 52118, 'Discount rate must be between 0 and 100.', 1;\r\n\r\n    /* 차손처리 여부는 Y/N만 허용 */\r\n    IF @LOSS_FLG NOT IN ('Y', 'N')\r\n        THROW 52119, 'LOSS_FLG must be Y or N.', 1;\r\n\r\n    /* ========================================================\r\n       2. 수금 디테일 JSON 파싱\r\n       - 신규 CLT_DC_AMT 컬럼 추가\r\n       - 할인액은 서버에서 계산\r\n       ======================================================== */\r\n    DECLARE @DTL TABLE\r\n    (\r\n          RN INT IDENTITY(1,1) NOT NULL\r\n        , SL_RLSE_NO VARCHAR(50)\r\n        , CLT_AMT NUMERIC(18,3)\r\n        , CLT_DC_AMT NUMERIC(18,3)\r\n        , CLT_RMK VARCHAR(500)\r\n    );\r\n\r\n    INSERT INTO @DTL\r\n    (\r\n          SL_RLSE_NO\r\n        , CLT_AMT\r\n        , CLT_RMK\r\n    )\r\n    SELECT NULLIF(LTRIM(RTRIM(SL_RLSE_NO)), '')\r\n         , TRY_CONVERT(NUMERIC(18,3), CLT_AMT)\r\n         , CLT_RMK\r\n    FROM OPENJSON(@DETAIL_JSON)\r\n    WITH\r\n    (\r\n          SL_RLSE_NO VARCHAR(50) '$.slRlseNo'\r\n        , CLT_AMT NVARCHAR(100) '$.cltAmt'\r\n        , CLT_RMK VARCHAR(500) '$.cltRmk'\r\n    );\r\n\r\n    IF NOT EXISTS (SELECT 1 FROM @DTL)\r\n        THROW 52107, 'At least one sales order is required.', 1;\r\n\r\n    IF EXISTS\r\n    (\r\n        SELECT 1\r\n        FROM @DTL\r\n        WHERE SL_RLSE_NO IS NULL\r\n           OR CLT_AMT IS NULL\r\n           OR CLT_AMT <= 0\r\n    )\r\n        THROW 52108, 'Invalid sales order or collection amount.', 1;\r\n\r\n    IF EXISTS\r\n    (\r\n        SELECT 1\r\n        FROM @DTL\r\n        GROUP BY SL_RLSE_NO\r\n        HAVING COUNT(*) > 1\r\n    )\r\n        THROW 52109, 'Duplicate sales order is not allowed.', 1;\r\n\r\n    /* ========================================================\r\n       3. 수주별 할인액 계산\r\n\r\n       - 할인 기준 : 금회 실제 수금액\r\n       - 할인율   : 마스터 CLT_DC_RT\r\n       - 반올림   : 소수점 셋째 자리\r\n       ======================================================== */\r\n\r\n    /* 할인액이 NUMERIC(18,3)에 저장 가능한지 먼저 확인 */\r\n    IF EXISTS\r\n    (\r\n        SELECT 1\r\n        FROM @DTL\r\n        WHERE TRY_CONVERT\r\n              (\r\n                  NUMERIC(18,3),\r\n                  ROUND(\r\n                      CONVERT(NUMERIC(28,6), CLT_AMT)\r\n                      * @CLT_DC_RT / 100, 3\r\n                  )\r\n              ) IS NULL\r\n    )\r\n        THROW 52120, 'Discount amount exceeds the allowed range.', 1;\r\n\r\n    UPDATE D\r\n       SET CLT_DC_AMT = CONVERT\r\n                        (\r\n                            NUMERIC(18,3),\r\n                            ROUND(\r\n                                CONVERT(NUMERIC(28,6), D.CLT_AMT)\r\n                                * @CLT_DC_RT / 100, 3\r\n                            )\r\n                        )\r\n    FROM @DTL D;\r\n\r\n    /* ========================================================\r\n       4. 마스터 총수금액 및 총할인액 계산\r\n       ======================================================== */\r\n    SELECT @TOTAL_AMT = SUM(CLT_AMT)\r\n         , @TOTAL_DC_AMT = SUM(CLT_DC_AMT)\r\n    FROM @DTL;\r\n\r\n    SET @TOTAL_SETTLE_AMT = @TOTAL_AMT + @TOTAL_DC_AMT;\r\n\r\n    IF TRY_CONVERT(NUMERIC(18,3), @TOTAL_AMT) IS NULL\r\n        THROW 52110, 'Total collection amount exceeds the allowed range.', 1;\r\n\r\n    IF TRY_CONVERT(NUMERIC(18,3), @TOTAL_DC_AMT) IS NULL\r\n        THROW 52121, 'Total discount amount exceeds the allowed range.', 1;\r\n\r\n    BEGIN TRY\r\n        BEGIN TRAN;\r\n\r\n        /* ====================================================\r\n           5. 기존 거래처 단위 동시 수금등록 잠금\r\n           ==================================================== */\r\n        SET @LOCK_RESOURCE = N'SAL_CLT_CO:' + @CHNL_CD + N':' + @CLT_CO_CD;\r\n\r\n        EXEC @LOCK_RESULT = sys.sp_getapplock\r\n              @Resource = @LOCK_RESOURCE\r\n            , @LockMode = 'Exclusive'\r\n            , @LockOwner = 'Transaction'\r\n            , @LockTimeout = 10000;\r\n\r\n        IF @LOCK_RESULT < 0\r\n            THROW 52111, 'Could not acquire collection lock.', 1;\r\n\r\n        /* ====================================================\r\n           6. 수주번호 및 거래처 / 영업지역 검증\r\n           ==================================================== */\r\n        IF EXISTS\r\n        (\r\n            SELECT 1\r\n            FROM @DTL D\r\n            LEFT JOIN dbo.TB_SL_RLSE S\r\n              ON S.CHNL_CD = @CHNL_CD\r\n             AND S.SL_RLSE_NO = D.SL_RLSE_NO\r\n             AND S.SL_CO_CD = @CLT_CO_CD\r\n             AND S.SL_AREA_CD = @AREA_CD\r\n            WHERE S.SL_RLSE_NO IS NULL\r\n        )\r\n            THROW 52112, 'Sales order, customer, or area mismatch.', 1;\r\n\r\n        /* ====================================================\r\n           7. 미수잔액 초과 검증 - 할인액 반영\r\n\r\n           기존:\r\n           금회수금액 <= 수주금액 - 누적수금액\r\n\r\n           변경:\r\n           금회수금액 + 금회할인액\r\n           <= 수주금액 - 누적수금액 - 누적할인액\r\n\r\n           ※ 과거 할인액도 반드시 반영\r\n           ==================================================== */\r\n        IF EXISTS\r\n        (\r\n            SELECT 1\r\n            FROM @DTL D\r\n\r\n            OUTER APPLY\r\n            (\r\n                SELECT SUM\r\n                       (\r\n                           ISNULL(X.SL_ITM_AMT, 0)\r\n                           + ISNULL(X.SL_ITM_TAX_AMT, 0)\r\n                       ) AS SL_AMT\r\n                FROM dbo.TB_SL_RLSE_DTL X\r\n                WHERE X.CHNL_CD = @CHNL_CD\r\n                  AND X.SL_RLSE_NO = D.SL_RLSE_NO\r\n            ) S\r\n\r\n            OUTER APPLY\r\n            (\r\n                SELECT SUM(ISNULL(X.CLT_AMT, 0)) AS CLT_AMT\r\n                     , SUM(ISNULL(X.CLT_DC_AMT, 0)) AS CLT_DC_AMT\r\n                FROM dbo.TB_SL_CLT_BIL_DTL X\r\n                INNER JOIN dbo.TB_SL_CLT_BIL M\r\n                  ON M.CHNL_CD = X.CHNL_CD\r\n                 AND M.CLT_BIL_NO = X.CLT_BIL_NO\r\n                 AND M.AREA_CD = X.AREA_CD\r\n                WHERE X.CHNL_CD = @CHNL_CD\r\n                  AND X.SL_RLSE_NO = D.SL_RLSE_NO\r\n            ) C\r\n\r\n            WHERE\r\n                D.CLT_AMT + ISNULL(D.CLT_DC_AMT, 0)\r\n                >\r\n                ISNULL(S.SL_AMT, 0)\r\n                - ISNULL(C.CLT_AMT, 0)\r\n                - ISNULL(C.CLT_DC_AMT, 0)\r\n        )\r\n            THROW 52113, 'Collection plus discount exceeds remaining balance.', 1;\r\n\r\n        /* ====================================================\r\n           8. 기존 수금번호 자동채번 잠금\r\n           ==================================================== */\r\n        SET @NO_LOCK_RESOURCE = N'SAL_CLT_NO:' + @CHNL_CD + N':' + @AREA_CD;\r\n\r\n        EXEC @LOCK_RESULT = sys.sp_getapplock\r\n              @Resource = @NO_LOCK_RESOURCE\r\n            , @LockMode = 'Exclusive'\r\n            , @LockOwner = 'Transaction'\r\n            , @LockTimeout = 10000;\r\n\r\n        IF @LOCK_RESULT < 0\r\n            THROW 52114, 'Could not acquire numbering lock.', 1;\r\n\r\n        SET @FMT_LAST = NULL;\r\n\r\n        SELECT @FMT_LAST = LST_FMT_NO\r\n        FROM dbo.TB_SYS_NO_FMT WITH (UPDLOCK, HOLDLOCK)\r\n        WHERE CHNL_CD = @CHNL_CD\r\n          AND AREA_CD = @AREA_CD\r\n          AND TBL_ID = 'CLTBIL'\r\n          AND DELT_FLG = 'N'\r\n          AND RTRIM(PFX_NM) = 'AP'\r\n          AND USE_YR_FLG = 'Y'\r\n          AND USE_MON_FLG = 'Y'\r\n          AND USE_DAY_FLG = 'Y'\r\n          AND SEQ_NO_LEN = 4;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n            THROW 52115, 'CLTBIL numbering configuration is missing.', 1;\r\n\r\n        /* ====================================================\r\n           9. 기존 수금번호 생성\r\n              APYYMMDD-####\r\n           ==================================================== */\r\n        SET @NOW = GETDATE();\r\n        SET @PREFIX = 'AP' + SUBSTRING(CONVERT(VARCHAR(8), @NOW, 112), 3, 6);\r\n\r\n        SET @FUNC_NO = dbo.FF_NO_FMT(@CHNL_CD, 'CLTBIL', @AREA_CD);\r\n\r\n        IF @FUNC_NO IS NULL\r\n            THROW 52116, 'Failed to generate collection number.', 1;\r\n\r\n        SELECT @LAST_SEQ = MAX(T.SEQ_NO)\r\n        FROM\r\n        (\r\n            SELECT TRY_CONVERT(INT, RIGHT(@FMT_LAST, 4)) AS SEQ_NO\r\n            WHERE LEFT(@FMT_LAST, 8) = @PREFIX\r\n              AND SUBSTRING(@FMT_LAST, 9, 1) = '-'\r\n              AND LEN(@FMT_LAST) = 13\r\n\r\n            UNION ALL\r\n\r\n            SELECT TRY_CONVERT(INT, RIGHT(CLT_BIL_NO, 4))\r\n            FROM dbo.TB_SL_CLT_BIL\r\n            WHERE CHNL_CD = @CHNL_CD\r\n              AND AREA_CD = @AREA_CD\r\n              AND CLT_BIL_NO LIKE @PREFIX + '-[0-9][0-9][0-9][0-9]'\r\n        ) T;\r\n\r\n        SET @NEXT_SEQ = ISNULL(@LAST_SEQ, 0) + 1;\r\n\r\n        IF @NEXT_SEQ > 9999\r\n            THROW 52117, 'Daily collection numbering limit exceeded.', 1;\r\n\r\n        SET @CLT_BIL_NO =\r\n            @PREFIX + '-' + RIGHT('0000' + CONVERT(VARCHAR(10), @NEXT_SEQ), 4);\r\n\r\n        /* ====================================================\r\n           10. 수금 마스터 등록\r\n\r\n           - CLT_AMT    : 실제 수금액 합계\r\n           - CLT_DC_RT  : 할인율\r\n           - CLT_DC_AMT : 수주별 할인액 합계\r\n           - LOSS_FLG   : 차손처리 여부\r\n           - CLT_BIL_CD : 입금정보\r\n           ==================================================== */\r\n        INSERT INTO dbo.TB_SL_CLT_BIL\r\n        (\r\n              CHNL_CD\r\n            , CLT_BIL_NO\r\n            , CLT_BIL_DT\r\n            , AREA_CD\r\n            , CLT_CO_CD\r\n            , CLT_USR_NM\r\n            , CLT_CD\r\n            , CLT_BIL_CD\r\n            , CLT_AMT\r\n            , CLT_DC_RT\r\n            , CLT_DC_AMT\r\n            , LOSS_FLG\r\n            , BANK_ACCT_CD\r\n            , BANK_ACCT_NM\r\n            , BIL_RMK\r\n            , CRE_USR_ID\r\n            , CRE_DT\r\n            , UPD_USR_ID\r\n            , UPD_DT\r\n        )\r\n        VALUES\r\n        (\r\n              @CHNL_CD\r\n            , @CLT_BIL_NO\r\n            , @CLT_BIL_DT\r\n            , @AREA_CD\r\n            , @CLT_CO_CD\r\n            , @CLT_USR_NM\r\n            , @CLT_CD\r\n            , @CLT_BIL_CD\r\n            , CONVERT(NUMERIC(18,3), @TOTAL_AMT)\r\n            , @CLT_DC_RT\r\n            , CONVERT(NUMERIC(18,3), @TOTAL_DC_AMT)\r\n            , @LOSS_FLG\r\n            , @BANK_ACCT_CD\r\n            , @BANK_ACCT_NM\r\n            , @BIL_RMK\r\n            , @USR_ID\r\n            , @NOW\r\n            , @USR_ID\r\n            , @NOW\r\n        );\r\n\r\n        /* ====================================================\r\n           11. 수금 디테일 여러 건 등록\r\n               수주별 할인액도 함께 저장\r\n           ==================================================== */\r\n        INSERT INTO dbo.TB_SL_CLT_BIL_DTL\r\n        (\r\n              CHNL_CD\r\n            , CLT_BIL_NO\r\n            , AREA_CD\r\n            , CLT_BIL_SEQ\r\n            , SL_RLSE_NO\r\n            , CLT_AMT\r\n            , CLT_DC_AMT\r\n            , CLT_RMK\r\n            , CRE_USR_ID\r\n            , CRE_DT\r\n            , UPD_USR_ID\r\n            , UPD_DT\r\n        )\r\n        SELECT @CHNL_CD\r\n             , @CLT_BIL_NO\r\n             , @AREA_CD\r\n             , RN\r\n             , SL_RLSE_NO\r\n             , CLT_AMT\r\n             , CLT_DC_AMT\r\n             , CLT_RMK\r\n             , @USR_ID\r\n             , @NOW\r\n             , @USR_ID\r\n             , @NOW\r\n        FROM @DTL;\r\n\r\n        /* ====================================================\r\n           12. 기존 마지막 수금번호 저장\r\n           ==================================================== */\r\n        UPDATE dbo.TB_SYS_NO_FMT\r\n           SET LST_FMT_NO = @CLT_BIL_NO\r\n             , UPD_USR_ID = @USR_ID\r\n             , UPD_DT = @NOW\r\n        WHERE CHNL_CD = @CHNL_CD\r\n          AND AREA_CD = @AREA_CD\r\n          AND TBL_ID = 'CLTBIL'\r\n          AND DELT_FLG = 'N';\r\n\r\n        COMMIT;\r\n\r\n        /* ====================================================\r\n           13. 등록 결과 반환\r\n           기존 결과 컬럼 유지 + 할인정보 추가\r\n           ==================================================== */\r\n        SELECT 'OK' AS RTN_CD\r\n             , @CLT_BIL_NO AS CLT_BIL_NO\r\n             , @CHNL_CD AS CHNL_CD\r\n             , @AREA_CD AS AREA_CD\r\n             , @CLT_CO_CD AS CLT_CO_CD\r\n             , CONVERT(NUMERIC(18,3), @TOTAL_AMT) AS CLT_AMT\r\n             , @CLT_DC_RT AS CLT_DC_RT\r\n             , CONVERT(NUMERIC(18,3), @TOTAL_DC_AMT) AS CLT_DC_AMT\r\n             , @TOTAL_SETTLE_AMT AS SETTLE_AMT\r\n             , @CLT_BIL_CD AS CLT_BIL_CD\r\n             , @LOSS_FLG AS LOSS_FLG\r\n             , (SELECT COUNT(*) FROM @DTL) AS DTL_CNT;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF @@TRANCOUNT > 0\r\n            ROLLBACK;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_INAUD_IGF_INSERT",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "\nCREATE   PROCEDURE dbo.SP_INAUD_IGF_INSERT\n      @CHNL_CD      VARCHAR(50)\n    , @AREA_CD      VARCHAR(50)\n    , @INAUD_DT     DATETIME\n    , @RQST_EMPE_ID VARCHAR(20) = NULL\n    , @INAUD_RMK    VARCHAR(500) = NULL\n    , @CO_NO        VARCHAR(50) = NULL\n    , @LOC_CD       VARCHAR(20)\n    , @ITM_CD       VARCHAR(50) = NULL\n    , @INAUD_QTY    NUMERIC(18, 5) = NULL\n    , @ORD_NO       VARCHAR(50) = NULL\n    , @ORD_SEQ      NUMERIC(5, 0) = NULL\n    , @IMP_ITM_PRC  NUMERIC(18, 2) = NULL\n    , @IMP_ITM_AMT  NUMERIC(18, 2) = NULL\n    , @ROUT_CD      VARCHAR(50) = NULL\n    , @ALTR_ITM_CD  VARCHAR(50) = NULL\n    , @LOT_NO       VARCHAR(50) = NULL\n    , @INSP_NO      VARCHAR(50) = NULL\n    , @LOT_DIV_NO   VARCHAR(20) = NULL\n    , @CRE_USR_ID   VARCHAR(20)\n    , @UPD_USR_ID   VARCHAR(20)\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET XACT_ABORT ON;\n\n    DECLARE @INSRL_NO  VARCHAR(30);\n    DECLARE @INSRL_SEQ NUMERIC(5, 0);\n\n    SET @CHNL_CD = LTRIM(RTRIM(@CHNL_CD));\n    SET @AREA_CD = LTRIM(RTRIM(@AREA_CD));\n    SET @LOC_CD = LTRIM(RTRIM(@LOC_CD));\n    SET @CRE_USR_ID = LTRIM(RTRIM(@CRE_USR_ID));\n    SET @UPD_USR_ID = LTRIM(RTRIM(@UPD_USR_ID));\n\n    SET @RQST_EMPE_ID = NULLIF(LTRIM(RTRIM(@RQST_EMPE_ID)), '');\n    SET @INAUD_RMK = NULLIF(LTRIM(RTRIM(@INAUD_RMK)), '');\n    SET @CO_NO = NULLIF(LTRIM(RTRIM(@CO_NO)), '');\n    SET @ITM_CD = NULLIF(LTRIM(RTRIM(@ITM_CD)), '');\n    SET @ORD_NO = NULLIF(LTRIM(RTRIM(@ORD_NO)), '');\n    SET @ROUT_CD = NULLIF(LTRIM(RTRIM(@ROUT_CD)), '');\n    SET @ALTR_ITM_CD = NULLIF(LTRIM(RTRIM(@ALTR_ITM_CD)), '');\n    SET @LOT_NO = NULLIF(LTRIM(RTRIM(@LOT_NO)), '');\n    SET @INSP_NO = NULLIF(LTRIM(RTRIM(@INSP_NO)), '');\n    SET @LOT_DIV_NO = NULLIF(LTRIM(RTRIM(@LOT_DIV_NO)), '');\n\n    IF ISNULL(@CHNL_CD, '') = ''\n        THROW 50001, N'????? ?????.', 1;\n\n    IF ISNULL(@AREA_CD, '') = ''\n        THROW 50002, N'?? ?? ??? ??? ?????.', 1;\n\n    IF @INAUD_DT IS NULL\n        THROW 50003, N'??????? ?????.', 1;\n\n    IF ISNULL(@LOC_CD, '') = ''\n        THROW 50004, N'?? ????? ?????.', 1;\n\n    IF ISNULL(@CRE_USR_ID, '') = '' OR ISNULL(@UPD_USR_ID, '') = ''\n        THROW 50005, N'??? ??? ID? ?????.', 1;\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        SET @INSRL_NO = dbo.FF_NO_FMT(\n            @CHNL_CD,\n            'O_INSRL',\n            @AREA_CD\n        );\n\n        SET @INSRL_NO = LTRIM(RTRIM(@INSRL_NO));\n\n        IF ISNULL(@INSRL_NO, '') = ''\n            THROW 50006, N'??????? ??? ? ????.', 1;\n\n        IF LEN(@INSRL_NO) > 15\n            THROW 50007, N'??? ??????? ?? ??? ??????.', 1;\n\n        UPDATE dbo.TB_SYS_NO_FMT\n           SET LST_FMT_NO = @INSRL_NO\n         WHERE CHNL_CD = @CHNL_CD\n           AND TBL_ID  = 'O_INSRL'\n           AND AREA_CD = @AREA_CD;\n\n        IF @@ROWCOUNT = 0\n            THROW 50008, N'???? ????? ??? ? ????.', 1;\n\n        INSERT INTO dbo.TB_INAUD_MAST\n        (\n              CHNL_CD, INSRL_NO, INAUD_DT, RQST_EMPE_ID, IO_CD\n            , INAUD_RMK, CRE_USR_ID, CRE_DT, UPD_USR_ID, UPD_DT\n            , AREA_CD, CO_CD, ORD_TP_CD\n        )\n        VALUES\n        (\n              @CHNL_CD, @INSRL_NO, @INAUD_DT, @RQST_EMPE_ID, 'O'\n            , @INAUD_RMK, @CRE_USR_ID, GETDATE(), @UPD_USR_ID, GETDATE()\n            , @AREA_CD, @CO_NO, 'IGF'\n        );\n\n        SELECT\n            @INSRL_SEQ = ISNULL(MAX(INSRL_SEQ) + 1, 1)\n        FROM dbo.TB_INAUD_DTL\n        WHERE CHNL_CD = @CHNL_CD\n          AND INSRL_NO = @INSRL_NO;\n\n        INSERT INTO dbo.TB_INAUD_DTL\n        (\n              CHNL_CD, INSRL_NO, INSRL_SEQ, LOC_CD, CO_NO, INAUD_CD\n            , ITM_CD, INAUD_QTY, ORD_NO, ORD_SEQ, INAUD_RMK\n            , CRE_USR_ID, CRE_DT, UPD_USR_ID, UPD_DT\n            , INAUD_PRC, INAUD_AMT, ROUT_CD, ALTR_ITM_CD\n            , LOT_NO, INSP_NO, LOT_DIV_NO\n        )\n        VALUES\n        (\n              @CHNL_CD, @INSRL_NO, @INSRL_SEQ, @LOC_CD, @CO_NO, 'IGF'\n            , @ITM_CD, @INAUD_QTY, @ORD_NO, @ORD_SEQ, @INAUD_RMK\n            , @CRE_USR_ID, @INAUD_DT, @UPD_USR_ID, GETDATE()\n            , @IMP_ITM_PRC, @IMP_ITM_AMT, @ROUT_CD, @ALTR_ITM_CD\n            , @LOT_NO, @INSP_NO, @LOT_DIV_NO\n        );\n\n        COMMIT TRANSACTION;\n\n        SELECT\n              'OK' AS RTN_CD\n            , N'?? ??' AS RTN_MSG\n            , CONVERT(VARCHAR(15), @INSRL_NO) AS INSRL_NO\n            , @INSRL_SEQ AS INSRL_SEQ;\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0\n            ROLLBACK TRANSACTION;\n\n        THROW;\n    END CATCH;\nEND;\n"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_SYS_SEQ",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "CREATE PROCEDURE [dbo].[SP_SYS_SEQ]\r\n@chnlCd varchar(50), @gu varchar(1), @dt varchar(8)\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n\r\n  MERGE   TB_SYS_SEQ X\r\n  USING   (SELECT @chnlCd CHNL_CD, @gu GU , @dt DT) Y\r\n  ON   (X.CHNL_CD = Y.CHNL_CD AND X.DT = @dt AND X.GU = @gu)\r\n    WHEN MATCHED  THEN\r\n    UPDATE\r\n      SET  SEQ = SEQ + 1\r\n    WHEN NOT MATCHED  THEN\r\n    INSERT VALUES (CHNL_CD, GU, DT, 1);\r\n\r\n  RETURN (SELECT SEQ FROM TB_SYS_SEQ WHERE CHNL_CD = @chnlCd AND GU = @gu AND DT = @dt)\r\n\r\n\tEND\r\n  \r\n/*\r\nDECLARE @intRet INT\r\nEXEC @intRet = SP_SYS_SEQ :CHNL_CD, :GU\r\nSELECT @intRet\r\nselect FORMAT(CAST(RIGHT(CONVERT(VARCHAR(8), getdate(),112), 6) + FORMAT(1, '0000') AS BIGINT), 'I######-####')\r\n RETURN (SELECT 'I' + FORMAT(SEQ, '0000') FROM TB_SYS_SEQ WHERE CHNL_CD = @chnlCd AND GU = @gu AND DT = @dt)\r\n*/"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_LIST",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_LIST\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 의뢰 마스터 목록 조회\r\n\r\n   [조회 조건]\r\n   1. CHNL_CD : 로그인 채널\r\n   2. FM_DT   : 청구일자 시작일\r\n   3. TO_DT   : 청구일자 종료일\r\n   4. SEARCH  : 청구번호 / 요청부서 / 요청자 검색\r\n\r\n   [비고]\r\n   - 날짜 미입력 시 전체 기간 조회\r\n   - 요청부서명 및 요청자명은 관련 마스터 확인 후 추가\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_LIST\r\n      @CHNL_CD VARCHAR(50)\r\n    , @FM_DT   VARCHAR(10) = NULL\r\n    , @TO_DT   VARCHAR(10) = NULL\r\n    , @SEARCH  VARCHAR(200) = NULL\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ST_DT DATE = TRY_CONVERT(DATE, NULLIF(@FM_DT, ''));\r\n    DECLARE @ED_DT DATE = TRY_CONVERT(DATE, NULLIF(@TO_DT, ''));\r\n\r\n    /* 날짜 형식 및 기간 검증 */\r\n    IF (NULLIF(@FM_DT, '') IS NOT NULL AND @ST_DT IS NULL)\r\n       OR (NULLIF(@TO_DT, '') IS NOT NULL AND @ED_DT IS NULL)\r\n       OR (@ST_DT IS NOT NULL AND @ED_DT IS NOT NULL AND @ST_DT > @ED_DT)\r\n    BEGIN\r\n        RAISERROR(N'청구일자 조회기간이 올바르지 않습니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    SELECT ROW_NUMBER() OVER (ORDER BY T1.RQST_DT DESC, T1.RQST_ITM_NO DESC) AS RN\r\n         , T1.CHNL_CD\r\n         , T1.RQST_ITM_NO\r\n         , CONVERT(VARCHAR(10), T1.RQST_DT, 23) AS RQST_DT\r\n         , T1.RQST_DEPT_ID\r\n         , T1.RQST_USR_ID\r\n         , T1.CRE_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.CRE_DT, 120) AS CRE_DT\r\n         , T1.UPD_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.UPD_DT, 120) AS UPD_DT\r\n      FROM dbo.TB_COMM_ITM_RQST T1\r\n     WHERE T1.CHNL_CD = @CHNL_CD\r\n       AND (@ST_DT IS NULL OR T1.RQST_DT >= @ST_DT)\r\n       AND (@ED_DT IS NULL OR T1.RQST_DT < DATEADD(DAY, 1, @ED_DT))\r\n       AND (NULLIF(@SEARCH, '') IS NULL\r\n         OR T1.RQST_ITM_NO LIKE '%' + @SEARCH + '%'\r\n         OR T1.RQST_DEPT_ID LIKE '%' + @SEARCH + '%'\r\n         OR T1.RQST_USR_ID LIKE '%' + @SEARCH + '%')\r\n     ORDER BY T1.RQST_DT DESC, T1.RQST_ITM_NO DESC;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_DTL_LIST",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_LIST\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 청구서번호별 자재청구 품목 상세 조회\r\n\r\n   [조회 조건]\r\n   1. CHNL_CD     : 로그인 채널\r\n   2. RQST_ITM_NO : 청구서번호\r\n\r\n   [업무 규칙]\r\n   - 불출수량 >= 1 : 수정 및 삭제 불가\r\n   - 불출수량 0/NULL : 수정 및 삭제 가능\r\n   - 불출수량은 화면에서 조회만 가능\r\n\r\n   [조회 내용]\r\n   - 청구 상세 정보\r\n   - 품목명 및 규격\r\n   - 요청부서 및 요청자\r\n   - 수정·삭제 가능 여부\r\n\r\n   ※ 단위명은 품목마스터 컬럼 확인 후 보완\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_LIST\r\n      @CHNL_CD     VARCHAR(50)\r\n    , @RQST_ITM_NO VARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT ROW_NUMBER() OVER (ORDER BY T1.RQST_ITM_SEQ) AS RN\r\n         , T1.CHNL_CD\r\n         , T1.RQST_ITM_NO\r\n         , T1.RQST_ITM_SEQ\r\n         , T1.RQST_ITM_CD\r\n         , T2.ITM_NM\r\n         , T2.UOM_CD      \r\n         , T2.ITM_SZ_NM\r\n         , T1.RQST_ITM_QTY\r\n         , T1.RQST_ITM_RSN\r\n         , T1.RQST_ITM_RMK\r\n         , ISNULL(T1.RQST_OUT_QTY, 0) AS RQST_OUT_QTY\r\n         , CASE WHEN ISNULL(T1.RQST_OUT_QTY, 0) >= 1 THEN 'N' ELSE 'Y' END AS EDITABLE_FLG\r\n         , T3.RQST_DEPT_ID\r\n         , T3.RQST_USR_ID\r\n         , T1.CRE_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.CRE_DT, 120) AS CRE_DT\r\n         , T1.UPD_USR_ID\r\n         , CONVERT(VARCHAR(19), T1.UPD_DT, 120) AS UPD_DT\r\n      FROM dbo.TB_COMM_ITM_RQST_DTL T1\r\n      LEFT JOIN dbo.TB_CD_ITM T2 ON T2.CHNL_CD = T1.CHNL_CD AND T2.ITM_CD = T1.RQST_ITM_CD\r\n      INNER JOIN dbo.TB_COMM_ITM_RQST T3 ON T3.CHNL_CD = T1.CHNL_CD AND T3.RQST_ITM_NO = T1.RQST_ITM_NO\r\n     WHERE T1.CHNL_CD = @CHNL_CD\r\n       AND T1.RQST_ITM_NO = @RQST_ITM_NO\r\n     ORDER BY T1.RQST_ITM_SEQ;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_INSERT",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_INSERT\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 의뢰 마스터 등록\r\n\r\n   [청구번호 생성]\r\n   DO + YYMMDD + '-' + 4자리 순번\r\n   예 : DO261028-0001\r\n\r\n   [업무 규칙]\r\n   - 채널 및 청구일자별 순번 관리\r\n   - 요청부서/요청자는 화면에서 선택한 값 저장\r\n   - 등록자는 실제 로그인 사용자\r\n   - 동일 채널·일자 동시 등록 시 중복 방지\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_INSERT\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_DT       DATE\r\n    , @RQST_DEPT_ID  VARCHAR(50)\r\n    , @RQST_USR_ID   VARCHAR(50)\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @RQST_ITM_NO VARCHAR(50);\r\n    DECLARE @PREFIX VARCHAR(20);\r\n    DECLARE @NEXT_SEQ INT;\r\n    DECLARE @LOCK_RESULT INT;\r\n    DECLARE @LOCK_RESOURCE NVARCHAR(255);\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n\r\n    IF @RQST_DT IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'청구일자, 채널코드, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    SET @PREFIX = 'DO' + CONVERT(CHAR(6), @RQST_DT, 12) + '-';\r\n    SET @LOCK_RESOURCE = N'COMM_ITM_RQST_' + @CHNL_CD + N'_' + @PREFIX;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 기존 트랜잭션이 있으면 SAVEPOINT 사용 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_INS;\r\n\r\n        /* 채널 및 청구일자별 채번 잠금 */\r\n        EXEC @LOCK_RESULT = sys.sp_getapplock\r\n              @Resource = @LOCK_RESOURCE\r\n            , @LockMode = 'Exclusive'\r\n            , @LockOwner = 'Transaction'\r\n            , @LockTimeout = 10000;\r\n\r\n        IF @LOCK_RESULT < 0\r\n        BEGIN\r\n            RAISERROR(N'청구번호 채번 잠금에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 해당 채널·일자의 마지막 번호 조회 */\r\n        SELECT @NEXT_SEQ = ISNULL(MAX(TRY_CONVERT(INT, RIGHT(RQST_ITM_NO, 4))), 0) + 1\r\n          FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO LIKE @PREFIX + '[0-9][0-9][0-9][0-9]'\r\n           AND LEN(RQST_ITM_NO) = LEN(@PREFIX) + 4;\r\n\r\n        IF @NEXT_SEQ > 9999\r\n        BEGIN\r\n            RAISERROR(N'해당 날짜의 청구번호가 최대 순번을 초과했습니다.', 16, 1);\r\n        END;\r\n\r\n        SET @RQST_ITM_NO = @PREFIX + RIGHT('0000' + CONVERT(VARCHAR(10), @NEXT_SEQ), 4);\r\n\r\n        /* 청구서 마스터 등록 */\r\n        INSERT INTO dbo.TB_COMM_ITM_RQST\r\n        (\r\n              CHNL_CD\r\n            , RQST_ITM_NO\r\n            , RQST_DT\r\n            , RQST_DEPT_ID\r\n            , RQST_USR_ID\r\n            , CRE_USR_ID\r\n            , CRE_DT\r\n            , UPD_USR_ID\r\n            , UPD_DT\r\n        )\r\n        VALUES\r\n        (\r\n              @CHNL_CD\r\n            , @RQST_ITM_NO\r\n            , @RQST_DT\r\n            , @RQST_DEPT_ID\r\n            , @RQST_USR_ID\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n        );\r\n\r\n        /* 프로시저가 시작한 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구서가 등록되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_INS;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_DTL_INSERT",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_INSERT\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 의뢰 상세 품목 등록\r\n\r\n   [업무 규칙]\r\n   1. 기존 마스터 청구번호에 상세 품목 등록\r\n   2. 청구번호별 RQST_ITM_SEQ 자동 생성\r\n   3. 요청수량은 0보다 커야 함\r\n   4. 신규 등록 시 RQST_OUT_QTY = 0\r\n   5. 등록자 및 수정자는 로그인 사용자\r\n   6. 동일 청구번호의 동시 등록 시 순번 중복 방지\r\n   7. 외부 트랜잭션 존재 시 해당 트랜잭션 유지\r\n\r\n   [주의]\r\n   - 실제 자재불출 및 재고 차감은 수행하지 않음\r\n   - 불출수량은 등록 API에서 입력받지 않음\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_INSERT\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_ITM_CD   VARCHAR(50)\r\n    , @RQST_ITM_QTY  NUMERIC(25,13)\r\n    , @RQST_ITM_RSN  VARCHAR(500) = NULL\r\n    , @RQST_ITM_RMK  VARCHAR(500) = NULL\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @RQST_ITM_SEQ NUMERIC(3,0);\r\n    DECLARE @NEXT_SEQ INT;\r\n    DECLARE @LOCK_RESULT INT;\r\n    DECLARE @LOCK_RESOURCE NVARCHAR(255);\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널, 청구번호, 품번, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    IF @RQST_ITM_QTY IS NULL OR @RQST_ITM_QTY <= 0\r\n    BEGIN\r\n        RAISERROR(N'청구수량은 0보다 커야 합니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    SET @LOCK_RESOURCE = N'COMM_ITM_RQST_DTL_' + @CHNL_CD + N'_' + @RQST_ITM_NO;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 외부 트랜잭션이 없으면 직접 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DTL_INS;\r\n\r\n        /* 동일 청구번호 상세 순번 채번 잠금 */\r\n        EXEC @LOCK_RESULT = sys.sp_getapplock\r\n              @Resource = @LOCK_RESOURCE\r\n            , @LockMode = 'Exclusive'\r\n            , @LockOwner = 'Transaction'\r\n            , @LockTimeout = 10000;\r\n\r\n        IF @LOCK_RESULT < 0\r\n            RAISERROR(N'청구상세 순번 채번 잠금에 실패했습니다.', 16, 1);\r\n\r\n        /* 청구서 마스터 존재 확인 */\r\n        IF NOT EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'해당 청구번호의 마스터 데이터가 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 청구번호 내 다음 상세 순번 생성 */\r\n        SELECT @NEXT_SEQ = ISNULL(MAX(CONVERT(INT, RQST_ITM_SEQ)), 0) + 1\r\n          FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO;\r\n\r\n        /* NUMERIC(3,0) 최대 999 */\r\n        IF @NEXT_SEQ > 999\r\n        BEGIN\r\n            RAISERROR(N'청구상세 순번은 최대 999번까지 등록할 수 있습니다.', 16, 1);\r\n        END;\r\n\r\n        SET @RQST_ITM_SEQ = @NEXT_SEQ;\r\n\r\n        /* 상세 품목 등록 */\r\n        INSERT INTO dbo.TB_COMM_ITM_RQST_DTL\r\n        (\r\n              CHNL_CD\r\n            , RQST_ITM_NO\r\n            , RQST_ITM_SEQ\r\n            , RQST_ITM_CD\r\n            , RQST_ITM_QTY\r\n            , RQST_ITM_RSN\r\n            , RQST_ITM_RMK\r\n            , RQST_OUT_QTY\r\n            , CRE_USR_ID\r\n            , CRE_DT\r\n            , UPD_USR_ID\r\n            , UPD_DT\r\n        )\r\n        VALUES\r\n        (\r\n              @CHNL_CD\r\n            , @RQST_ITM_NO\r\n            , @RQST_ITM_SEQ\r\n            , @RQST_ITM_CD\r\n            , @RQST_ITM_QTY\r\n            , @RQST_ITM_RSN\r\n            , @RQST_ITM_RMK\r\n            , 0\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n            , @LOGIN_USR_ID\r\n            , GETDATE()\r\n        );\r\n\r\n        /* 직접 시작한 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 품목이 등록되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @RQST_ITM_SEQ AS RQST_ITM_SEQ;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DTL_INS;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_UPDATE",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_UPDATE\r\n   메뉴       : 자재청구 의뢰등록\r\n   대상테이블 : TB_COMM_ITM_RQST\r\n\r\n   [기능]\r\n   자재청구 의뢰 마스터 정보 수정\r\n\r\n   [수정 가능]\r\n   1. RQST_DT      : 청구일자\r\n   2. RQST_DEPT_ID : 요청부서\r\n   3. RQST_USR_ID  : 요청자\r\n\r\n   [수정 불가]\r\n   1. CHNL_CD      : 채널코드\r\n   2. RQST_ITM_NO  : 청구번호\r\n   3. CRE_USR_ID   : 최초 등록자\r\n   4. CRE_DT       : 최초 등록일\r\n\r\n   [업무 규칙]\r\n   - 청구번호 존재 여부 확인\r\n   - 로그인 사용자로 수정자 저장\r\n   - 수정일자는 GETDATE() 사용\r\n   - 상세 품목 및 불출수량은 변경하지 않음\r\n   - 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n   - 정상 처리 시 실제 데이터 수정\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_UPDATE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_DT       DATE\r\n    , @RQST_DEPT_ID  VARCHAR(50)\r\n    , @RQST_USR_ID   VARCHAR(50)\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR @RQST_DT IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드, 청구번호, 청구일자, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 외부 트랜잭션이 없으면 직접 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_UPD;\r\n\r\n        /* 청구번호 존재 여부 확인 */\r\n        IF NOT EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'수정할 자재청구 의뢰정보가 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 자재청구 마스터 수정 */\r\n        UPDATE dbo.TB_COMM_ITM_RQST\r\n           SET RQST_DT = @RQST_DT\r\n             , RQST_DEPT_ID = @RQST_DEPT_ID\r\n             , RQST_USR_ID = @RQST_USR_ID\r\n             , UPD_USR_ID = @LOGIN_USR_ID\r\n             , UPD_DT = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO;\r\n\r\n        /* 프로시저 자체 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 의뢰정보가 수정되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_UPD;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_DTL_UPDATE",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_UPDATE\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 상세 품목 수정\r\n\r\n   [수정 가능]\r\n   1. RQST_ITM_CD  : 요청 품번\r\n   2. RQST_ITM_QTY : 요청수량\r\n   3. RQST_ITM_RSN : 청구사유\r\n   4. RQST_ITM_RMK : 비고\r\n\r\n   [업무 규칙]\r\n   1. 기존 상세 품목 존재 여부 확인\r\n   2. RQST_OUT_QTY >= 1이면 수정 금지\r\n   3. RQST_OUT_QTY = 0/NULL이면 수정 가능\r\n   4. 요청수량은 0보다 커야 함\r\n   5. 불출수량 및 최초 등록정보는 변경하지 않음\r\n   6. 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_UPDATE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_ITM_SEQ  NUMERIC(3,0)\r\n    , @RQST_ITM_CD   VARCHAR(50)\r\n    , @RQST_ITM_QTY  NUMERIC(25,13)\r\n    , @RQST_ITM_RSN  VARCHAR(500) = NULL\r\n    , @RQST_ITM_RMK  VARCHAR(500) = NULL\r\n    , @LOGIN_USR_ID  VARCHAR(20)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n    DECLARE @RQST_OUT_QTY INT;\r\n\r\n    /* 필수값 및 수량 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR @RQST_ITM_SEQ IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@LOGIN_USR_ID)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널, 청구번호, 상세순번, 품번, 로그인 사용자는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    IF @RQST_ITM_QTY IS NULL OR @RQST_ITM_QTY <= 0\r\n    BEGIN\r\n        RAISERROR(N'청구수량은 0보다 커야 합니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 1. 트랜잭션 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DTL_UPD;\r\n\r\n        /* 2. 대상 상세 행 잠금 및 불출수량 확인 */\r\n        SELECT @RQST_OUT_QTY = RQST_OUT_QTY\r\n          FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ;\r\n\r\n        IF @@ROWCOUNT = 0\r\n        BEGIN\r\n            RAISERROR(N'수정할 자재청구 상세 품목이 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 3. 불출된 상세 품목 수정 차단 */\r\n        IF ISNULL(@RQST_OUT_QTY, 0) >= 1\r\n        BEGIN\r\n            RAISERROR(N'이미 불출된 품목은 수정할 수 없습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 4. 상세 품목 수정 */\r\n        UPDATE dbo.TB_COMM_ITM_RQST_DTL\r\n           SET RQST_ITM_CD = @RQST_ITM_CD\r\n             , RQST_ITM_QTY = @RQST_ITM_QTY\r\n             , RQST_ITM_RSN = @RQST_ITM_RSN\r\n             , RQST_ITM_RMK = @RQST_ITM_RMK\r\n             , UPD_USR_ID = @LOGIN_USR_ID\r\n             , UPD_DT = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ\r\n           AND ISNULL(RQST_OUT_QTY, 0) < 1;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n        BEGIN\r\n            RAISERROR(N'자재청구 상세 품목 수정에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 5. 정상 처리 시 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 상세 품목이 수정되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @RQST_ITM_SEQ AS RQST_ITM_SEQ;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DTL_UPD;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_DTL_DELETE",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DTL_DELETE\r\n   메뉴       : 자재청구 의뢰등록\r\n   대상테이블 : TB_COMM_ITM_RQST_DTL\r\n   기능       : 자재청구 상세 품목 삭제\r\n\r\n   [업무 규칙]\r\n   1. CHNL_CD + RQST_ITM_NO + RQST_ITM_SEQ 기준 삭제\r\n   2. 상세 품목이 존재하지 않으면 오류 반환\r\n   3. RQST_OUT_QTY >= 1이면 삭제 금지\r\n   4. RQST_OUT_QTY = 0 또는 NULL이면 삭제 허용\r\n   5. 마스터 및 다른 상세 품목은 변경하지 않음\r\n   6. 기존 상세 순번은 재정렬하지 않음\r\n   7. 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DTL_DELETE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\n    , @RQST_ITM_SEQ  NUMERIC(3,0)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n    DECLARE @RQST_OUT_QTY INT;\r\n    DECLARE @ROW_CNT INT;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n       OR @RQST_ITM_SEQ IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드, 청구번호, 상세순번은 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 1. 트랜잭션 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DTL_DEL;\r\n\r\n        /* 2. 삭제 대상 존재 여부 및 불출수량 확인 */\r\n        SELECT @RQST_OUT_QTY = RQST_OUT_QTY\r\n          FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ;\r\n\r\n        SET @ROW_CNT = @@ROWCOUNT;\r\n\r\n        IF @ROW_CNT = 0\r\n        BEGIN\r\n            RAISERROR(N'삭제할 자재청구 상세 품목이 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 3. 불출된 품목 삭제 차단 */\r\n        IF ISNULL(@RQST_OUT_QTY, 0) >= 1\r\n        BEGIN\r\n            RAISERROR(N'이미 불출된 품목은 삭제할 수 없습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 4. 상세 품목 삭제 */\r\n        DELETE FROM dbo.TB_COMM_ITM_RQST_DTL\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND RQST_ITM_SEQ = @RQST_ITM_SEQ\r\n           AND ISNULL(RQST_OUT_QTY, 0) < 1;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n        BEGIN\r\n            RAISERROR(N'자재청구 상세 품목 삭제에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 5. 프로시저 자체 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 상세 품목이 삭제되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @RQST_ITM_SEQ AS RQST_ITM_SEQ;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DTL_DEL;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n    END CATCH;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "DEL_X_TB_COMM_ITM_RQST",
+      "type_desc": "SQL_TRIGGER",
+      "definition": "CREATE TRIGGER [dbo].[DEL_X_TB_COMM_ITM_RQST]\r\nON [dbo].[TB_COMM_ITM_RQST]\r\nINSTEAD OF DELETE\r\nAS\r\n-- 선택된 자재청구건으로 수불(IBM)이 등록된 것은 삭제되지 않도록 막는 트리거\r\nBEGIN\r\n    -- TB_INAUD_DTL 참조 여부 확인\r\n    IF EXISTS (\r\n        SELECT 1\r\n        FROM TB_INAUD_DTL T1\r\n        JOIN deleted X ON T1.ORD_NO   = X.RQST_ITM_NO\r\n--                      AND T1.ORD_SEQ  = X.RQST_ITM_SEQ\r\n                  WHERE T1.ORD_NO IS NOT NULL \r\n                    AND T1.ORD_SEQ IS NOT NULL\r\n    )\r\n    BEGIN\r\n        RAISERROR ('해당 데이터는 이미 불출된 건이므로 삭제할 수 없습니다.', 16, 1);\r\n        RETURN;\r\n    END\r\n\r\n\r\n    -- 참조 없으면 삭제 허용\r\n    DELETE T1\r\n    FROM TB_COMM_ITM_RQST T1\r\n    JOIN deleted X \r\n      ON T1.CHNL_CD   = X.CHNL_CD\r\n      AND T1.RQST_ITM_NO = X.RQST_ITM_NO \r\n--      AND T1.PUR_RQST_SEQ = X.PUR_RQST_SEQ\r\n      ;\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "DEL_X_TB_COMM_ITM_RQST_DTL",
+      "type_desc": "SQL_TRIGGER",
+      "definition": "CREATE TRIGGER [dbo].[DEL_X_TB_COMM_ITM_RQST_DTL]\r\nON [dbo].[TB_COMM_ITM_RQST_DTL]\r\nINSTEAD OF DELETE\r\nAS\r\n-- 선택된 자재청구건으로 수불(IBM_ 연구소불출)이 등록된 것은 삭제되지 않도록 막는 트리거\r\nBEGIN\r\n    -- TB_INAUD_DTL 참조 여부 확인\r\n    IF EXISTS (\r\n        SELECT 1\r\n        FROM TB_INAUD_DTL T1\r\n        JOIN deleted X ON T1.ORD_NO   = X.RQST_ITM_NO\r\n                      AND T1.ORD_SEQ  = X.RQST_ITM_SEQ\r\n                  WHERE T1.ORD_NO IS NOT NULL \r\n                    AND T1.ORD_SEQ IS NOT NULL\r\n    )\r\n    BEGIN\r\n        RAISERROR ('해당 데이터는 이미 불출된 건이므로 수정 및 삭제할 수 없습니다.', 16, 1);\r\n        RETURN;\r\n    END\r\n\r\n\r\n    -- 참조 없으면 삭제 허용\r\n    DELETE T1\r\n    FROM TB_COMM_ITM_RQST_DTL T1\r\n    JOIN deleted X \r\n      ON T1.CHNL_CD   = X.CHNL_CD\r\n      AND T1.RQST_ITM_NO = X.RQST_ITM_NO \r\n      AND T1.RQST_ITM_SEQ = X.RQST_ITM_SEQ\r\n      ;\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_RQST_DELETE",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_RQST_DELETE\r\n   메뉴       : 자재청구 의뢰등록\r\n   기능       : 자재청구 마스터 및 상세 전체 삭제\r\n\r\n   [삭제 규칙]\r\n   1. 마스터 존재 여부 확인\r\n   2. 상세에 RQST_OUT_QTY >= 1인 품목 존재 시 전체 삭제 금지\r\n   3. 불출되지 않은 상세 품목 전체 삭제\r\n   4. 상세 삭제 후 마스터 삭제 (FK 제약 고려)\r\n   5. 오류 발생 시 전체 ROLLBACK\r\n   6. 외부 트랜잭션 존재 시 SAVEPOINT 사용\r\n\r\n   ※ 실제 재고 및 불출내역은 변경하지 않음\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_DELETE\r\n      @CHNL_CD       VARCHAR(50)\r\n    , @RQST_ITM_NO   VARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ENTRY_TRANCOUNT INT = @@TRANCOUNT;\r\n    DECLARE @DEL_DTL_CNT INT = 0;\r\n\r\n    /* 필수값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드와 청구번호는 필수입니다.', 16, 1);\r\n        RETURN;\r\n    END;\r\n\r\n    BEGIN TRY\r\n\r\n        /* 1. 트랜잭션 시작 */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            BEGIN TRANSACTION;\r\n        ELSE\r\n            SAVE TRANSACTION COMM_RQST_DEL;\r\n\r\n        /* 2. 마스터 존재 여부 확인 및 잠금 */\r\n        IF NOT EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'삭제할 자재청구 의뢰정보가 존재하지 않습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 3. 불출된 상세 품목 존재 여부 검증 */\r\n        IF EXISTS\r\n        (\r\n            SELECT 1\r\n              FROM dbo.TB_COMM_ITM_RQST_DTL WITH (UPDLOCK, HOLDLOCK)\r\n             WHERE CHNL_CD = @CHNL_CD\r\n               AND RQST_ITM_NO = @RQST_ITM_NO\r\n               AND RQST_OUT_QTY >= 1\r\n        )\r\n        BEGIN\r\n            RAISERROR(N'이미 불출된 품목이 존재하여 자재청구서를 삭제할 수 없습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 4. 상세 품목 전체 삭제 */\r\n        DELETE FROM dbo.TB_COMM_ITM_RQST_DTL\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO\r\n           AND ISNULL(RQST_OUT_QTY, 0) < 1;\r\n\r\n        SET @DEL_DTL_CNT = @@ROWCOUNT;\r\n\r\n        /* 5. 마스터 삭제 */\r\n        DELETE FROM dbo.TB_COMM_ITM_RQST\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND RQST_ITM_NO = @RQST_ITM_NO;\r\n\r\n        IF @@ROWCOUNT <> 1\r\n        BEGIN\r\n            RAISERROR(N'자재청구 마스터 삭제에 실패했습니다.', 16, 1);\r\n        END;\r\n\r\n        /* 6. 직접 시작한 트랜잭션만 COMMIT */\r\n        IF @ENTRY_TRANCOUNT = 0\r\n            COMMIT TRANSACTION;\r\n\r\n        SELECT 'OK' AS RTN_CD\r\n             , N'자재청구 의뢰정보가 삭제되었습니다.' AS RTN_MSG\r\n             , @RQST_ITM_NO AS RQST_ITM_NO\r\n             , @DEL_DTL_CNT AS DEL_DTL_CNT;\r\n\r\n    END TRY\r\n    BEGIN CATCH\r\n\r\n        IF XACT_STATE() = 1\r\n        BEGIN\r\n            IF @ENTRY_TRANCOUNT = 0\r\n                ROLLBACK TRANSACTION;\r\n            ELSE\r\n                ROLLBACK TRANSACTION COMM_RQST_DEL;\r\n        END\r\n        ELSE IF XACT_STATE() = -1 AND @ENTRY_TRANCOUNT = 0\r\n            ROLLBACK TRANSACTION;\r\n\r\n        THROW;\r\n\r\n    END CATCH;\r\nEND;"
+    }
+  ],
+  "checks": [],
+  "triggers": [
+    {
+      "name": "DEL_X_TB_COMM_ITM_RQST",
+      "table_name": "TB_COMM_ITM_RQST",
+      "is_disabled": false,
+      "definition": "CREATE TRIGGER [dbo].[DEL_X_TB_COMM_ITM_RQST]\r\nON [dbo].[TB_COMM_ITM_RQST]\r\nINSTEAD OF DELETE\r\nAS\r\n-- 선택된 자재청구건으로 수불(IBM)이 등록된 것은 삭제되지 않도록 막는 트리거\r\nBEGIN\r\n    -- TB_INAUD_DTL 참조 여부 확인\r\n    IF EXISTS (\r\n        SELECT 1\r\n        FROM TB_INAUD_DTL T1\r\n        JOIN deleted X ON T1.ORD_NO   = X.RQST_ITM_NO\r\n--                      AND T1.ORD_SEQ  = X.RQST_ITM_SEQ\r\n                  WHERE T1.ORD_NO IS NOT NULL \r\n                    AND T1.ORD_SEQ IS NOT NULL\r\n    )\r\n    BEGIN\r\n        RAISERROR ('해당 데이터는 이미 불출된 건이므로 삭제할 수 없습니다.', 16, 1);\r\n        RETURN;\r\n    END\r\n\r\n\r\n    -- 참조 없으면 삭제 허용\r\n    DELETE T1\r\n    FROM TB_COMM_ITM_RQST T1\r\n    JOIN deleted X \r\n      ON T1.CHNL_CD   = X.CHNL_CD\r\n      AND T1.RQST_ITM_NO = X.RQST_ITM_NO \r\n--      AND T1.PUR_RQST_SEQ = X.PUR_RQST_SEQ\r\n      ;\r\nEND"
+    },
+    {
+      "name": "DEL_X_TB_COMM_ITM_RQST_DTL",
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "is_disabled": false,
+      "definition": "CREATE TRIGGER [dbo].[DEL_X_TB_COMM_ITM_RQST_DTL]\r\nON [dbo].[TB_COMM_ITM_RQST_DTL]\r\nINSTEAD OF DELETE\r\nAS\r\n-- 선택된 자재청구건으로 수불(IBM_ 연구소불출)이 등록된 것은 삭제되지 않도록 막는 트리거\r\nBEGIN\r\n    -- TB_INAUD_DTL 참조 여부 확인\r\n    IF EXISTS (\r\n        SELECT 1\r\n        FROM TB_INAUD_DTL T1\r\n        JOIN deleted X ON T1.ORD_NO   = X.RQST_ITM_NO\r\n                      AND T1.ORD_SEQ  = X.RQST_ITM_SEQ\r\n                  WHERE T1.ORD_NO IS NOT NULL \r\n                    AND T1.ORD_SEQ IS NOT NULL\r\n    )\r\n    BEGIN\r\n        RAISERROR ('해당 데이터는 이미 불출된 건이므로 수정 및 삭제할 수 없습니다.', 16, 1);\r\n        RETURN;\r\n    END\r\n\r\n\r\n    -- 참조 없으면 삭제 허용\r\n    DELETE T1\r\n    FROM TB_COMM_ITM_RQST_DTL T1\r\n    JOIN deleted X \r\n      ON T1.CHNL_CD   = X.CHNL_CD\r\n      AND T1.RQST_ITM_NO = X.RQST_ITM_NO \r\n      AND T1.RQST_ITM_SEQ = X.RQST_ITM_SEQ\r\n      ;\r\nEND"
+    }
+  ],
+  "dependencies": [
+    {
+      "schema_name": "dbo",
+      "referencing_object": "DEL_X_TB_COMM_ITM_RQST",
+      "referenced_database_name": null,
+      "referenced_schema_name": null,
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_LIST",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DTL_LIST",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_INSERT",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DTL_INSERT",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_UPDATE",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DELETE",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "DEL_X_TB_COMM_ITM_RQST_DTL",
+      "referenced_database_name": null,
+      "referenced_schema_name": null,
+      "referenced_entity_name": "TB_COMM_ITM_RQST_DTL"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DTL_LIST",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST_DTL"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DTL_INSERT",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST_DTL"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DTL_UPDATE",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST_DTL"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DTL_DELETE",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST_DTL"
+    },
+    {
+      "schema_name": "dbo",
+      "referencing_object": "SP_COMM_ITM_RQST_DELETE",
+      "referenced_database_name": null,
+      "referenced_schema_name": "dbo",
+      "referenced_entity_name": "TB_COMM_ITM_RQST_DTL"
+    }
+  ],
+  "status": "inspected"
+}

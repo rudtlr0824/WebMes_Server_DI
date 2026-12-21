@@ -1,0 +1,77 @@
+{
+    "table_name": "TB_COF_USER_AGRT",
+    "schema": "dbo",
+    "columns": [
+        {
+            "name": "agreement_id",
+            "type": "int",
+            "primary_key": true,
+            "autoincrement": true,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "agreement_type",
+            "type": "varchar(30)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "agreement_type",
+            "type": "varchar(30)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "is_agreed",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "version",
+            "type": "varchar(10)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "version",
+            "type": "varchar(10)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "agreed_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        }
+    ],
+    "procedures": {
+        "get_all": "PRC_TB_COF_USER_AGRT_GET_ALL",
+        "get_by_id": "PRC_TB_COF_USER_AGRT_GET_BY_ID",
+        "create": "PRC_TB_COF_USER_AGRT_INSERT",
+        "update": "PRC_TB_COF_USER_AGRT_UPDATE",
+        "delete": "PRC_TB_COF_USER_AGRT_DELETE"
+    },
+    "description": "Auto-generated metadata for dbo.TB_COF_USER_AGRT"
+}

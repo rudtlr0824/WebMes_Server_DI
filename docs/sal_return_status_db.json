@@ -1,0 +1,205 @@
+{
+  "definition": "/* ============================================================\r\n   프로시저 : dbo.SP_SAL_RTN_STATUS_LIST\r\n   메뉴     : 영업관리 > 반품현황\r\n   기능     : 반품신청 및 승인 처리현황 조회\r\n\r\n   [조회 기준]\r\n   - TB_SAL_RTN_MAST.RTN_DT : 반품일자\r\n   - TB_SAL_RTN_DTL : 반품상세 1건당 1행\r\n   - RTN_NO + RTN_SEQ 기준 구분\r\n\r\n   [조회 조건]\r\n   @CHNL_CD : 채널코드 (필수)\r\n   @FM_DT   : 반품 시작일자 (필수)\r\n   @TO_DT   : 반품 종료일자 (필수)\r\n   @AREA_CD : 영업지역코드 (선택)\r\n   @CO_NO   : 거래처코드 (선택)\r\n   @RTN_ST  : 반품상태 (선택)\r\n              NULL / * : 전체 (기본)\r\n              R : 승인대기\r\n              A : 승인완료\r\n              C : 신청취소\r\n\r\n   [주요 기능]\r\n   1. 반품등록 정보 조회\r\n   2. 원출고 / 원수주 정보 조회\r\n   3. 거래처 및 품목명 / 규격 조회\r\n   4. 반품수량 / 단가 / 금액 조회\r\n   5. RBS 입고번호 / 입고창고 조회\r\n   6. 승인담당자 / 승인일시 조회\r\n   7. 승인대기 / 승인완료 / 신청취소 상태 구분\r\n\r\n   [주의]\r\n   - 조회 전용, 수불 및 재고 변경 없음\r\n   - 채권 / 수금 / 회계 / 세금계산서 변경 없음\r\n   - 취소된 반품도 조회\r\n   - 승인해제 후 상태는 R로 표시\r\n   - 승인·해제 과거 이력은 HIST 테이블에 보존\r\n   - 검색창 통합검색은 프론트엔드에서 처리\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_SAL_RTN_STATUS_LIST\r\n      @CHNL_CD VARCHAR(50)\r\n    , @FM_DT VARCHAR(10)\r\n    , @TO_DT VARCHAR(10)\r\n    , @AREA_CD VARCHAR(20) = NULL\r\n    , @CO_NO VARCHAR(50) = NULL\r\n    , @RTN_ST VARCHAR(1) = NULL\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    /* ========================================================\r\n       1. 파라미터 정리\r\n       ======================================================== */\r\n    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');\r\n    SET @FM_DT = NULLIF(LTRIM(RTRIM(@FM_DT)), '');\r\n    SET @TO_DT = NULLIF(LTRIM(RTRIM(@TO_DT)), '');\r\n    SET @AREA_CD = NULLIF(LTRIM(RTRIM(@AREA_CD)), '');\r\n    SET @CO_NO = NULLIF(LTRIM(RTRIM(@CO_NO)), '');\r\n    SET @RTN_ST = NULLIF(UPPER(LTRIM(RTRIM(@RTN_ST))), '');\r\n\r\n    DECLARE @FM_DATE DATE = TRY_CONVERT(DATE, @FM_DT, 23)\r\n          , @TO_DATE DATE = TRY_CONVERT(DATE, @TO_DT, 23);\r\n\r\n    /* ========================================================\r\n       2. 조회조건 검증\r\n       ======================================================== */\r\n    IF @CHNL_CD IS NULL\r\n        THROW 54101, 'CHNL_CD is required.', 1;\r\n\r\n    IF @FM_DATE IS NULL OR @FM_DT <> CONVERT(VARCHAR(10), @FM_DATE, 23)\r\n        THROW 54102, 'Invalid FM_DT.', 1;\r\n\r\n    IF @TO_DATE IS NULL OR @TO_DT <> CONVERT(VARCHAR(10), @TO_DATE, 23)\r\n        THROW 54103, 'Invalid TO_DT.', 1;\r\n\r\n    IF @FM_DATE > @TO_DATE\r\n        THROW 54104, 'FM_DT cannot be greater than TO_DT.', 1;\r\n\r\n    IF @TO_DATE = '9999-12-31'\r\n        THROW 54105, 'Invalid TO_DT.', 1;\r\n\r\n    IF @RTN_ST IS NOT NULL AND @RTN_ST NOT IN ('R', 'A', 'C', '*')\r\n        THROW 54106, 'Invalid return status.', 1;\r\n\r\n    /* ========================================================\r\n       3. 반품현황 목록 조회\r\n\r\n       - 반품상세 1건당 1행\r\n       - 현재 반품상태 기준\r\n       - 취소내역 포함\r\n       - 승인완료 건은 RBS 수불정보 연결\r\n       ======================================================== */\r\n    SELECT ROW_NUMBER() OVER\r\n           (\r\n               ORDER BY M.RTN_DT DESC, M.RTN_NO DESC, D.RTN_SEQ\r\n           ) AS RN\r\n\r\n         /* 반품등록 정보 */\r\n         , M.RTN_NO\r\n         , D.RTN_SEQ\r\n         , CONVERT(VARCHAR(10), M.RTN_DT, 23) AS RTN_DT\r\n         , M.AREA_CD\r\n         , M.CO_NO\r\n         , C.CO_NM\r\n         , M.RTN_USR_ID\r\n         , M.RTN_RMK AS MAST_RTN_RMK\r\n\r\n         /* 원출고 정보 */\r\n         , D.ORG_INSRL_NO\r\n         , D.ORG_INSRL_SEQ\r\n         , CONVERT(VARCHAR(10), OM.INAUD_DT, 23) AS ORG_INAUD_DT\r\n         , OD.INAUD_QTY AS ORG_OUT_QTY\r\n         , OD.LOC_CD AS ORG_LOC_CD\r\n         , OD.LOT_NO AS ORG_LOT_NO\r\n\r\n         /* 원수주 정보 */\r\n         , D.SL_RLSE_NO\r\n         , D.SL_RLSE_SEQ\r\n\r\n         /* 품목정보 */\r\n         , D.ITM_CD\r\n         , I.ITM_NM\r\n         , I.ITM_SZ_NM\r\n\r\n         /* 반품수량 / 단가 / 금액 */\r\n         , D.RTN_QTY\r\n         , D.RTN_PRC\r\n         , D.RTN_SUPPLY_AMT\r\n         , D.RTN_TAX_AMT\r\n         , D.RTN_AMT\r\n\r\n         /* 반품상태 */\r\n         , D.RTN_ST\r\n         , CASE D.RTN_ST\r\n               WHEN 'R' THEN N'승인대기'\r\n               WHEN 'A' THEN N'승인완료'\r\n               WHEN 'C' THEN N'신청취소'\r\n               ELSE N'미확인'\r\n           END AS RTN_ST_NM\r\n\r\n         /* 반품사유 / 비고 */\r\n         , D.RTN_RSN_CD\r\n         , D.RTN_RSN\r\n         , D.RTN_RMK\r\n\r\n         /* 반품 입고정보 */\r\n         , D.RTN_LOC_CD\r\n         , D.RTN_INAUD_NO\r\n         , D.RTN_INAUD_SEQ\r\n         , CONVERT(VARCHAR(10), RM.INAUD_DT, 23) AS RTN_INAUD_DT\r\n\r\n         /* 승인정보 */\r\n         , D.APRV_USR_ID\r\n         , CONVERT(VARCHAR(19), D.APRV_DT, 120) AS APRV_DT\r\n\r\n         /* 등록 / 수정 정보 */\r\n         , D.CRE_USR_ID\r\n         , D.CRE_DT\r\n         , D.UPD_USR_ID\r\n         , D.UPD_DT\r\n\r\n    FROM dbo.TB_SAL_RTN_DTL D\r\n\r\n    INNER JOIN dbo.TB_SAL_RTN_MAST M\r\n       ON M.CHNL_CD = D.CHNL_CD\r\n      AND M.RTN_NO = D.RTN_NO\r\n\r\n    /* 거래처 */\r\n    LEFT JOIN dbo.TB_CD_CO C\r\n       ON C.CHNL_CD = M.CHNL_CD\r\n      AND C.CO_NO = M.CO_NO\r\n\r\n    /* 품목마스터 : 품명 / 규격 */\r\n    LEFT JOIN dbo.TB_CD_ITM I\r\n       ON I.CHNL_CD = D.CHNL_CD\r\n      AND I.ITM_CD = D.ITM_CD\r\n\r\n    /* 원출고 IGS 상세 */\r\n    LEFT JOIN dbo.TB_INAUD_DTL OD\r\n       ON OD.CHNL_CD = D.CHNL_CD\r\n      AND OD.INSRL_NO = D.ORG_INSRL_NO\r\n      AND OD.INSRL_SEQ = D.ORG_INSRL_SEQ\r\n      AND OD.INAUD_CD = 'IGS'\r\n\r\n    /* 원출고 마스터 */\r\n    LEFT JOIN dbo.TB_INAUD_MAST OM\r\n       ON OM.CHNL_CD = OD.CHNL_CD\r\n      AND OM.INSRL_NO = OD.INSRL_NO\r\n\r\n    /* 반품 승인으로 생성된 RBS 입고마스터 */\r\n    LEFT JOIN dbo.TB_INAUD_MAST RM\r\n       ON RM.CHNL_CD = D.CHNL_CD\r\n      AND RM.INSRL_NO = D.RTN_INAUD_NO\r\n\r\n    WHERE D.CHNL_CD = @CHNL_CD\r\n      AND M.RTN_DT >= @FM_DATE\r\n      AND M.RTN_DT < DATEADD(DAY, 1, @TO_DATE)\r\n      AND (@AREA_CD IS NULL OR M.AREA_CD = @AREA_CD)\r\n      AND (@CO_NO IS NULL OR M.CO_NO = @CO_NO)\r\n\r\n      /* 기본값은 R/A/C 전체 */\r\n      AND (@RTN_ST IS NULL OR @RTN_ST = '*' OR D.RTN_ST = @RTN_ST)\r\n\r\n    ORDER BY M.RTN_DT DESC, M.RTN_NO DESC, D.RTN_SEQ\r\n    OPTION (RECOMPILE);\r\nEND;",
+  "metadata": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_NO",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SEQ",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "AREA_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NM",
+      "system_type_name": "varchar(200)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "MAST_RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_INSRL_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INSRL_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_OUT_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_LOT_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "ITM_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_SZ_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_PRC",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SUPPLY_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_TAX_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST_NM",
+      "system_type_name": "nvarchar(4)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_RSN_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RSN",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_DT",
+      "system_type_name": "varchar(19)",
+      "is_nullable": true
+    },
+    {
+      "name": "CRE_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CRE_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    }
+  ]
+}

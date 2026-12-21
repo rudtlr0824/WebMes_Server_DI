@@ -1,0 +1,17 @@
+{
+  "counts": [
+    {
+      "NTC_CD": "A",
+      "row_count": 26
+    },
+    {
+      "NTC_CD": "B",
+      "row_count": 19
+    }
+  ],
+  "identity": "469",
+  "all_allocated_test_numbers_457_469_residual": 0,
+  "existing_data_unchanged": true,
+  "applied_8_match": true,
+  "request_definitions_unchanged": true
+}

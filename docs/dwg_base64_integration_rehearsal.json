@@ -1,0 +1,547 @@
+{
+  "mode": "read_only_rehearsal",
+  "marker": "DWG64_21e4d3c5f551487aa6d8f97776c6547d",
+  "parents": {
+    "item": "0001",
+    "sop": "0001",
+    "mold": "M-PRS-001",
+    "equipment": "CUT-01"
+  },
+  "cases": [
+    {
+      "label": "item_read_only",
+      "method": "GET",
+      "url": "/dwg/itm/dwg/dtl/list",
+      "expected": 200,
+      "status": 200,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_dwg_file",
+      "method": "PUT",
+      "url": "/dwg/itm/dwg/dtl/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_dwg_file_nm",
+      "method": "PUT",
+      "url": "/dwg/itm/dwg/dtl/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_dwg_nm",
+      "method": "PUT",
+      "url": "/dwg/itm/dwg/dtl/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_dwg_rmk",
+      "method": "PUT",
+      "url": "/dwg/itm/dwg/dtl/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_delt_flg",
+      "method": "PUT",
+      "url": "/dwg/itm/dwg/dtl/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_POST",
+      "method": "POST",
+      "url": "/dwg/itm/dwg/dtl/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_PUT",
+      "method": "PUT",
+      "url": "/dwg/itm/dwg/dtl/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "sop_read_only",
+      "method": "GET",
+      "url": "/dwg/itm/sop/list",
+      "expected": 200,
+      "status": 200,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_wrk_doc_file",
+      "method": "PUT",
+      "url": "/dwg/itm/sop/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_wrk_doc_file_nm",
+      "method": "PUT",
+      "url": "/dwg/itm/sop/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_wrk_doc_nm",
+      "method": "PUT",
+      "url": "/dwg/itm/sop/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_wrk_doc_rmk",
+      "method": "PUT",
+      "url": "/dwg/itm/sop/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_delt_flg",
+      "method": "PUT",
+      "url": "/dwg/itm/sop/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_POST",
+      "method": "POST",
+      "url": "/dwg/itm/sop/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_PUT",
+      "method": "PUT",
+      "url": "/dwg/itm/sop/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "mold_read_only",
+      "method": "GET",
+      "url": "/dwg/mold/dwg/list",
+      "expected": 200,
+      "status": 200,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_mold_file",
+      "method": "PUT",
+      "url": "/dwg/mold/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_mold_file_nm",
+      "method": "PUT",
+      "url": "/dwg/mold/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_mold_nm",
+      "method": "PUT",
+      "url": "/dwg/mold/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_mold_rmk",
+      "method": "PUT",
+      "url": "/dwg/mold/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_delt_flg",
+      "method": "PUT",
+      "url": "/dwg/mold/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_POST",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_PUT",
+      "method": "PUT",
+      "url": "/dwg/mold/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_no",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_no",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_nm",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_nm",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_file_nm",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_file_nm",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_rmk",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_required_mold_rmk",
+      "method": "POST",
+      "url": "/dwg/mold/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "equipment_read_only",
+      "method": "GET",
+      "url": "/dwg/eq/dwg/list",
+      "expected": 200,
+      "status": 200,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_eq_file",
+      "method": "PUT",
+      "url": "/dwg/eq/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_eq_file_nm",
+      "method": "PUT",
+      "url": "/dwg/eq/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_eq_nm",
+      "method": "PUT",
+      "url": "/dwg/eq/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_eq_rmk",
+      "method": "PUT",
+      "url": "/dwg/eq/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_null_delt_flg",
+      "method": "PUT",
+      "url": "/dwg/eq/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_POST",
+      "method": "POST",
+      "url": "/dwg/eq/dwg/create",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    },
+    {
+      "label": "readonly_invalid_PUT",
+      "method": "PUT",
+      "url": "/dwg/eq/dwg/update",
+      "expected": 422,
+      "status": 422,
+      "transaction_after": [
+        2,
+        1
+      ]
+    }
+  ],
+  "byte_comparisons": [],
+  "database_writes": false,
+  "ddl_applied": false,
+  "spid": 102,
+  "outer_transaction": [
+    2,
+    1
+  ],
+  "session_and_dbapi_commit_probes_preserved_transaction": true,
+  "fixtures": [
+    {
+      "extension": "pdf",
+      "byte_length": 20,
+      "sha256": "6f93d347d6172c29f39456e6ce72b6790b8977ccbcc2d7ededf0e63e517406e5"
+    },
+    {
+      "extension": "png",
+      "byte_length": 68,
+      "sha256": "0cda500d15bbe70b50dea7b3a8d59e11faffe02693cddd15e2d606e9d425ea34"
+    },
+    {
+      "extension": "dwg",
+      "byte_length": 266,
+      "sha256": "739aad538da921677339800fbdff33b221cc5088bf8f017a791e90b2ce1690e7"
+    }
+  ],
+  "created_rows": [],
+  "suppressed_dbapi_commits": 1,
+  "sql_calls": [
+    {
+      "procedure": "SP_DWG_ITM_DWG_DTL_LIST",
+      "action": "LIST"
+    },
+    {
+      "procedure": "SP_DWG_ITM_SOP_LIST",
+      "action": "LIST"
+    },
+    {
+      "procedure": "SP_DWG_MOLD_DWG_LIST",
+      "action": "LIST"
+    },
+    {
+      "procedure": "SP_DWG_EQ_DWG_LIST",
+      "action": "LIST"
+    }
+  ],
+  "new_rows_before_rollback": 0,
+  "api_checks_passed": true,
+  "final_transaction": [
+    0,
+    0
+  ],
+  "postcheck_spid": 103,
+  "residual_rows": {
+    "item": 0,
+    "sop": 0,
+    "mold": 0,
+    "equipment": 0
+  },
+  "final_fingerprints": {
+    "TB_CD_ITM": {
+      "rows": 91182,
+      "sha256": "9ff93a265eda5bd35e738d913ab0b97c182a1c36416ecdd711c92a803c0abe51"
+    },
+    "TB_CD_ITM_DWG_RVIS": {
+      "rows": 277,
+      "sha256": "f608f0f6a9239682c67b50af1607b0c76455ea28c5d273b54ad91eb7bb47de06"
+    },
+    "TB_CD_ITM_EQ_RVIS": {
+      "rows": 24,
+      "sha256": "e7218d3d967ef7ac9597e980c6c58af2206a66dd82ef53c59e2dbdcd42c52696"
+    },
+    "TB_CD_ITM_MOLD_RVIS": {
+      "rows": 15,
+      "sha256": "ee601e73c9c5ba7c0a8464472fe5d682500e625ce1e402e40d1db9258850d5b1"
+    },
+    "TB_CD_ITM_WRK_DOC_RVIS": {
+      "rows": 392,
+      "sha256": "9a9d1b85fefa98e59266902e125c3a095dfd883c4c900e81fc25772a0d5b358a"
+    },
+    "TB_PROD_EQ": {
+      "rows": 637,
+      "sha256": "92db03764d3690489525d3db1806dc09946c248cc5b2de0a60f0784987d18a8f"
+    },
+    "TB_PROD_MOLD_CD": {
+      "rows": 20,
+      "sha256": "2ff1aec24e5c2a3bac7946c6149c3e79104981349d9c8ad8f0a723c44ff84413"
+    },
+    "TB_SYS_NTC": {
+      "rows": 45,
+      "sha256": "dccdad28d008377caf7a5721e232728b40b1c8445dab270a31d2516b0b47ea52"
+    }
+  },
+  "fingerprints_unchanged": true,
+  "definitions_unchanged": true
+}

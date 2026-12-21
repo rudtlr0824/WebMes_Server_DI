@@ -1,0 +1,310 @@
+{
+  "database": "KSTD",
+  "verified_on": "2026-10-23",
+  "procedures": [
+    {
+      "name": "SP_SYS_NTC_DELETE",
+      "definition": "CREATE   PROCEDURE dbo.SP_SYS_NTC_DELETE\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_NO  INT\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DELETE FROM TB_SYS_NTC\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = 'A'      -- 공지사항 고정\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = '1';     -- 고정값\r\nEND"
+    },
+    {
+      "name": "SP_SYS_NTC_DETAIL",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_DETAIL\n(\n    @CHNL_CD VARCHAR(50),\n    @NTC_NO  VARCHAR(200)\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n          (SELECT X.USR_N1ST_NM\n             FROM dbo.TB_SYS_USR AS X\n            WHERE X.CHNL_CD = T1.CHNL_CD\n              AND X.USR_ID = T1.CRE_USR_ID\n          ) AS CRE_USR_NM\n        , CONVERT(VARCHAR, T1.CRE_DT, 23) AS CRE_DT\n        , CONVERT(VARCHAR, T1.UPD_DT, 23) AS UPD_DT\n        , T1.SUBJ_DESC\n        , T1.FILE_NM\n        , CASE\n              WHEN T1.NTC_FILE IS NOT NULL\n               AND DATALENGTH(T1.NTC_FILE) > 0\n              THEN 1\n              ELSE 0\n          END AS HAS_FILE\n    FROM dbo.TB_SYS_NTC AS T1\n    WHERE T1.CHNL_CD = @CHNL_CD\n      AND T1.NTC_CD = 'A'\n      AND T1.NTC_NO = @NTC_NO\n      AND T1.NTC_SEQ = 1;\nEND;\n"
+    },
+    {
+      "name": "SP_SYS_NTC_FILE_DELETE",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DELETE\n(\n    @CHNL_CD     VARCHAR(50),\n    @NTC_CD      VARCHAR(1),\n    @NTC_NO      NUMERIC(8, 0),\n    @NTC_SEQ     NUMERIC(3, 0),\n    @UPD_USR_ID  VARCHAR(20)\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET XACT_ABORT ON;\n\n    IF @NTC_CD NOT IN ('A', 'B')\n        THROW 50001, 'Invalid NTC_CD.', 1;\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        UPDATE dbo.TB_SYS_NTC\n           SET FILE_NM     = NULL\n             , NTC_FILE    = NULL\n             , UPD_USR_ID  = @UPD_USR_ID\n             , UPD_DT      = GETDATE()\n         WHERE CHNL_CD = @CHNL_CD\n           AND NTC_CD  = @NTC_CD\n           AND NTC_NO  = @NTC_NO\n           AND NTC_SEQ = @NTC_SEQ\n           AND NTC_FILE IS NOT NULL\n           AND DATALENGTH(NTC_FILE) > 0;\n\n        DECLARE @AFFECTED_ROWS INT = @@ROWCOUNT;\n\n        COMMIT TRANSACTION;\n\n        SELECT @AFFECTED_ROWS AS AFFECTED_ROWS;\n    END TRY\n    BEGIN CATCH\n        IF XACT_STATE() <> 0\n            ROLLBACK TRANSACTION;\n        THROW;\n    END CATCH;\nEND;\n"
+    },
+    {
+      "name": "SP_SYS_NTC_FILE_DOWNLOAD",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DOWNLOAD\n(\n    @CHNL_CD  VARCHAR(50),\n    @NTC_CD   VARCHAR(1),\n    @NTC_NO   NUMERIC(8, 0),\n    @NTC_SEQ  NUMERIC(3, 0)\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    IF @NTC_CD NOT IN ('A', 'B')\n        THROW 50001, 'Invalid NTC_CD.', 1;\n\n    SELECT FILE_NM\n         , NTC_FILE\n      FROM dbo.TB_SYS_NTC\n     WHERE CHNL_CD = @CHNL_CD\n       AND NTC_CD  = @NTC_CD\n       AND NTC_NO  = @NTC_NO\n       AND NTC_SEQ = @NTC_SEQ;\nEND;\n"
+    },
+    {
+      "name": "SP_SYS_NTC_FILE_UPDATE",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_UPDATE\n(\n    @CHNL_CD     VARCHAR(50),\n    @NTC_CD      VARCHAR(1),\n    @NTC_NO      NUMERIC(8, 0),\n    @NTC_SEQ     NUMERIC(3, 0),\n    @FILE_NM     VARCHAR(500),\n    @NTC_FILE    VARBINARY(MAX),\n    @UPD_USR_ID  VARCHAR(20)\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET XACT_ABORT ON;\n\n    IF @NTC_CD NOT IN ('A', 'B')\n        THROW 50001, 'Invalid NTC_CD.', 1;\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        UPDATE dbo.TB_SYS_NTC\n           SET FILE_NM     = @FILE_NM\n             , NTC_FILE    = @NTC_FILE\n             , UPD_USR_ID  = @UPD_USR_ID\n             , UPD_DT      = GETDATE()\n         WHERE CHNL_CD = @CHNL_CD\n           AND NTC_CD  = @NTC_CD\n           AND NTC_NO  = @NTC_NO\n           AND NTC_SEQ = @NTC_SEQ;\n\n        DECLARE @AFFECTED_ROWS INT = @@ROWCOUNT;\n\n        COMMIT TRANSACTION;\n\n        SELECT @AFFECTED_ROWS AS AFFECTED_ROWS;\n    END TRY\n    BEGIN CATCH\n        IF XACT_STATE() <> 0\n            ROLLBACK TRANSACTION;\n        THROW;\n    END CATCH;\nEND;\n"
+    },
+    {
+      "name": "SP_SYS_NTC_INSERT",
+      "definition": "CREATE PROCEDURE [dbo].[SP_SYS_NTC_INSERT]\r\n@CHNL_CD varchar(50), @TIT_DESC nvarchar(200), @SUBJ_DESC nvarchar(MAX), @FILE_NM nvarchar(200), @NTC_FILE varbinary(MAX), @LOGIN_USR_ID varchar(50)\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    INSERT INTO TB_SYS_NTC (\r\n          CHNL_CD\r\n        , NTC_CD\r\n        -- ❌ NTC_NO 제거 (IDENTITY)\r\n        , NTC_SEQ\r\n        , TIT_DESC\r\n        , SUBJ_DESC\r\n        , FILE_NM\r\n        , NTC_FILE\r\n        , CRE_USR_ID\r\n        , CRE_DT\r\n        , UPD_USR_ID\r\n        , UPD_DT\r\n    )\r\n    VALUES (\r\n          @CHNL_CD\r\n        , 'A'\r\n        , '1'\r\n        , @TIT_DESC\r\n        , @SUBJ_DESC\r\n        , @FILE_NM\r\n        , @NTC_FILE\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n    );\r\n    /* 방금 등록된 공지사항 번호 반환 */\r\nSELECT CAST(SCOPE_IDENTITY() AS INT) AS NTC_NO;\r\nEND;"
+    },
+    {
+      "name": "SP_SYS_NTC_LIST",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_LIST\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_CD  CHAR(1),      -- A : 공지사항, B : 개발사항\r\n    @FM_DT   DATETIME,\r\n    @TO_DT   DATETIME\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n        ROW_NUMBER() OVER (ORDER BY CRE_DT DESC) AS RN,\r\n        TIT_DESC,\r\n        CONVERT(VARCHAR, CRE_DT, 23) AS CRE_DT,\r\n        NTC_NO  --공지사항 키값 \r\n\r\n    FROM TB_SYS_NTC\r\n    WHERE CHNL_CD = @CHNL_CD\r\n      AND NTC_CD  = @NTC_CD  --A: 공지사항, B:개발요청사항 \r\n      AND CRE_DT >= DATEADD(DAY, DATEDIFF(DAY, 0, @FM_DT), 0)\r\n      AND CRE_DT <  DATEADD(DAY, DATEDIFF(DAY, 0, @TO_DT) + 1, 0);\r\nEND"
+    },
+    {
+      "name": "SP_SYS_NTC_UPDATE",
+      "definition": "CREATE   PROCEDURE dbo.SP_SYS_NTC_UPDATE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_NO      INT,\r\n    @TIT_DESC    VARCHAR(200),\r\n    @SUBJ_DESC   TEXT,\r\n    @UPD_USR_ID  VARCHAR(50)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    UPDATE TB_SYS_NTC\r\n       SET TIT_DESC   = @TIT_DESC      -- 공지사항 제목\r\n         , SUBJ_DESC  = @SUBJ_DESC     -- 공지사항 내용\r\n         , UPD_USR_ID = @UPD_USR_ID    -- 수정자\r\n         , UPD_DT     = GETDATE()      -- 수정일\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = '1';              -- 고정값\r\nEND"
+    },
+    {
+      "name": "SP_SYS_RQST_ANS_UPDATE",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_RQST_ANS_UPDATE\n(\n    @CHNL_CD       VARCHAR(50),\n    @NTC_NO        NUMERIC(8, 0),\n    @NTC_ANS_DESC  VARCHAR(MAX),\n    @UPD_USR_ID    VARCHAR(20)\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    UPDATE dbo.TB_SYS_NTC\n       SET NTC_ANS_DESC = @NTC_ANS_DESC\n         , ANS_USR_ID = CASE\n                            WHEN NULLIF(LTRIM(RTRIM(NTC_ANS_DESC)), '') IS NULL\n                             AND NULLIF(LTRIM(RTRIM(@NTC_ANS_DESC)), '') IS NOT NULL\n                             AND ANS_USR_ID IS NULL\n                             AND ANS_CRE_DT IS NULL\n                            THEN @UPD_USR_ID\n                            ELSE ANS_USR_ID\n                        END\n         , ANS_CRE_DT = CASE\n                            WHEN NULLIF(LTRIM(RTRIM(NTC_ANS_DESC)), '') IS NULL\n                             AND NULLIF(LTRIM(RTRIM(@NTC_ANS_DESC)), '') IS NOT NULL\n                             AND ANS_USR_ID IS NULL\n                             AND ANS_CRE_DT IS NULL\n                            THEN GETDATE()\n                            ELSE ANS_CRE_DT\n                        END\n         , ANS_UPD_DT = CASE\n                            WHEN NTC_ANS_DESC <> @NTC_ANS_DESC\n                              OR (NTC_ANS_DESC IS NULL AND @NTC_ANS_DESC IS NOT NULL)\n                              OR (NTC_ANS_DESC IS NOT NULL AND @NTC_ANS_DESC IS NULL)\n                            THEN GETDATE()\n                            ELSE ANS_UPD_DT\n                        END\n         , UPD_USR_ID = @UPD_USR_ID\n         , UPD_DT     = GETDATE()\n     WHERE CHNL_CD = @CHNL_CD\n       AND NTC_CD  = 'B'\n       AND NTC_NO  = @NTC_NO\n       AND NTC_SEQ = 1;\nEND;\n"
+    },
+    {
+      "name": "SP_SYS_RQST_DETAIL",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_RQST_DETAIL\n(\n    @CHNL_CD VARCHAR(50),\n    @NTC_NO  VARCHAR(200)\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n          (SELECT X.USR_N1ST_NM\n             FROM dbo.TB_SYS_USR AS X\n            WHERE X.CHNL_CD = T1.CHNL_CD\n              AND X.USR_ID = T1.CRE_USR_ID\n          ) AS CRE_USR_NM\n        , CONVERT(VARCHAR, T1.CRE_DT, 23) AS CRE_DT\n        , CONVERT(VARCHAR, T1.UPD_DT, 23) AS UPD_DT\n        , T1.SUBJ_DESC\n        , T1.NTC_ANS_DESC\n        , T1.ANS_USR_ID\n        , T2.USR_N1ST_NM AS ANS_USR_NM\n        , CONVERT(VARCHAR, T1.ANS_CRE_DT, 23) AS ANS_CRE_DT\n        , CONVERT(VARCHAR, T1.ANS_UPD_DT, 23) AS ANS_UPD_DT\n        , T1.NTC_STS_CD\n        , CASE T1.NTC_STS_CD\n              WHEN 'R' THEN N'요청접수'\n              WHEN 'G' THEN N'진행중'\n              WHEN 'E' THEN N'완료'\n          END AS NTC_STS_NM\n        , T1.FILE_NM\n        , CASE\n              WHEN T1.NTC_FILE IS NOT NULL\n               AND DATALENGTH(T1.NTC_FILE) > 0\n              THEN 1\n              ELSE 0\n          END AS HAS_FILE\n    FROM dbo.TB_SYS_NTC AS T1\n    LEFT JOIN dbo.TB_SYS_USR AS T2\n      ON T2.CHNL_CD = T1.CHNL_CD\n     AND T2.USR_ID = T1.ANS_USR_ID\n    WHERE T1.CHNL_CD = @CHNL_CD\n      AND T1.NTC_CD = 'B'\n      AND T1.NTC_NO = @NTC_NO\n      AND T1.NTC_SEQ = 1;\nEND;\n"
+    },
+    {
+      "name": "SP_SYS_RQST_INSERT",
+      "definition": "CREATE PROCEDURE [dbo].[SP_SYS_RQST_INSERT]\r\n@CHNL_CD varchar(50), @TIT_DESC nvarchar(200), @SUBJ_DESC nvarchar(MAX), @FILE_NM nvarchar(200), @NTC_FILE varbinary(MAX), @LOGIN_USR_ID varchar(50)\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    INSERT INTO TB_SYS_NTC (\r\n          CHNL_CD\r\n        , NTC_CD\r\n        , NTC_SEQ\r\n        , NTC_STS_CD\r\n        , TIT_DESC\r\n        , SUBJ_DESC\r\n        , FILE_NM\r\n        , NTC_FILE\r\n        , CRE_USR_ID\r\n        , CRE_DT\r\n        , UPD_USR_ID\r\n        , UPD_DT\r\n    )\r\n    VALUES (\r\n          @CHNL_CD\r\n        , 'B'\r\n        , '1'\r\n        , 'R'\r\n        , @TIT_DESC\r\n        , @SUBJ_DESC\r\n        , @FILE_NM\r\n        , @NTC_FILE\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n    );\r\n    \r\n        /* 방금 등록된 공지사항 번호 반환 */\r\nSELECT CAST(SCOPE_IDENTITY() AS INT) AS NTC_NO;\r\n\r\nEND;"
+    },
+    {
+      "name": "SP_SYS_RQST_LIST",
+      "definition": "\nCREATE PROCEDURE dbo.SP_SYS_RQST_LIST\n(\n    @CHNL_CD VARCHAR(50),\n    @NTC_CD  CHAR(1),\n    @FM_DT   DATETIME,\n    @TO_DT   DATETIME\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n          ROW_NUMBER() OVER (ORDER BY CRE_DT DESC) AS RN\n        , NTC_STS_CD\n        , CASE NTC_STS_CD\n              WHEN 'R' THEN N'신청접수'\n              WHEN 'G' THEN N'진행중'\n              WHEN 'E' THEN N'완료'\n          END AS NTC_STS_NM\n        , TIT_DESC\n        , CONVERT(VARCHAR, CRE_DT, 23) AS CRE_DT\n        , NTC_NO\n    FROM TB_SYS_NTC\n    WHERE CHNL_CD = @CHNL_CD\n      AND NTC_CD  = @NTC_CD\n      AND CRE_DT >= DATEADD(DAY, DATEDIFF(DAY, 0, @FM_DT), 0)\n      AND CRE_DT <  DATEADD(DAY, DATEDIFF(DAY, 0, @TO_DT) + 1, 0);\nEND\n"
+    },
+    {
+      "name": "SP_SYS_RQST_UPDATE",
+      "definition": "CREATE PROCEDURE dbo.SP_SYS_RQST_UPDATE\n(\n    @CHNL_CD        VARCHAR(50),\n    @NTC_NO         INT,\n    @TIT_DESC       VARCHAR(200),\n    @SUBJ_DESC      TEXT,\n    @NTC_STS_CD     VARCHAR(1) = NULL,\n    @UPD_USR_ID     VARCHAR(50),\n    @NTC_ANS_DESC   VARCHAR(MAX) = NULL,\n    @NTC_ANS_UPD_YN BIT = 0\n)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    UPDATE TB_SYS_NTC\n       SET TIT_DESC   = @TIT_DESC\n         , SUBJ_DESC  = @SUBJ_DESC\n         , NTC_STS_CD = COALESCE(@NTC_STS_CD, NTC_STS_CD)\n         , NTC_ANS_DESC = CASE\n                              WHEN @NTC_ANS_UPD_YN = 1\n                              THEN @NTC_ANS_DESC\n                              ELSE NTC_ANS_DESC\n                          END\n         , ANS_USR_ID = CASE\n                            WHEN @NTC_ANS_UPD_YN = 1\n                             AND NULLIF(LTRIM(RTRIM(NTC_ANS_DESC)), '') IS NULL\n                             AND NULLIF(LTRIM(RTRIM(@NTC_ANS_DESC)), '') IS NOT NULL\n                             AND ANS_USR_ID IS NULL\n                             AND ANS_CRE_DT IS NULL\n                            THEN @UPD_USR_ID\n                            ELSE ANS_USR_ID\n                        END\n         , ANS_CRE_DT = CASE\n                            WHEN @NTC_ANS_UPD_YN = 1\n                             AND NULLIF(LTRIM(RTRIM(NTC_ANS_DESC)), '') IS NULL\n                             AND NULLIF(LTRIM(RTRIM(@NTC_ANS_DESC)), '') IS NOT NULL\n                             AND ANS_USR_ID IS NULL\n                             AND ANS_CRE_DT IS NULL\n                            THEN GETDATE()\n                            ELSE ANS_CRE_DT\n                        END\n         , ANS_UPD_DT = CASE\n                            WHEN @NTC_ANS_UPD_YN = 1\n                             AND (\n                                    NTC_ANS_DESC <> @NTC_ANS_DESC\n                                 OR (NTC_ANS_DESC IS NULL AND @NTC_ANS_DESC IS NOT NULL)\n                                 OR (NTC_ANS_DESC IS NOT NULL AND @NTC_ANS_DESC IS NULL)\n                                 )\n                            THEN GETDATE()\n                            ELSE ANS_UPD_DT\n                        END\n         , UPD_USR_ID = @UPD_USR_ID\n         , UPD_DT     = GETDATE()\n     WHERE CHNL_CD = @CHNL_CD\n       AND NTC_NO  = @NTC_NO\n       AND NTC_SEQ = '1';\nEND;\n"
+    }
+  ],
+  "keys": [
+    {
+      "name": "PK__TB_SYS_N__D76DE226612A5D37",
+      "is_unique": true,
+      "column_name": "NTC_NO",
+      "key_ordinal": 1
+    },
+    {
+      "name": "PK__TB_SYS_N__D76DE226612A5D37",
+      "is_unique": true,
+      "column_name": "NTC_SEQ",
+      "key_ordinal": 2
+    },
+    {
+      "name": "PK__TB_SYS_N__D76DE226612A5D37",
+      "is_unique": true,
+      "column_name": "NTC_CD",
+      "key_ordinal": 3
+    },
+    {
+      "name": "PK__TB_SYS_N__D76DE226612A5D37",
+      "is_unique": true,
+      "column_name": "CHNL_CD",
+      "key_ordinal": 4
+    }
+  ],
+  "columns": [
+    {
+      "name": "CHNL_CD",
+      "type_name": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_CD",
+      "type_name": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_NO",
+      "type_name": "numeric",
+      "max_length": 5,
+      "precision": 8,
+      "scale": 0,
+      "is_identity": true
+    },
+    {
+      "name": "NTC_SEQ",
+      "type_name": "numeric",
+      "max_length": 5,
+      "precision": 3,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "TIT_DESC",
+      "type_name": "varchar",
+      "max_length": 100,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "SUBJ_DESC",
+      "type_name": "text",
+      "max_length": 16,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "TP_CD",
+      "type_name": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "INP_ID",
+      "type_name": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "INP_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "PRNT_NTC_NO",
+      "type_name": "numeric",
+      "max_length": 5,
+      "precision": 8,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "PRNT_NTC_SEQ",
+      "type_name": "numeric",
+      "max_length": 5,
+      "precision": 3,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_CLSS_CD",
+      "type_name": "varchar",
+      "max_length": 2,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "FM_DUE_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "TO_DUE_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "CRE_USR_ID",
+      "type_name": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "CRE_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "UPD_USR_ID",
+      "type_name": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "UPD_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "REV_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "FILE_NM",
+      "type_name": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_FILE",
+      "type_name": "varbinary",
+      "max_length": -1,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_STS_CD",
+      "type_name": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_ANS_DESC",
+      "type_name": "varchar",
+      "max_length": -1,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "NTC_EDIT_CNT",
+      "type_name": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "MAKE_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "ANS_USR_ID",
+      "type_name": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_identity": false
+    },
+    {
+      "name": "ANS_CRE_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    },
+    {
+      "name": "ANS_UPD_DT",
+      "type_name": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_identity": false
+    }
+  ]
+}

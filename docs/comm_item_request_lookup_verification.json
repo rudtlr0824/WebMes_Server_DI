@@ -1,0 +1,13 @@
+{
+  "/cd/item": {
+    "http_status": 200,
+    "row_count": 173,
+    "required_fields_present": true
+  },
+  "/sys/user": {
+    "http_status": 200,
+    "row_count": 31,
+    "required_fields_present": true
+  },
+  "default_department_uses_parent": true
+}

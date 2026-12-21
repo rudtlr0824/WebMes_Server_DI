@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "mode": "read_only",
+  "business_writes": 0,
+  "checks": [
+    "database_is_KSTD",
+    "all_dates_http_200",
+    "all_dates_matches_actual_procedure",
+    "two_unissued_details_preserved",
+    "unissued_keys_null_and_quantity_zero",
+    "unissued_remaining_equals_request",
+    "period_http_200",
+    "period_matches_actual_procedure",
+    "start_only_http_200",
+    "start_only_matches_actual_procedure",
+    "end_only_http_200",
+    "end_only_matches_actual_procedure",
+    "inclusive_same_day_http_200",
+    "inclusive_same_day_matches_actual_procedure",
+    "outside_period_empty_http_200",
+    "outside_period_empty_matches_actual_procedure",
+    "other_channel_cannot_select_fixture",
+    "reversed_dates_400",
+    "preserved_request_unchanged",
+    "procedure_unchanged"
+  ],
+  "fixture_response_example": {
+    "rtnCd": "OK",
+    "rtnMsg": "\uc870\ud68c \uc131\uacf5",
+    "data": [
+      {
+        "rn": 1,
+        "rqstDt": "2026-10-29",
+        "rqstItmNo": "DO261028-0001",
+        "rqstItmSeq": 1,
+        "insrlNo": null,
+        "insrlSeq": null,
+        "itmGrpNm": "\uc81c\ud488",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "\ud504\ub860\ud2b8 \ube0c\ub77c\ucf13 LH",
+        "itmSzNm": "1.6T \u00d7 120 \u00d7 180",
+        "rqstItmQty": "15.0000000000000",
+        "inaudQty": "0.00000",
+        "rmnQty": "15.0000000000000",
+        "rqstItmRsn": "\uc0dd\uc0b0 \ud14c\uc2a4\ud2b8\uc6a9 \uc790\uc7ac \ucd94\uac00 \uc694\uccad",
+        "rqstDeptId": "61230",
+        "rqstUsrId": "SY",
+        "rqstItmRmk": "\uc0c1\uc138 \uc218\uc815 \ud14c\uc2a4\ud2b8 \uc644\ub8cc"
+      },
+      {
+        "rn": 2,
+        "rqstDt": "2026-10-29",
+        "rqstItmNo": "DO261028-0001",
+        "rqstItmSeq": 2,
+        "insrlNo": null,
+        "insrlSeq": null,
+        "itmGrpNm": "\uc81c\ud488",
+        "itmCd": "PRD-PRS-002",
+        "itmNm": "\ud504\ub860\ud2b8 \ube0c\ub77c\ucf13 RH",
+        "itmSzNm": "1.6T \u00d7 120 \u00d7 180",
+        "rqstItmQty": "5.0000000000000",
+        "inaudQty": "0.00000",
+        "rmnQty": "5.0000000000000",
+        "rqstItmRsn": "\uc124\ube44 \uc720\uc9c0\ubcf4\uc218 \ud14c\uc2a4\ud2b8",
+        "rqstDeptId": "61230",
+        "rqstUsrId": "SY",
+        "rqstItmRmk": "\uc790\uc7ac\uccad\uad6c \ud14c\uc2a4\ud2b8 2"
+      }
+    ]
+  },
+  "limitations": [
+    "authentication overridden for DB API checks",
+    "issued-round and mixed scenarios covered by Mock; preserved live fixture has no issue history"
+  ]
+}

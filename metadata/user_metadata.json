@@ -1,0 +1,345 @@
+{
+  "tables": {
+    "TB_COF_USER_AGRT": [
+      {
+        "column": "agreement_id",
+        "type": "int",
+        "nullable": "NO"
+      },
+      {
+        "column": "user_id",
+        "type": "int",
+        "nullable": "NO"
+      },
+      {
+        "column": "agreement_type",
+        "type": "varchar",
+        "nullable": "NO"
+      },
+      {
+        "column": "is_agreed",
+        "type": "bit",
+        "nullable": "NO"
+      },
+      {
+        "column": "version",
+        "type": "varchar",
+        "nullable": "NO"
+      },
+      {
+        "column": "agreed_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      }
+    ],
+    "TB_COF_USER_ACCT": [
+      {
+        "column": "user_id",
+        "type": "int",
+        "nullable": "NO"
+      },
+      {
+        "column": "username",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "email",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "password_hash",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "name",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "birth_date",
+        "type": "date",
+        "nullable": "YES"
+      },
+      {
+        "column": "birth_year",
+        "type": "int",
+        "nullable": "YES"
+      },
+      {
+        "column": "gender",
+        "type": "char",
+        "nullable": "YES"
+      },
+      {
+        "column": "phone_number",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "phone_verified",
+        "type": "bit",
+        "nullable": "YES"
+      },
+      {
+        "column": "email_verified",
+        "type": "bit",
+        "nullable": "YES"
+      },
+      {
+        "column": "profile_image_url",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "shipping_address",
+        "type": "ntext",
+        "nullable": "YES"
+      },
+      {
+        "column": "address_detail",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "postal_code",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "status",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "last_login_at",
+        "type": "datetime2",
+        "nullable": "YES"
+      },
+      {
+        "column": "created_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      },
+      {
+        "column": "updated_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      },
+      {
+        "column": "deleted_at",
+        "type": "datetime2",
+        "nullable": "YES"
+      }
+    ],
+        "TB_COF_USER_PHON": [
+      {
+        "column": "verification_id",
+        "type": "int",
+        "nullable": "NO"
+      },
+      {
+        "column": "phone_number",
+        "type": "varchar",
+        "nullable": "NO"
+      },
+      {
+        "column": "verification_code",
+        "type": "varchar",
+        "nullable": "NO"
+      },
+      {
+        "column": "purpose",
+        "type": "varchar",
+        "nullable": "NO"
+      },
+      {
+        "column": "user_id",
+        "type": "int",
+        "nullable": "YES"
+      },
+      {
+        "column": "is_verified",
+        "type": "bit",
+        "nullable": "YES"
+      },
+      {
+        "column": "attempts_count",
+        "type": "int",
+        "nullable": "YES"
+      },
+      {
+        "column": "expires_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      },
+      {
+        "column": "verified_at",
+        "type": "datetime2",
+        "nullable": "YES"
+      },
+      {
+        "column": "created_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      }
+    ],
+    "TB_COF_LOGS_LGIN": [
+      {
+        "column": "attempt_id",
+        "type": "int",
+        "nullable": "NO"
+      },
+      {
+        "column": "email_or_phone",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "masked_identifier",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "ip_address",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "user_agent",
+        "type": "ntext",
+        "nullable": "YES"
+      },
+      {
+        "column": "login_method",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "success",
+        "type": "bit",
+        "nullable": "NO"
+      },
+      {
+        "column": "failure_reason",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "failure_code",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "required_fields_missing",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "user_status",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "session_info",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "user_id",
+        "type": "int",
+        "nullable": "YES"
+      },
+      {
+        "column": "attempted_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      }
+    ],    
+    "TB_COF_USER_SESS": [
+      {
+        "column": "session_id",
+        "type": "nvarchar",
+        "nullable": "NO"
+      },
+      {
+        "column": "user_id",
+        "type": "int",
+        "nullable": "NO"
+      },
+      {
+        "column": "device_info",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "device_id",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "device_type",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "app_version",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "ip_address",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "user_agent",
+        "type": "nvarchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "login_method",
+        "type": "varchar",
+        "nullable": "YES"
+      },
+      {
+        "column": "is_auto_login",
+        "type": "bit",
+        "nullable": "YES"
+      },
+      {
+        "column": "concurrent_session_limit",
+        "type": "int",
+        "nullable": "YES"
+      },
+      {
+        "column": "is_primary_session",
+        "type": "bit",
+        "nullable": "YES"
+      },
+      {
+        "column": "expires_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      },
+      {
+        "column": "last_activity_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      },
+      {
+        "column": "created_at",
+        "type": "datetime2",
+        "nullable": "NO"
+      }
+    ]
+  },     
+   "procedures": [    
+    {
+      "name": "PRC_COF_USER_SIGNUP",
+      "sql": "-- =============================================\r\n-- PRC_COF_USER_SIGNUP 프로시저 최종 수정\r\n-- 생년월일, 성별 모두 필수 + 데이터 구분 명확화\r\n-- =============================================\r\n\r\nCREATE PROCEDURE [dbo].[PRC_COF_USER_SIGNUP]\r\n    @p_validation_mode VARCHAR(20) = 'FULL_SIGNUP', -- 'EMAIL_ONLY', 'PASSWORD_ONLY', 'PHONE_ONLY', 'NAME_ONLY', 'FULL_SIGNUP'\r\n    \r\n    -- ================================\r\n    -- 사용자 직접 입력 데이터 (UI 폼 데이터)\r\n    -- ================================\r\n    @p_email NVARCHAR(255) = NULL,               -- 피그마 \"이메일\" 입력 필드\r\n    @p_password VARCHAR(255) = NULL,             -- 피그마 \"비밀번호\" 입력 필드  \r\n    @p_name NVARCHAR(100) = NULL,                -- 피그마 \"이름\" 입력 필드 (한글 전용)\r\n    @p_birth_year INT = NULL,                    -- 피그마 \"출생년도\" 선택박스 (필수)\r\n    @p_birth_date DATE = NULL,                   -- 피그마 \"생년월일\" DatePicker (필수)\r\n    @p_gender CHAR(1) = NULL,                    -- 피그마 \"성별\" 라디오버튼 (M/F, 필수)\r\n    \r\n    -- 휴대폰 인증 정보 (사용자 입력)\r\n    @p_phone_number VARCHAR(20) = NULL,          -- 피그마 \"휴대폰번호\" 입력 필드\r\n    @p_verification_code VARCHAR(6) = NULL,      -- 피그마 \"인증번호\" 입력 필드\r\n    \r\n    -- 약관 동의 (사용자 선택)\r\n    @p_terms_agreed BIT = 0,                     -- 피그마 \"이용약관 동의\" 체크박스 (필수)\r\n    @p_privacy_agreed BIT = 0,                   -- 피그마 \"개인정보처리방침 동의\" 체크박스 (필수)\r\n    @p_marketing_agreed BIT = 0,                 -- 피그마 \"마케팅 수신 동의\" 체크박스 (선택)\r\n    \r\n    -- ================================\r\n    -- 프론트엔드 자동 수집 데이터 (클라이언트 환경 정보)\r\n    -- ================================\r\n    @p_ip_address VARCHAR(45) = NULL,            -- 클라이언트 IP 주소 (자동 수집)\r\n    @p_user_agent NVARCHAR(MAX) = NULL,                  -- 브라우저 User-Agent (자동 수집)\r\n    @p_device_type VARCHAR(20) = NULL,           -- 디바이스 타입: 'WEB', 'MOBILE_IOS', 'MOBILE_ANDROID' (자동 판별)\r\n    @p_device_id NVARCHAR(100) = NULL,           -- 디바이스 고유 ID (자동 생성)\r\n    @p_app_version VARCHAR(20) = NULL,           -- 앱 버전 정보 (자동 수집)\r\n    \r\n    -- ================================\r\n    -- 출력 매개변수\r\n    -- ================================\r\n    @p_user_id INT OUTPUT,\r\n    @p_session_id NVARCHAR(50) OUTPUT,\r\n    @p_result_code VARCHAR(50) OUTPUT,\r\n    @p_result_message NVARCHAR(255) OUTPUT\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n    \r\n    DECLARE @v_existing_email_user_id INT = NULL;\r\n    DECLARE @v_existing_phone_user_id INT = NULL;\r\n    DECLARE @v_phone_verified BIT = 0;\r\n    DECLARE @v_username NVARCHAR(50);\r\n    DECLARE @v_password_hash VARCHAR(255);\r\n    DECLARE @v_new_session_id NVARCHAR(50);\r\n    DECLARE @v_session_expires_at DATETIME2;\r\n    DECLARE @v_verification_id INT = NULL;\r\n    DECLARE @v_clean_phone VARCHAR(20);\r\n    \r\n    -- 이메일 검증용 변수들\r\n    DECLARE @v_at_position INT;\r\n    DECLARE @v_dot_position INT;\r\n    DECLARE @v_email_local_part VARCHAR(255);\r\n    DECLARE @v_email_domain_part VARCHAR(255);\r\n    DECLARE @v_last_dot_position INT;\r\n    DECLARE @v_tld_part VARCHAR(10);\r\n    \r\n    BEGIN TRY\r\n        BEGIN TRANSACTION;\r\n        \r\n        -- 초기화\r\n        SET @p_user_id = NULL;\r\n        SET @p_session_id = NULL;\r\n        \r\n        -- =====================================\r\n        -- 1. 이메일 검증 모드\r\n        -- =====================================\r\n        IF @p_validation_mode = 'EMAIL_ONLY'\r\n        BEGIN\r\n            -- 개선된 이메일 검증 로직\r\n            IF @p_email IS NULL OR @p_email = '' OR LEN(LTRIM(RTRIM(@p_email))) = 0\r\n            BEGIN\r\n                SET @p_result_code = 'INVALID_EMAIL';\r\n                SET @p_result_message = N'이메일을 입력해주세요.';\r\n                ROLLBACK TRANSACTION;\r\n                RETURN;\r\n            END\r\n            \r\n            SET @p_email = LTRIM(RTRIM(@p_email));\r\n            \r\n            IF LEN(@p_email) > 255 OR LEN(@p_email) < 5\r\n            BEGIN\r\n                SET @p_result_code = 'INVALID_EMAIL';\r\n                SET @p_result_message = N'올바른 이메일 형식을 입력해주세요.';\r\n                ROLLBACK TRANSACTION;\r\n                RETURN;\r\n            END\r\n            \r\n            SET @v_at_position = CHARINDEX('@', @p_email);\r\n            IF @v_at_position = 0 OR @v_at_position = 1 O"
+    }    
+    ]
+}

@@ -1,0 +1,17 @@
+# 환경 변수 파일 (보안 중요)
+.env
+
+# 가상환경 폴더
+venv/
+.venv/
+
+# Python 캐시 파일
+__pycache__/
+*.pyc
+
+# IDE 설정 파일
+.vscode/
+
+# OS 자동 생성 파일
+.DS_Store
+Thumbs.db

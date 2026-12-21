@@ -1,0 +1,22 @@
+CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DOWNLOAD
+(
+    @CHNL_CD  VARCHAR(50),
+    @NTC_CD   VARCHAR(1),
+    @NTC_NO   NUMERIC(8, 0),
+    @NTC_SEQ  NUMERIC(3, 0)
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @NTC_CD NOT IN ('A', 'B')
+        THROW 50001, 'Invalid NTC_CD.', 1;
+
+    SELECT FILE_NM
+         , NTC_FILE
+      FROM dbo.TB_SYS_NTC
+     WHERE CHNL_CD = @CHNL_CD
+       AND NTC_CD  = @NTC_CD
+       AND NTC_NO  = @NTC_NO
+       AND NTC_SEQ = @NTC_SEQ;
+END;

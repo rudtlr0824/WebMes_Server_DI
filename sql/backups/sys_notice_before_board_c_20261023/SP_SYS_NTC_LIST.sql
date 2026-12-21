@@ -1,0 +1,23 @@
+CREATE PROCEDURE dbo.SP_SYS_NTC_LIST
+(
+    @CHNL_CD VARCHAR(50),
+    @NTC_CD  CHAR(1),      -- A : 공지사항, B : 개발사항
+    @FM_DT   DATETIME,
+    @TO_DT   DATETIME
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        ROW_NUMBER() OVER (ORDER BY CRE_DT DESC) AS RN,
+        TIT_DESC,
+        CONVERT(VARCHAR, CRE_DT, 23) AS CRE_DT,
+        NTC_NO  --공지사항 키값 
+
+    FROM TB_SYS_NTC
+    WHERE CHNL_CD = @CHNL_CD
+      AND NTC_CD  = @NTC_CD  --A: 공지사항, B:개발요청사항 
+      AND CRE_DT >= DATEADD(DAY, DATEDIFF(DAY, 0, @FM_DT), 0)
+      AND CRE_DT <  DATEADD(DAY, DATEDIFF(DAY, 0, @TO_DT) + 1, 0);
+END

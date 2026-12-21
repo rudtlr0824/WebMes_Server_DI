@@ -1,0 +1,20 @@
+CREATE   PROCEDURE dbo.SP_SYS_RQST_ANS_UPDATE
+(
+    @CHNL_CD       VARCHAR(50),
+    @NTC_NO        NUMERIC(8, 0),
+    @NTC_ANS_DESC  VARCHAR(MAX),
+    @UPD_USR_ID    VARCHAR(20)
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.TB_SYS_NTC
+       SET NTC_ANS_DESC = @NTC_ANS_DESC
+         , UPD_USR_ID   = @UPD_USR_ID
+         , UPD_DT       = GETDATE()
+     WHERE CHNL_CD = @CHNL_CD
+       AND NTC_CD  = 'B'
+       AND NTC_NO  = @NTC_NO
+       AND NTC_SEQ = 1;
+END

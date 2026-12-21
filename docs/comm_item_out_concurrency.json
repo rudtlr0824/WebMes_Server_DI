@@ -1,0 +1,35 @@
+{
+  "status": "completed_with_sql_findings",
+  "mode": "rollback_only",
+  "business_commits": 0,
+  "checks": [
+    "identical_request_not_idempotent_insert",
+    "concurrent_insert_waits_for_owner",
+    "concurrent_insert_rejects_after_rollback",
+    "concurrent_insert_fixture_rolled_back",
+    "identical_request_not_idempotent_delete",
+    "concurrent_delete_waits_for_owner",
+    "concurrent_delete_rejects_after_rollback",
+    "concurrent_delete_fixture_rolled_back"
+  ],
+  "outcomes": {
+    "insert": {
+      "kind": "business_error",
+      "sqlstate": "42000",
+      "sql_error_numbers": [
+        "54106"
+      ]
+    },
+    "delete": {
+      "kind": "system_error",
+      "sqlstate": "25000",
+      "sql_error_numbers": [
+        "6401"
+      ]
+    }
+  },
+  "limitations": [
+    "owner rolls back; successful competing commits and load are not tested",
+    "no idempotency key: identical retries create separate issues while remaining quantity permits"
+  ]
+}

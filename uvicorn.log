@@ -1,0 +1,22 @@
+nohup: ignoring input
+INFO:     Will watch for changes in these directories: ['/home/jssadmin/myapis/mycoffeeai/DP/MD']
+INFO:     Uvicorn running on http://0.0.0.0:7000 (Press CTRL+C to quit)
+INFO:     Started reloader process [653977] using WatchFiles
+/home/jssadmin/miniconda3/lib/python3.13/site-packages/pydantic/_internal/_config.py:373: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [653985]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     222.98.244.107:0 - "GET /docs HTTP/1.1" 200 OK
+email-validator not installed, email fields will be treated as str.
+To install, run: pip install email-validator
+INFO:     222.98.244.107:0 - "GET /openapi.json HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.

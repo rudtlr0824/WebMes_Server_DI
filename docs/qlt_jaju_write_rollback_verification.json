@@ -1,0 +1,474 @@
+{
+  "verified_on": "2026-10-23",
+  "channel": "C250915-SY",
+  "mode": "TestClient with real SQL Server, external rollback_only transaction",
+  "cases": {
+    "missing_target": {
+      "method": "PUT",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23",
+        "inspSeq": "1",
+        "inspSelfDt": "2026-10-23"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "NG",
+        "rtnMsg": "수정 대상 데이터가 없습니다.",
+        "rowCount": 0
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      }
+    },
+    "insert_without_drawing": {
+      "method": "POST",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "저장되었습니다.",
+        "rowCount": 2
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      }
+    },
+    "duplicate_insert": {
+      "method": "POST",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "NG",
+        "rtnMsg": "추가된 자주검사 데이터가 없습니다. 이미 등록되었거나 기준 항목이 없습니다.",
+        "rowCount": 0
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      }
+    },
+    "qualitative_update": {
+      "method": "PUT",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23",
+        "inspSeq": "1",
+        "inspSelfDt": "2026-10-23",
+        "inspSelfVal": null,
+        "okFlg": "Y",
+        "cfmFlg": "Y",
+        "inspSelfVal2": null,
+        "okFlg2": "Y",
+        "cfmFlg2": "Y",
+        "inspSelfVal3": null,
+        "okFlg3": "N",
+        "cfmFlg3": "N",
+        "inspSelfVal4": null,
+        "okFlg4": "Y",
+        "cfmFlg4": "Y",
+        "inspSelfVal5": null,
+        "okFlg5": "N",
+        "cfmFlg5": "N"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "수정되었습니다.",
+        "rowCount": 1
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "stored_row": {
+        "INSP_SELF_CLSS_CD": "A",
+        "INSP_SELF_DT": "2026-10-23 00:00:00",
+        "ITM_CD": "500-ITEM001",
+        "INSP_SEQ": "1",
+        "INSP_SELF_VAL": null,
+        "OK_FLG": "Y",
+        "CRE_USR_ID": "SY",
+        "CRE_DT": "2026-10-23 15:47:55.347000",
+        "UPD_USR_ID": "SY",
+        "UPD_DT": "2026-10-23 15:47:55.450000",
+        "CHNL_CD": "C250915-SY",
+        "CFM_FLG": "Y",
+        "CUST_ITM_CD": "",
+        "INSP_SELF_VAL_2": null,
+        "INSP_SELF_VAL_3": null,
+        "INSP_SELF_VAL_4": null,
+        "INSP_SELF_VAL_5": null,
+        "OK_FLG_2": "Y",
+        "OK_FLG_3": "N",
+        "OK_FLG_4": "Y",
+        "OK_FLG_5": "N",
+        "CFM_FLG_2": "Y",
+        "CFM_FLG_3": "N",
+        "CFM_FLG_4": "Y",
+        "CFM_FLG_5": "N"
+      }
+    },
+    "quantitative_update": {
+      "method": "PUT",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23",
+        "inspSeq": "2",
+        "inspSelfDt": "2026-10-23",
+        "inspSelfVal": "1.2000",
+        "okFlg": "",
+        "cfmFlg": "Y",
+        "inspSelfVal2": "1.2500",
+        "okFlg2": "",
+        "cfmFlg2": "Y",
+        "inspSelfVal3": "1.1800",
+        "okFlg3": "",
+        "cfmFlg3": "Y",
+        "inspSelfVal4": "1.2100",
+        "okFlg4": "",
+        "cfmFlg4": "Y",
+        "inspSelfVal5": "1.2200",
+        "okFlg5": "",
+        "cfmFlg5": "Y"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "수정되었습니다.",
+        "rowCount": 1
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "stored_row": {
+        "INSP_SELF_CLSS_CD": "A",
+        "INSP_SELF_DT": "2026-10-23 00:00:00",
+        "ITM_CD": "500-ITEM001",
+        "INSP_SEQ": "2",
+        "INSP_SELF_VAL": "1.2000",
+        "OK_FLG": "",
+        "CRE_USR_ID": "SY",
+        "CRE_DT": "2026-10-23 15:47:55.347000",
+        "UPD_USR_ID": "SY",
+        "UPD_DT": "2026-10-23 15:47:55.500000",
+        "CHNL_CD": "C250915-SY",
+        "CFM_FLG": "Y",
+        "CUST_ITM_CD": "",
+        "INSP_SELF_VAL_2": "1.2500",
+        "INSP_SELF_VAL_3": "1.1800",
+        "INSP_SELF_VAL_4": "1.2100",
+        "INSP_SELF_VAL_5": "1.2200",
+        "OK_FLG_2": "",
+        "OK_FLG_3": "",
+        "OK_FLG_4": "",
+        "OK_FLG_5": "",
+        "CFM_FLG_2": "Y",
+        "CFM_FLG_3": "Y",
+        "CFM_FLG_4": "Y",
+        "CFM_FLG_5": "Y"
+      }
+    },
+    "detail_S": {
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회되었습니다.",
+        "data": [
+          {
+            "itmCd": "500-ITEM001",
+            "itmNm": "샤워기",
+            "itmGrpNm": "",
+            "itmSzNm": "",
+            "inspItmImg": null,
+            "inspN1stClssNm": "SAMSUNG",
+            "inspN2ndClssNm": "",
+            "inspN3rdClssNm": "",
+            "inspN4thClssNm": null,
+            "inspTpCd": "S",
+            "inspTpNm": "정성적",
+            "inspNoSgnCd": null,
+            "inspChrTrueVal": "100",
+            "inspNoTolVal": "0.0000",
+            "inspMaxVal": "0.00",
+            "inspMinVal": "0.00",
+            "inspSelfVal": "0.0000",
+            "inspSelfVal2": "0.0000",
+            "inspSelfVal3": "0.0000",
+            "inspSelfVal4": "0.0000",
+            "inspSelfVal5": "0.0000",
+            "okFlg": "Y",
+            "okFlg2": "Y",
+            "okFlg3": "N",
+            "okFlg4": "Y",
+            "okFlg5": "N",
+            "cfmFlg": "Y",
+            "cfmFlg2": "Y",
+            "cfmFlg3": "N",
+            "cfmFlg4": "Y",
+            "cfmFlg5": "N",
+            "inspSeq": "1",
+            "custItmCd": "",
+            "inspOrdSeq": 1,
+            "itmPlsteFile": null,
+            "itmStdFile": null,
+            "inspSelfDt": "2026-10-23 00:00:00",
+            "inspHisFlg": "Y"
+          }
+        ]
+      }
+    },
+    "detail_N": {
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회되었습니다.",
+        "data": [
+          {
+            "itmCd": "500-ITEM001",
+            "itmNm": "샤워기",
+            "itmGrpNm": "",
+            "itmSzNm": "",
+            "inspItmImg": null,
+            "inspN1stClssNm": "두께",
+            "inspN2ndClssNm": "",
+            "inspN3rdClssNm": "",
+            "inspN4thClssNm": null,
+            "inspTpCd": "N",
+            "inspTpNm": "정량적",
+            "inspNoSgnCd": null,
+            "inspChrTrueVal": "",
+            "inspNoTolVal": "1.2000",
+            "inspMaxVal": "0.20",
+            "inspMinVal": "0.20",
+            "inspSelfVal": "1.2000",
+            "inspSelfVal2": "1.2500",
+            "inspSelfVal3": "1.1800",
+            "inspSelfVal4": "1.2100",
+            "inspSelfVal5": "1.2200",
+            "okFlg": "",
+            "okFlg2": "",
+            "okFlg3": "",
+            "okFlg4": "",
+            "okFlg5": "",
+            "cfmFlg": "Y",
+            "cfmFlg2": "Y",
+            "cfmFlg3": "Y",
+            "cfmFlg4": "Y",
+            "cfmFlg5": "Y",
+            "inspSeq": "2",
+            "custItmCd": "",
+            "inspOrdSeq": 1,
+            "itmPlsteFile": null,
+            "itmStdFile": null,
+            "inspSelfDt": "2026-10-23 00:00:00",
+            "inspHisFlg": "Y"
+          }
+        ]
+      }
+    },
+    "sparse_update_resets_omitted_values": {
+      "method": "PUT",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23",
+        "inspSeq": "2",
+        "inspSelfDt": "2026-10-23",
+        "inspSelfVal": "1.3000"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "수정되었습니다.",
+        "rowCount": 1
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "stored_row": {
+        "INSP_SELF_CLSS_CD": "A",
+        "INSP_SELF_DT": "2026-10-23 00:00:00",
+        "ITM_CD": "500-ITEM001",
+        "INSP_SEQ": "2",
+        "INSP_SELF_VAL": "1.3000",
+        "OK_FLG": "",
+        "CRE_USR_ID": "SY",
+        "CRE_DT": "2026-10-23 15:47:55.347000",
+        "UPD_USR_ID": "SY",
+        "UPD_DT": "2026-10-23 15:47:55.613000",
+        "CHNL_CD": "C250915-SY",
+        "CFM_FLG": "N",
+        "CUST_ITM_CD": "",
+        "INSP_SELF_VAL_2": null,
+        "INSP_SELF_VAL_3": null,
+        "INSP_SELF_VAL_4": null,
+        "INSP_SELF_VAL_5": null,
+        "OK_FLG_2": "",
+        "OK_FLG_3": "",
+        "OK_FLG_4": "",
+        "OK_FLG_5": "",
+        "CFM_FLG_2": "N",
+        "CFM_FLG_3": "N",
+        "CFM_FLG_4": "N",
+        "CFM_FLG_5": "N"
+      }
+    },
+    "different_target_and_new_dates": {
+      "method": "PUT",
+      "url": "/qlt/jaju",
+      "request": {
+        "itmCd": "500-ITEM001",
+        "custItmCd": "",
+        "gbn": "A",
+        "inspDt": "2026-10-23",
+        "inspSeq": "2",
+        "inspSelfDt": "2026-10-24",
+        "inspSelfVal": "1.2000",
+        "okFlg": "",
+        "cfmFlg": "Y",
+        "inspSelfVal2": "1.2500",
+        "okFlg2": "",
+        "cfmFlg2": "Y",
+        "inspSelfVal3": "1.1800",
+        "okFlg3": "",
+        "cfmFlg3": "Y",
+        "inspSelfVal4": "1.2100",
+        "okFlg4": "",
+        "cfmFlg4": "Y",
+        "inspSelfVal5": "1.2200",
+        "okFlg5": "",
+        "cfmFlg5": "Y"
+      },
+      "status": 200,
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "수정되었습니다.",
+        "rowCount": 1
+      },
+      "transaction_after": {
+        "spid": 133,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "stored_row": {
+        "INSP_SELF_CLSS_CD": "A",
+        "INSP_SELF_DT": "2026-10-24 00:00:00",
+        "ITM_CD": "500-ITEM001",
+        "INSP_SEQ": "2",
+        "INSP_SELF_VAL": "1.2000",
+        "OK_FLG": "",
+        "CRE_USR_ID": "SY",
+        "CRE_DT": "2026-10-23 15:47:55.347000",
+        "UPD_USR_ID": "SY",
+        "UPD_DT": "2026-10-23 15:47:55.707000",
+        "CHNL_CD": "C250915-SY",
+        "CFM_FLG": "Y",
+        "CUST_ITM_CD": "",
+        "INSP_SELF_VAL_2": "1.2500",
+        "INSP_SELF_VAL_3": "1.1800",
+        "INSP_SELF_VAL_4": "1.2100",
+        "INSP_SELF_VAL_5": "1.2200",
+        "OK_FLG_2": "",
+        "OK_FLG_3": "",
+        "OK_FLG_4": "",
+        "OK_FLG_5": "",
+        "CFM_FLG_2": "Y",
+        "CFM_FLG_3": "Y",
+        "CFM_FLG_4": "Y",
+        "CFM_FLG_5": "Y"
+      }
+    }
+  },
+  "api_sql_sessions": [
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 133,
+      "tran_count": 2,
+      "xact_state": 1
+    }
+  ],
+  "before_count": 0,
+  "outer_transaction": {
+    "spid": 133,
+    "tran_count": 2,
+    "xact_state": 1
+  },
+  "session_commit_does_not_commit_outer": true,
+  "drawing_count": 0,
+  "definitions_unchanged": true,
+  "after_count": 0,
+  "outer_rollback_completed": true
+}

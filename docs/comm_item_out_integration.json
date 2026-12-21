@@ -1,0 +1,49 @@
+{
+  "mode": "rollback_only",
+  "business_commits": 0,
+  "checks": [
+    "database_is_KSTD",
+    "preserved_request_exists",
+    "real_master_query",
+    "real_period_query",
+    "real_detail_query",
+    "separate_request_number",
+    "public_api_stock_policy",
+    "separate_request_number",
+    "multi_item_one_issue_number",
+    "real_history_and_linkage",
+    "stock_decrement_by_trigger",
+    "partial_issue_remaining_status",
+    "stored_request_out_totals",
+    "second_issue_round_separate_number",
+    "history_keeps_each_round",
+    "single_issue_last_detail_deletes_master",
+    "delete_one_detail_keeps_master",
+    "delete_last_detail_deletes_master",
+    "stock_quantities_restored_by_trigger",
+    "history_empty_after_delete",
+    "remaining_and_status_restored",
+    "separate_request_number",
+    "invalid_sequence_full_rollback",
+    "separate_request_number",
+    "over_remaining_rejected",
+    "other_channel_read_hidden",
+    "other_channel_issue_rejected",
+    "separate_request_number",
+    "closed_detail_delete_blocked",
+    "preserved_request_unchanged",
+    "all_stock_rows_restored_after_rollback"
+  ],
+  "limitations": [
+    "physical commit not performed",
+    "authentication overridden",
+    "master-close timestamp guard reviewed but not staged",
+    "see separate concurrency runner"
+  ],
+  "public_stock_sufficient": false,
+  "sql_findings": [
+    "missing delete target yields SQL 6401 / HTTP 500 before savepoint exists"
+  ],
+  "commit_boundaries_intercepted": 21,
+  "status": "passed"
+}

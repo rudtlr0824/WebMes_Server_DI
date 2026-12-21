@@ -1,0 +1,610 @@
+{
+  "IGS_LIST": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "INSRL_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": false
+    },
+    {
+      "name": "INSRL_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": false
+    },
+    {
+      "name": "INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "AREA_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "CO_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "CO_NM",
+      "system_type_name": "varchar(200)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_SZ_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "OUT_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": true
+    },
+    {
+      "name": "OUT_PRC",
+      "system_type_name": "numeric(18,2)",
+      "is_nullable": true
+    },
+    {
+      "name": "OUT_AMT",
+      "system_type_name": "numeric(18,2)",
+      "is_nullable": true
+    },
+    {
+      "name": "OUT_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "LOT_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "WAIT_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "APRV_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_AVAIL_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": true
+    }
+  ],
+  "REG_LIST": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_NO",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SEQ",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "AREA_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NM",
+      "system_type_name": "varchar(200)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "MAST_RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_INSRL_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INSRL_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_OUT_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "ITM_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_SZ_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_PRC",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SUPPLY_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_TAX_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_RSN_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RSN",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_ST",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST_NM",
+      "system_type_name": "nvarchar(4)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_DT",
+      "system_type_name": "varchar(19)",
+      "is_nullable": true
+    },
+    {
+      "name": "CRE_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CRE_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    }
+  ],
+  "MST_LIST": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_NO",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "AREA_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NM",
+      "system_type_name": "varchar(200)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "DTL_CNT",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "WAIT_CNT",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "APRV_CNT",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "CANCEL_CNT",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "WAIT_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "APRV_QTY",
+      "system_type_name": "numeric(38,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SUPPLY_AMT",
+      "system_type_name": "numeric(38,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_TAX_AMT",
+      "system_type_name": "numeric(38,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_AMT",
+      "system_type_name": "numeric(38,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST_NM",
+      "system_type_name": "nvarchar(7)",
+      "is_nullable": true
+    },
+    {
+      "name": "CRE_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CRE_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    }
+  ],
+  "DTL_LIST": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_NO",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SEQ",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "AREA_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NM",
+      "system_type_name": "varchar(200)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_INSRL_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INSRL_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_OUT_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_OUT_PRC",
+      "system_type_name": "numeric(18,2)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "ITM_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_SZ_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_PRC",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SUPPLY_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_TAX_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_RSN_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RSN",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_ST",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST_NM",
+      "system_type_name": "nvarchar(4)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_DT",
+      "system_type_name": "varchar(19)",
+      "is_nullable": true
+    },
+    {
+      "name": "CRE_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CRE_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    }
+  ]
+}

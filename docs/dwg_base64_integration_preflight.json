@@ -1,0 +1,1392 @@
+{
+  "database_name": "KSTD",
+  "server_name": "WIN-FTAR0QLUFKD\\JSS",
+  "login_name": "gsdb",
+  "database_user": "dbo",
+  "channel": "C250915-SY",
+  "database_writes": false,
+  "ddl_applied": false,
+  "families": [
+    {
+      "name": "item",
+      "stem": "dwg_itm_dwg_dtl",
+      "prefix": "dwg",
+      "key": "itm_cd",
+      "seq": "itm_dwg_seq",
+      "table": "TB_CD_ITM_DWG_RVIS",
+      "column": "ITM_CD",
+      "parent": "TB_CD_ITM",
+      "parent_key": "ITM_CD",
+      "path": "/dwg/itm/dwg/dtl",
+      "columns": [
+        {
+          "name": "CHNL_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "ITM_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "ITM_DWG_SEQ",
+          "type_name": "numeric",
+          "max_length": 5,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DWG_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DWG_FILE",
+          "type_name": "varbinary",
+          "max_length": -1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DWG_FILE_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DWG_RMK",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DELT_FLG",
+          "type_name": "varchar",
+          "max_length": 1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        }
+      ],
+      "triggers": [],
+      "foreign_keys": [],
+      "check_constraints": [],
+      "parents": [
+        {
+          "code": "0001"
+        },
+        {
+          "code": "0010"
+        },
+        {
+          "code": "100-ITEM001"
+        }
+      ],
+      "procedures": [
+        {
+          "name": "SP_DWG_ITM_DWG_DTL_INS",
+          "definition": "CREATE   PROCEDURE dbo.SP_MAN_ITM_DWG_DTL_INS\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50),\r\n    @DWG_NM NVARCHAR(200) = NULL,\r\n    @DWG_FILE VARBINARY(MAX) = NULL,\r\n    @DWG_FILE_NM NVARCHAR(200) = NULL,\r\n    @DWG_RMK NVARCHAR(500) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @CRE_USR_ID NVARCHAR(50),\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ITM_DWG_SEQ INT;\r\n    SELECT @ITM_DWG_SEQ = ISNULL(MAX(ITM_DWG_SEQ), 0) + 1\r\n    FROM TB_CD_ITM_DWG_RVIS\r\n    WHERE ITM_CD = @ITM_CD\r\n      AND CHNL_CD = @CHNL_CD;\r\n\r\n    INSERT INTO TB_CD_ITM_DWG_RVIS\r\n    (\r\n        ITM_CD,\r\n        ITM_DWG_SEQ,\r\n        DWG_NM,\r\n        DWG_FILE,\r\n        DWG_FILE_NM,\r\n        DWG_RMK,\r\n        DELT_FLG,\r\n        CRE_USR_ID,\r\n        CRE_DT,\r\n        UPD_USR_ID,\r\n        UPD_DT,\r\n        CHNL_CD\r\n    )\r\n    VALUES\r\n    (\r\n        @ITM_CD,\r\n        @ITM_DWG_SEQ,\r\n        @DWG_NM,\r\n        @DWG_FILE,\r\n        @DWG_FILE_NM,\r\n        @DWG_RMK,\r\n        @DELT_FLG,\r\n        @CRE_USR_ID,\r\n        GETDATE(),\r\n        @UPD_USR_ID,\r\n        GETDATE(),\r\n        @CHNL_CD\r\n    );\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @ITM_CD AS ITM_CD\r\n        , @ITM_DWG_SEQ AS ITM_DWG_SEQ;\r\nEND;",
+          "definition_sha256": "bd0e3a736d5ce1e929ace768bf0bbe02efb6190d3e6fe2a2dca276d7369ddab7",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@CRE_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_ITM_DWG_DTL_UPD",
+          "definition": "CREATE   PROCEDURE dbo.SP_MAN_ITM_DWG_DTL_UPD\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50),\r\n    @ITM_DWG_SEQ INT,\r\n    @DWG_NM NVARCHAR(200) = NULL,\r\n    @DWG_FILE VARBINARY(MAX) = NULL,\r\n    @DWG_RMK NVARCHAR(500) = NULL,\r\n    @DWG_FILE_NM NVARCHAR(200) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    UPDATE TB_CD_ITM_DWG_RVIS\r\n    SET    DWG_NM      = @DWG_NM\r\n        , DWG_FILE    = @DWG_FILE\r\n        , DWG_RMK     = @DWG_RMK\r\n        , DWG_FILE_NM = @DWG_FILE_NM\r\n        , DELT_FLG    = @DELT_FLG\r\n        , UPD_USR_ID  = @UPD_USR_ID\r\n        , UPD_DT      = GETDATE()\r\n    WHERE 1 = 1\r\n      AND ITM_CD      = @ITM_CD\r\n      AND ITM_DWG_SEQ = @ITM_DWG_SEQ\r\n      AND CHNL_CD     = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @ITM_CD AS ITM_CD\r\n        , @ITM_DWG_SEQ AS ITM_DWG_SEQ;\r\nEND;",
+          "definition_sha256": "33f648bebbe408d762fc66bbd9006fa8a6c69582f29b631a9868f62d2affaf99",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_DWG_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DWG_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_ITM_DWG_DTL_LIST",
+          "definition": "CREATE   PROCEDURE dbo.SP_MAN_ITM_DWG_DTL_LIST\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          ROW_NUMBER() OVER (PARTITION BY ITM_CD ORDER BY ITM_DWG_SEQ DESC) AS RN\r\n        , CONVERT(VARCHAR(20), CRE_DT, 20) AS CRE_DT\r\n        , CRE_USR_ID\r\n        , DWG_NM\r\n        , DWG_FILE\r\n        , DWG_FILE_NM\r\n        , DWG_RMK\r\n        , ITM_CD\r\n        , ITM_DWG_SEQ\r\n        , CHNL_CD\r\n    FROM TB_CD_ITM_DWG_RVIS\r\n    WHERE 1 = 1\r\n      AND DELT_FLG = 'N'\r\n      AND CHNL_CD = @CHNL_CD\r\n      AND ITM_CD = @ITM_CD\r\n    ORDER BY ITM_DWG_SEQ DESC;\r\nEND;",
+          "definition_sha256": "790db500502ad175f5316f8fd72bc8de93a4c9da5d0c6f71f30c3f334b407c79",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_ITM_DWG_DTL_DEL",
+          "definition": "CREATE   PROCEDURE dbo.SP_MAN_ITM_DWG_DTL_DEL\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50),\r\n    @ITM_DWG_SEQ INT\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DELETE FROM TB_CD_ITM_DWG_RVIS\r\n    WHERE 1 = 1\r\n      AND ITM_CD      = @ITM_CD\r\n      AND ITM_DWG_SEQ = @ITM_DWG_SEQ\r\n      AND CHNL_CD     = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @ITM_CD AS ITM_CD\r\n        , @ITM_DWG_SEQ AS ITM_DWG_SEQ;\r\nEND;",
+          "definition_sha256": "0acb795d220f0dcf940870250bb8a2a1c1b128b8da4ac2eefc619105a45f2548",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_DWG_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        }
+      ]
+    },
+    {
+      "name": "sop",
+      "stem": "dwg_itm_sop",
+      "prefix": "wrk_doc",
+      "key": "itm_cd",
+      "seq": "itm_wrk_doc_seq",
+      "table": "TB_CD_ITM_WRK_DOC_RVIS",
+      "column": "ITM_CD",
+      "parent": "TB_CD_ITM",
+      "parent_key": "ITM_CD",
+      "path": "/dwg/itm/sop",
+      "columns": [
+        {
+          "name": "CHNL_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "ITM_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "ITM_WRK_DOC_SEQ",
+          "type_name": "numeric",
+          "max_length": 5,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "WRK_DOC_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "WRK_DOC_FILE",
+          "type_name": "varbinary",
+          "max_length": -1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "WRK_DOC_FILE_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "WRK_DOC_RMK",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DELT_FLG",
+          "type_name": "varchar",
+          "max_length": 1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        }
+      ],
+      "triggers": [],
+      "foreign_keys": [],
+      "check_constraints": [],
+      "parents": [
+        {
+          "code": "0001"
+        },
+        {
+          "code": "0010"
+        },
+        {
+          "code": "100-ITEM001"
+        }
+      ],
+      "procedures": [
+        {
+          "name": "SP_DWG_ITM_SOP_INS",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_ITM_SOP_INS\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50),\r\n    @WRK_DOC_FILE VARBINARY(MAX) = NULL,\r\n    @WRK_DOC_FILE_NM NVARCHAR(200) = NULL,\r\n    @WRK_DOC_RMK NVARCHAR(500) = NULL,\r\n    @WRK_DOC_NM NVARCHAR(200) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @CRE_USR_ID NVARCHAR(50),\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ITM_WRK_DOC_SEQ INT;\r\n\r\n    SELECT @ITM_WRK_DOC_SEQ = ISNULL(MAX(ITM_WRK_DOC_SEQ), 0) + 1\r\n    FROM TB_CD_ITM_WRK_DOC_RVIS\r\n    WHERE ITM_CD = @ITM_CD\r\n      AND CHNL_CD = @CHNL_CD;\r\n\r\n    INSERT INTO TB_CD_ITM_WRK_DOC_RVIS\r\n    (\r\n        ITM_CD,\r\n        ITM_WRK_DOC_SEQ,\r\n        WRK_DOC_FILE,\r\n        WRK_DOC_FILE_NM,\r\n        WRK_DOC_RMK,\r\n        WRK_DOC_NM,\r\n        DELT_FLG,\r\n        CRE_USR_ID,\r\n        CRE_DT,\r\n        UPD_USR_ID,\r\n        UPD_DT,\r\n        CHNL_CD\r\n    )\r\n    VALUES\r\n    (\r\n        @ITM_CD,\r\n        @ITM_WRK_DOC_SEQ,\r\n        @WRK_DOC_FILE,\r\n        @WRK_DOC_FILE_NM,\r\n        @WRK_DOC_RMK,\r\n        @WRK_DOC_NM,\r\n        @DELT_FLG,\r\n        @CRE_USR_ID,\r\n        GETDATE(),\r\n        @UPD_USR_ID,\r\n        GETDATE(),\r\n        @CHNL_CD\r\n    );\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @ITM_CD AS ITM_CD\r\n        , @ITM_WRK_DOC_SEQ AS ITM_WRK_DOC_SEQ;\r\nEND;",
+          "definition_sha256": "5ce9a4ef48c3569dd94fab4405a18086ca80fc959ded688aaeef5564c55b2830",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@CRE_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_ITM_SOP_UPD",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_ITM_SOP_UPD\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50),\r\n    @ITM_WRK_DOC_SEQ INT,\r\n    @WRK_DOC_NM NVARCHAR(200) = NULL,\r\n    @WRK_DOC_FILE VARBINARY(MAX) = NULL,\r\n    @WRK_DOC_RMK NVARCHAR(500) = NULL,\r\n    @WRK_DOC_FILE_NM NVARCHAR(200) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    UPDATE TB_CD_ITM_WRK_DOC_RVIS\r\n    SET    WRK_DOC_NM      = @WRK_DOC_NM\r\n        , WRK_DOC_FILE    = @WRK_DOC_FILE\r\n        , WRK_DOC_RMK     = @WRK_DOC_RMK\r\n        , WRK_DOC_FILE_NM = @WRK_DOC_FILE_NM\r\n        , DELT_FLG        = @DELT_FLG\r\n        , UPD_USR_ID      = @UPD_USR_ID\r\n        , UPD_DT          = GETDATE()\r\n    WHERE 1 = 1\r\n      AND ITM_CD          = @ITM_CD\r\n      AND ITM_WRK_DOC_SEQ = @ITM_WRK_DOC_SEQ\r\n      AND CHNL_CD         = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @ITM_CD AS ITM_CD\r\n        , @ITM_WRK_DOC_SEQ AS ITM_WRK_DOC_SEQ;\r\nEND;",
+          "definition_sha256": "32f11e1cd0fd8ca11629012c12c32c8cb0491dfd1f6f3e920a5053d1e5f023bc",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_WRK_DOC_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@WRK_DOC_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_ITM_SOP_LIST",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_ITM_SOP_LIST\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          ROW_NUMBER() OVER (PARTITION BY ITM_CD ORDER BY ITM_WRK_DOC_SEQ DESC) AS RN\r\n        , CONVERT(VARCHAR(20), CRE_DT, 20) AS CRE_DT\r\n        , CRE_USR_ID\r\n        , WRK_DOC_NM\r\n        , WRK_DOC_FILE\r\n        , WRK_DOC_FILE_NM\r\n        , WRK_DOC_RMK\r\n        , ITM_CD\r\n        , ITM_WRK_DOC_SEQ\r\n        , CHNL_CD\r\n    FROM TB_CD_ITM_WRK_DOC_RVIS\r\n    WHERE 1 = 1\r\n      AND DELT_FLG = 'N'\r\n      AND ITM_CD = @ITM_CD\r\n      AND CHNL_CD = @CHNL_CD\r\n    ORDER BY ITM_WRK_DOC_SEQ DESC;\r\nEND;",
+          "definition_sha256": "1091971e007ca4eda7c759d45d3fb0b45994ebb313d853106c1fe6c8ff8c2a9a",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_ITM_SOP_DEL",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_ITM_SOP_DEL\r\n    @CHNL_CD NVARCHAR(20),\r\n    @ITM_CD NVARCHAR(50),\r\n    @ITM_WRK_DOC_SEQ INT\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DELETE FROM TB_CD_ITM_WRK_DOC_RVIS\r\n    WHERE 1 = 1\r\n      AND CHNL_CD         = @CHNL_CD\r\n      AND ITM_CD          = @ITM_CD\r\n      AND ITM_WRK_DOC_SEQ = @ITM_WRK_DOC_SEQ;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @ITM_CD AS ITM_CD\r\n        , @ITM_WRK_DOC_SEQ AS ITM_WRK_DOC_SEQ;\r\nEND;",
+          "definition_sha256": "41e10332db2247d20261957fd887a901286ba890e54d1c3c9994226e6a32b95a",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_CD",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_WRK_DOC_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        }
+      ]
+    },
+    {
+      "name": "mold",
+      "stem": "dwg_mold_dwg",
+      "prefix": "mold",
+      "key": "mold_no",
+      "seq": "itm_mold_seq",
+      "table": "TB_CD_ITM_MOLD_RVIS",
+      "column": "MOLD_CD",
+      "parent": "TB_PROD_MOLD_CD",
+      "parent_key": "MOLD_NO",
+      "path": "/dwg/mold/dwg",
+      "columns": [
+        {
+          "name": "CHNL_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "MOLD_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "ITM_MOLD_SEQ",
+          "type_name": "numeric",
+          "max_length": 5,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "MOLD_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "MOLD_FILE",
+          "type_name": "varbinary",
+          "max_length": -1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "MOLD_FILE_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "MOLD_RMK",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DELT_FLG",
+          "type_name": "varchar",
+          "max_length": 1,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        }
+      ],
+      "triggers": [],
+      "foreign_keys": [],
+      "check_constraints": [],
+      "parents": [
+        {
+          "code": "M-PRS-001"
+        },
+        {
+          "code": "M-PRS-002"
+        },
+        {
+          "code": "M-PRS-003"
+        }
+      ],
+      "procedures": [
+        {
+          "name": "SP_DWG_MOLD_DWG_INS",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_MOLD_DWG_INS\r\n    @CHNL_CD NVARCHAR(20),\r\n    @MOLD_NO NVARCHAR(50),\r\n    @MOLD_NM NVARCHAR(200) = NULL,\r\n    @MOLD_FILE VARBINARY(MAX) = NULL,\r\n    @MOLD_FILE_NM NVARCHAR(200) = NULL,\r\n    @MOLD_RMK NVARCHAR(500) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @CRE_USR_ID NVARCHAR(50),\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ITM_MOLD_SEQ INT;\r\n\r\n    SELECT @ITM_MOLD_SEQ = ISNULL(MAX(ITM_MOLD_SEQ), 0) + 1\r\n    FROM TB_CD_ITM_MOLD_RVIS\r\n    WHERE MOLD_CD = @MOLD_NO\r\n      AND CHNL_CD = @CHNL_CD;\r\n\r\n    INSERT INTO TB_CD_ITM_MOLD_RVIS\r\n    (\r\n        CHNL_CD,\r\n        MOLD_CD,\r\n        ITM_MOLD_SEQ,\r\n        MOLD_NM,\r\n        MOLD_FILE,\r\n        MOLD_FILE_NM,\r\n        MOLD_RMK,\r\n        DELT_FLG,\r\n        CRE_USR_ID,\r\n        CRE_DT,\r\n        UPD_USR_ID,\r\n        UPD_DT\r\n    )\r\n    VALUES\r\n    (\r\n        @CHNL_CD,\r\n        @MOLD_NO,\r\n        @ITM_MOLD_SEQ,\r\n        @MOLD_NM,\r\n        @MOLD_FILE,\r\n        @MOLD_FILE_NM,\r\n        @MOLD_RMK,\r\n        @DELT_FLG,\r\n        @CRE_USR_ID,\r\n        GETDATE(),\r\n        @UPD_USR_ID,\r\n        GETDATE()\r\n    );\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @MOLD_NO AS MOLD_CD\r\n        , @ITM_MOLD_SEQ AS ITM_MOLD_SEQ;\r\nEND;",
+          "definition_sha256": "314f550306bc44432d302968bf5cb3e2c65c0f224728375b76e134c7edfa3a98",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@CRE_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_MOLD_DWG_UPD",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_MOLD_DWG_UPD\r\n    @CHNL_CD NVARCHAR(20),\r\n    @MOLD_NO NVARCHAR(50),\r\n    @ITM_MOLD_SEQ INT,\r\n    @MOLD_NM NVARCHAR(200) = NULL,\r\n    @MOLD_FILE VARBINARY(MAX) = NULL,\r\n    @MOLD_FILE_NM NVARCHAR(200) = NULL,\r\n    @MOLD_RMK NVARCHAR(500) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    UPDATE TB_CD_ITM_MOLD_RVIS\r\n    SET    MOLD_NM      = @MOLD_NM\r\n        , MOLD_FILE    = @MOLD_FILE\r\n        , MOLD_FILE_NM = @MOLD_FILE_NM\r\n        , MOLD_RMK     = @MOLD_RMK\r\n        , DELT_FLG     = @DELT_FLG\r\n        , UPD_USR_ID   = @UPD_USR_ID\r\n        , UPD_DT       = GETDATE()\r\n        , CHNL_CD      = @CHNL_CD\r\n    WHERE 1 = 1\r\n      AND MOLD_CD      = @MOLD_NO\r\n      AND ITM_MOLD_SEQ = @ITM_MOLD_SEQ\r\n      AND CHNL_CD      = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @MOLD_NO AS MOLD_CD\r\n        , @ITM_MOLD_SEQ AS ITM_MOLD_SEQ;\r\nEND;",
+          "definition_sha256": "d7a52601d84e28cea5ffb08cfb4594c3340e461b12b11d43a1f0dde9a37c3e04",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_MOLD_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_MOLD_DWG_LIST",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_MOLD_DWG_LIST\r\n    @CHNL_CD NVARCHAR(20),\r\n    @MOLD_NO NVARCHAR(50) = NULL\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          ROW_NUMBER() OVER (PARTITION BY MOLD_CD ORDER BY ITM_MOLD_SEQ DESC) AS RN\r\n        , CONVERT(VARCHAR(20), CRE_DT, 20) AS CRE_DT\r\n        , CRE_USR_ID\r\n        , MOLD_CD\r\n        , ITM_MOLD_SEQ\r\n        , MOLD_NM\r\n        , MOLD_FILE\r\n        , MOLD_FILE_NM\r\n        , MOLD_RMK\r\n        , CHNL_CD\r\n    FROM TB_CD_ITM_MOLD_RVIS\r\n    WHERE 1 = 1\r\n      AND DELT_FLG = 'N'\r\n      AND CHNL_CD = @CHNL_CD\r\n      AND (@MOLD_NO IS NULL OR MOLD_CD = @MOLD_NO)\r\n    ORDER BY ITM_MOLD_SEQ DESC;\r\nEND;",
+          "definition_sha256": "75911ed00c2b0da6b82302246d24b5ac9fe1a48ad6ed1ee1a0ff66fc3d3f777e",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_MOLD_DWG_DEL",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_MOLD_DWG_DEL\r\n    @CHNL_CD NVARCHAR(20),\r\n    @MOLD_NO NVARCHAR(50),\r\n    @ITM_MOLD_SEQ INT\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DELETE FROM TB_CD_ITM_MOLD_RVIS\r\n    WHERE 1 = 1\r\n      AND MOLD_CD      = @MOLD_NO\r\n      AND ITM_MOLD_SEQ = @ITM_MOLD_SEQ\r\n      AND CHNL_CD      = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @MOLD_NO AS MOLD_CD\r\n        , @ITM_MOLD_SEQ AS ITM_MOLD_SEQ;\r\nEND;",
+          "definition_sha256": "6a242196f2ee0882e17abfae6e4dc6edbacbd774bc1a24e6579075531c63b062",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@MOLD_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_MOLD_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        }
+      ]
+    },
+    {
+      "name": "equipment",
+      "stem": "dwg_eq_dwg",
+      "prefix": "eq",
+      "key": "prod_eq_no",
+      "seq": "itm_eq_seq",
+      "table": "TB_CD_ITM_EQ_RVIS",
+      "column": "EQ_CD",
+      "parent": "TB_PROD_EQ",
+      "parent_key": "PROD_EQ_NO",
+      "path": "/dwg/eq/dwg",
+      "columns": [
+        {
+          "name": "CHNL_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "EQ_CD",
+          "type_name": "varchar",
+          "max_length": 25,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "ITM_EQ_SEQ",
+          "type_name": "numeric",
+          "max_length": 5,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "EQ_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "EQ_FILE",
+          "type_name": "varbinary",
+          "max_length": -1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "EQ_FILE_NM",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "EQ_RMK",
+          "type_name": "varchar",
+          "max_length": 500,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "DELT_FLG",
+          "type_name": "varchar",
+          "max_length": 1,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "CRE_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_USR_ID",
+          "type_name": "varchar",
+          "max_length": 20,
+          "is_nullable": false,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        },
+        {
+          "name": "UPD_DT",
+          "type_name": "datetime",
+          "max_length": 8,
+          "is_nullable": true,
+          "is_identity": false,
+          "is_computed": false,
+          "default_definition": null
+        }
+      ],
+      "triggers": [],
+      "foreign_keys": [],
+      "check_constraints": [],
+      "parents": [
+        {
+          "code": "CUT-01"
+        },
+        {
+          "code": "CUT-02"
+        },
+        {
+          "code": "d"
+        }
+      ],
+      "procedures": [
+        {
+          "name": "SP_DWG_EQ_DWG_INS",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_EQ_DWG_INS\r\n    @CHNL_CD NVARCHAR(20),\r\n    @PROD_EQ_NO NVARCHAR(50),\r\n    @EQ_NM NVARCHAR(200) = NULL,\r\n    @EQ_FILE_NM NVARCHAR(200) = NULL,\r\n    @EQ_RMK NVARCHAR(500) = NULL,\r\n    @EQ_FILE VARBINARY(MAX) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @CRE_USR_ID NVARCHAR(50),\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DECLARE @ITM_EQ_SEQ INT;\r\n\r\n    SELECT @ITM_EQ_SEQ = ISNULL(MAX(ITM_EQ_SEQ), 0) + 1\r\n    FROM TB_CD_ITM_EQ_RVIS\r\n    WHERE EQ_CD = @PROD_EQ_NO\r\n      AND CHNL_CD = @CHNL_CD;\r\n\r\n    INSERT INTO TB_CD_ITM_EQ_RVIS\r\n    (\r\n        CHNL_CD,\r\n        EQ_CD,\r\n        ITM_EQ_SEQ,\r\n        EQ_NM,\r\n        EQ_FILE_NM,\r\n        EQ_RMK,\r\n        EQ_FILE,\r\n        DELT_FLG,\r\n        CRE_USR_ID,\r\n        CRE_DT,\r\n        UPD_USR_ID,\r\n        UPD_DT\r\n    )\r\n    VALUES\r\n    (\r\n        @CHNL_CD,\r\n        @PROD_EQ_NO,\r\n        @ITM_EQ_SEQ,\r\n        @EQ_NM,\r\n        @EQ_FILE_NM,\r\n        @EQ_RMK,\r\n        @EQ_FILE,\r\n        @DELT_FLG,\r\n        @CRE_USR_ID,\r\n        GETDATE(),\r\n        @UPD_USR_ID,\r\n        GETDATE()\r\n    );\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @PROD_EQ_NO AS PROD_EQ_NO\r\n        , @ITM_EQ_SEQ AS ITM_EQ_SEQ;\r\nEND;",
+          "definition_sha256": "d8f757ff87cf3ecc2dbce98a136f5cb52d0f0f5c3f39ecf8a37a83d32d58ecd8",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@PROD_EQ_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@CRE_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_EQ_DWG_UPD",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_EQ_DWG_UPD\r\n    @CHNL_CD NVARCHAR(20),\r\n    @PROD_EQ_NO NVARCHAR(50),\r\n    @ITM_EQ_SEQ INT,\r\n    @EQ_NM NVARCHAR(200) = NULL,\r\n    @EQ_FILE VARBINARY(MAX) = NULL,\r\n    @EQ_RMK NVARCHAR(500) = NULL,\r\n    @EQ_FILE_NM NVARCHAR(200) = NULL,\r\n    @DELT_FLG CHAR(1) = 'N',\r\n    @UPD_USR_ID NVARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    UPDATE TB_CD_ITM_EQ_RVIS\r\n    SET    EQ_NM      = @EQ_NM\r\n        , EQ_FILE    = @EQ_FILE\r\n        , EQ_RMK     = @EQ_RMK\r\n        , EQ_FILE_NM = @EQ_FILE_NM\r\n        , DELT_FLG   = @DELT_FLG\r\n        , UPD_USR_ID = @UPD_USR_ID\r\n        , UPD_DT     = GETDATE()\r\n        , CHNL_CD    = @CHNL_CD\r\n    WHERE 1 = 1\r\n      AND EQ_CD      = @PROD_EQ_NO\r\n      AND ITM_EQ_SEQ = @ITM_EQ_SEQ\r\n      AND CHNL_CD    = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @PROD_EQ_NO AS PROD_EQ_NO\r\n        , @ITM_EQ_SEQ AS ITM_EQ_SEQ;\r\nEND;",
+          "definition_sha256": "f21cdca3c12fb8fc788e8e40252dc52483e159886f9ffeae403f85b4d4ed55c3",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@PROD_EQ_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_EQ_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_FILE",
+              "type_name": "varbinary",
+              "max_length": -1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_RMK",
+              "type_name": "nvarchar",
+              "max_length": 1000,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@EQ_FILE_NM",
+              "type_name": "nvarchar",
+              "max_length": 400,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@DELT_FLG",
+              "type_name": "char",
+              "max_length": 1,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@UPD_USR_ID",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_EQ_DWG_LIST",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_EQ_DWG_LIST\r\n    @CHNL_CD NVARCHAR(20),\r\n    @PROD_EQ_NO NVARCHAR(50) = NULL\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          ROW_NUMBER() OVER (PARTITION BY EQ_CD ORDER BY ITM_EQ_SEQ DESC) AS RN\r\n        , CONVERT(VARCHAR(20), CRE_DT, 20) AS CRE_DT\r\n        , CRE_USR_ID\r\n        , EQ_NM\r\n        , EQ_FILE\r\n        , EQ_FILE_NM\r\n        , EQ_RMK\r\n        , EQ_CD AS PROD_EQ_NO\r\n        , ITM_EQ_SEQ\r\n        , CHNL_CD\r\n    FROM TB_CD_ITM_EQ_RVIS\r\n    WHERE 1 = 1\r\n      AND DELT_FLG = 'N'\r\n      AND CHNL_CD = @CHNL_CD\r\n      AND (@PROD_EQ_NO IS NULL OR EQ_CD = @PROD_EQ_NO)\r\n    ORDER BY ITM_EQ_SEQ DESC;\r\nEND;",
+          "definition_sha256": "7fcad62ee73b7ead18b5228e599718c83125b6f31d36579a9f1f11b013b77dd1",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@PROD_EQ_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        },
+        {
+          "name": "SP_DWG_EQ_DWG_DEL",
+          "definition": "CREATE   PROCEDURE dbo.SP_DWG_EQ_DWG_DEL\r\n    @CHNL_CD NVARCHAR(20),\r\n    @PROD_EQ_NO NVARCHAR(50),\r\n    @ITM_EQ_SEQ INT\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    DELETE FROM TB_CD_ITM_EQ_RVIS\r\n    WHERE 1 = 1\r\n      AND EQ_CD      = @PROD_EQ_NO\r\n      AND ITM_EQ_SEQ = @ITM_EQ_SEQ\r\n      AND CHNL_CD    = @CHNL_CD;\r\n\r\n    SELECT\r\n          '00' AS RTN_CD\r\n        , 'SUCCESS' AS RTN_MSG\r\n        , @PROD_EQ_NO AS PROD_EQ_NO\r\n        , @ITM_EQ_SEQ AS ITM_EQ_SEQ;\r\nEND;",
+          "definition_sha256": "6cece6cda43db6f9875043edb95be51ca01e28d43567e68aa6a4497982840971",
+          "parameters": [
+            {
+              "name": "@CHNL_CD",
+              "type_name": "nvarchar",
+              "max_length": 40,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@PROD_EQ_NO",
+              "type_name": "nvarchar",
+              "max_length": 100,
+              "precision": 0,
+              "scale": 0
+            },
+            {
+              "name": "@ITM_EQ_SEQ",
+              "type_name": "int",
+              "max_length": 4,
+              "precision": 10,
+              "scale": 0
+            }
+          ],
+          "service_parameter_match": true,
+          "transaction_or_nested_execution_tokens": []
+        }
+      ]
+    }
+  ],
+  "test_user": [
+    {
+      "USR_ID": "SY",
+      "USR_N1ST_NM": "시스템관리자"
+    }
+  ],
+  "fingerprints": {
+    "TB_CD_ITM": {
+      "rows": 91182,
+      "sha256": "9ff93a265eda5bd35e738d913ab0b97c182a1c36416ecdd711c92a803c0abe51"
+    },
+    "TB_CD_ITM_DWG_RVIS": {
+      "rows": 277,
+      "sha256": "f608f0f6a9239682c67b50af1607b0c76455ea28c5d273b54ad91eb7bb47de06"
+    },
+    "TB_CD_ITM_EQ_RVIS": {
+      "rows": 24,
+      "sha256": "e7218d3d967ef7ac9597e980c6c58af2206a66dd82ef53c59e2dbdcd42c52696"
+    },
+    "TB_CD_ITM_MOLD_RVIS": {
+      "rows": 15,
+      "sha256": "ee601e73c9c5ba7c0a8464472fe5d682500e625ce1e402e40d1db9258850d5b1"
+    },
+    "TB_CD_ITM_WRK_DOC_RVIS": {
+      "rows": 392,
+      "sha256": "9a9d1b85fefa98e59266902e125c3a095dfd883c4c900e81fc25772a0d5b358a"
+    },
+    "TB_PROD_EQ": {
+      "rows": 637,
+      "sha256": "92db03764d3690489525d3db1806dc09946c248cc5b2de0a60f0784987d18a8f"
+    },
+    "TB_PROD_MOLD_CD": {
+      "rows": 20,
+      "sha256": "2ff1aec24e5c2a3bac7946c6149c3e79104981349d9c8ad8f0a723c44ff84413"
+    },
+    "TB_SYS_NTC": {
+      "rows": 45,
+      "sha256": "dccdad28d008377caf7a5721e232728b40b1c8445dab270a31d2516b0b47ea52"
+    }
+  },
+  "blockers": []
+}

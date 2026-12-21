@@ -1,0 +1,45 @@
+USE KSTD;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.SP_PUR_ORD_MST_LIST
+    @CHNL_CD NVARCHAR(10),
+    @AREA_CD NVARCHAR(10),
+    @FM_DT   DATETIME,
+    @TO_DT   DATETIME
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+           T1.CHNL_CD
+         , T1.AREA_CD
+         , CONVERT(VARCHAR(10), T1.PUR_DT, 23)     AS PUR_DT
+         , CONVERT(VARCHAR(10), T1.PUR_DUE_DT, 23) AS PUR_DUE_DT
+         , T1.PUR_CO_CD
+         , T11.CO_NM
+         , T11.CNTC_MAN_PHN_NO                     AS HDQTR_PHN_NO
+         , T11.HDQTR_FAX_NO                        AS HDQTR_FAX_NO
+         , T1.PUR_ORD_NO
+         , T1.UPD_USR_ID
+         , (SELECT X.USR_N1ST_NM FROM TB_SYS_USR X WHERE 1 = 1 AND X.CHNL_CD = T1.CHNL_CD AND X.USR_ID = T1.UPD_USR_ID) AS UPD_USR_NM
+         , T1.PUR_SL_RLSE_NO AS SL_RLSE_NO
+         , (SELECT X.SL_PJ_CD FROM TB_SL_RLSE X WHERE 1 = 1 AND X.CHNL_CD = T1.CHNL_CD AND X.SL_RLSE_NO = T1.PUR_SL_RLSE_NO) AS SL_PJ_CD
+         , T1.PUR_RMK
+         , T1.PUR_NM
+         , T1.PUR_CTRT_NM
+         , T1.PY_GV_CNDTN
+         , T1.PUR_N1ST_CD
+         , T1.PUR_N2ND_CD
+         , T1.PUR_DOC_FILE_NM
+         , COALESCE(T1.CURR_CD, 'KRW') AS CURR_CD
+      FROM TB_PUR_ORD T1
+           LEFT JOIN TB_CD_CO T11
+                  ON T11.CHNL_CD = T1.CHNL_CD
+                 AND T11.CO_NO   = T1.PUR_CO_CD
+     WHERE T1.CHNL_CD = @CHNL_CD
+       AND T1.AREA_CD = @AREA_CD
+       AND T1.PUR_DT >= @FM_DT
+       AND T1.PUR_DT <= @TO_DT
+     ORDER BY T1.PUR_ORD_NO DESC;
+END
+GO

@@ -1,0 +1,161 @@
+{
+    "table_name": "TB_COF_USER_SESS",
+    "schema": "dbo",
+    "columns": [
+        {
+            "name": "session_id",
+            "type": "nvarchar(100)",
+            "primary_key": true,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "session_id",
+            "type": "nvarchar(100)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "session_id",
+            "type": "nvarchar(100)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "device_info",
+            "type": "nvarchar",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "device_id",
+            "type": "nvarchar(200)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "device_type",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "app_version",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "ip_address",
+            "type": "varchar(45)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "user_agent",
+            "type": "nvarchar",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "login_method",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "is_auto_login",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "concurrent_session_limit",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "is_primary_session",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "expires_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "expires_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "expires_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "last_activity_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "created_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        }
+    ],
+    "procedures": {
+        "get_all": "PRC_TB_COF_USER_SESS_GET_ALL",
+        "get_by_id": "PRC_TB_COF_USER_SESS_GET_BY_ID",
+        "create": "PRC_TB_COF_USER_SESS_INSERT",
+        "update": "PRC_TB_COF_USER_SESS_UPDATE",
+        "delete": "PRC_TB_COF_USER_SESS_DELETE"
+    },
+    "description": "Auto-generated metadata for dbo.TB_COF_USER_SESS"
+}

@@ -1,0 +1,515 @@
+{
+  "None": {
+    "status": 200,
+    "body": [
+      {
+        "rn": 1,
+        "rtnNo": "QC261021-0001",
+        "rtnSeq": 1,
+        "rtnDt": "2026-10-21",
+        "areaCd": "100",
+        "coNo": "PRS-C001",
+        "coNm": "세림오토모텍",
+        "rtnUsrId": "SY",
+        "mastRtnRmk": "판매출고 반품등록 테스트",
+        "orgInsrlNo": "O261020-0001",
+        "orgInsrlSeq": "1",
+        "orgInaudDt": "2026-10-20",
+        "orgOutQty": "10.00000",
+        "orgLocCd": "300",
+        "slRlseNo": "S261007-0002",
+        "slRlseSeq": "1",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "프론트 브라켓 LH",
+        "itmSzNm": "1.6T × 120 × 180",
+        "rtnQty": "2.00000",
+        "rtnPrc": "10000.000",
+        "rtnSupplyAmt": "20000.000",
+        "rtnTaxAmt": "0.000",
+        "rtnAmt": "20000.000",
+        "rtnRsnCd": null,
+        "rtnRsn": "제품 불량 반품수량 2개로 변경",
+        "rtnRmk": "반품수정 기능 테스트",
+        "rtnSt": "A",
+        "rtnStNm": "승인완료",
+        "rtnLocCd": "100",
+        "rtnInaudNo": "I261021-0002",
+        "rtnInaudSeq": "1",
+        "aprvUsrId": "SY",
+        "aprvDt": "2026-10-21 18:54:32",
+        "creUsrId": "SY",
+        "creDt": "2026-10-21T17:27:07.360000",
+        "updUsrId": "SY",
+        "updDt": "2026-10-21T18:54:32.643000",
+        "orgLotNo": "실제LOT번호",
+        "aprvPossFlg": "N",
+        "undoPossFlg": "Y",
+        "rtnInaudDt": "2026-10-21"
+      }
+    ]
+  },
+  "R": {
+    "status": 200,
+    "body": []
+  },
+  "A": {
+    "status": 200,
+    "body": [
+      {
+        "rn": 1,
+        "rtnNo": "QC261021-0001",
+        "rtnSeq": 1,
+        "rtnDt": "2026-10-21",
+        "areaCd": "100",
+        "coNo": "PRS-C001",
+        "coNm": "세림오토모텍",
+        "rtnUsrId": "SY",
+        "mastRtnRmk": "판매출고 반품등록 테스트",
+        "orgInsrlNo": "O261020-0001",
+        "orgInsrlSeq": "1",
+        "orgInaudDt": "2026-10-20",
+        "orgOutQty": "10.00000",
+        "orgLocCd": "300",
+        "slRlseNo": "S261007-0002",
+        "slRlseSeq": "1",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "프론트 브라켓 LH",
+        "itmSzNm": "1.6T × 120 × 180",
+        "rtnQty": "2.00000",
+        "rtnPrc": "10000.000",
+        "rtnSupplyAmt": "20000.000",
+        "rtnTaxAmt": "0.000",
+        "rtnAmt": "20000.000",
+        "rtnRsnCd": null,
+        "rtnRsn": "제품 불량 반품수량 2개로 변경",
+        "rtnRmk": "반품수정 기능 테스트",
+        "rtnSt": "A",
+        "rtnStNm": "승인완료",
+        "rtnLocCd": "100",
+        "rtnInaudNo": "I261021-0002",
+        "rtnInaudSeq": "1",
+        "aprvUsrId": "SY",
+        "aprvDt": "2026-10-21 18:54:32",
+        "creUsrId": "SY",
+        "creDt": "2026-10-21T17:27:07.360000",
+        "updUsrId": "SY",
+        "updDt": "2026-10-21T18:54:32.643000",
+        "orgLotNo": "실제LOT번호",
+        "aprvPossFlg": "N",
+        "undoPossFlg": "Y",
+        "rtnInaudDt": "2026-10-21"
+      }
+    ]
+  },
+  "C": {
+    "status": 200,
+    "body": [
+      {
+        "rn": 1,
+        "rtnNo": "QC261021-0002",
+        "rtnSeq": 1,
+        "rtnDt": "2026-10-21",
+        "areaCd": "100",
+        "coNo": "PRS-C001",
+        "coNm": "세림오토모텍",
+        "rtnUsrId": "SY",
+        "mastRtnRmk": "반품취소 기능 테스트",
+        "orgInsrlNo": "O261020-0001",
+        "orgInsrlSeq": "1",
+        "orgInaudDt": "2026-10-20",
+        "orgOutQty": "10.00000",
+        "orgLocCd": "300",
+        "slRlseNo": "S261007-0002",
+        "slRlseSeq": "1",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "프론트 브라켓 LH",
+        "itmSzNm": "1.6T × 120 × 180",
+        "rtnQty": "1.00000",
+        "rtnPrc": "10000.000",
+        "rtnSupplyAmt": "10000.000",
+        "rtnTaxAmt": "0.000",
+        "rtnAmt": "10000.000",
+        "rtnRsnCd": null,
+        "rtnRsn": "취소 테스트용 반품신청",
+        "rtnRmk": null,
+        "rtnSt": "C",
+        "rtnStNm": "신청취소",
+        "rtnLocCd": "100",
+        "rtnInaudNo": null,
+        "rtnInaudSeq": null,
+        "aprvUsrId": null,
+        "aprvDt": null,
+        "creUsrId": "SY",
+        "creDt": "2026-10-21T17:59:14.197000",
+        "updUsrId": "SY",
+        "updDt": "2026-10-21T17:59:31.567000",
+        "orgLotNo": "실제LOT번호",
+        "aprvPossFlg": "N",
+        "undoPossFlg": "N",
+        "rtnInaudDt": null
+      }
+    ]
+  },
+  "*": {
+    "status": 200,
+    "body": [
+      {
+        "rn": 1,
+        "rtnNo": "QC261021-0002",
+        "rtnSeq": 1,
+        "rtnDt": "2026-10-21",
+        "areaCd": "100",
+        "coNo": "PRS-C001",
+        "coNm": "세림오토모텍",
+        "rtnUsrId": "SY",
+        "mastRtnRmk": "반품취소 기능 테스트",
+        "orgInsrlNo": "O261020-0001",
+        "orgInsrlSeq": "1",
+        "orgInaudDt": "2026-10-20",
+        "orgOutQty": "10.00000",
+        "orgLocCd": "300",
+        "slRlseNo": "S261007-0002",
+        "slRlseSeq": "1",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "프론트 브라켓 LH",
+        "itmSzNm": "1.6T × 120 × 180",
+        "rtnQty": "1.00000",
+        "rtnPrc": "10000.000",
+        "rtnSupplyAmt": "10000.000",
+        "rtnTaxAmt": "0.000",
+        "rtnAmt": "10000.000",
+        "rtnRsnCd": null,
+        "rtnRsn": "취소 테스트용 반품신청",
+        "rtnRmk": null,
+        "rtnSt": "C",
+        "rtnStNm": "신청취소",
+        "rtnLocCd": "100",
+        "rtnInaudNo": null,
+        "rtnInaudSeq": null,
+        "aprvUsrId": null,
+        "aprvDt": null,
+        "creUsrId": "SY",
+        "creDt": "2026-10-21T17:59:14.197000",
+        "updUsrId": "SY",
+        "updDt": "2026-10-21T17:59:31.567000",
+        "orgLotNo": "실제LOT번호",
+        "aprvPossFlg": "N",
+        "undoPossFlg": "N",
+        "rtnInaudDt": null
+      },
+      {
+        "rn": 2,
+        "rtnNo": "QC261021-0001",
+        "rtnSeq": 1,
+        "rtnDt": "2026-10-21",
+        "areaCd": "100",
+        "coNo": "PRS-C001",
+        "coNm": "세림오토모텍",
+        "rtnUsrId": "SY",
+        "mastRtnRmk": "판매출고 반품등록 테스트",
+        "orgInsrlNo": "O261020-0001",
+        "orgInsrlSeq": "1",
+        "orgInaudDt": "2026-10-20",
+        "orgOutQty": "10.00000",
+        "orgLocCd": "300",
+        "slRlseNo": "S261007-0002",
+        "slRlseSeq": "1",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "프론트 브라켓 LH",
+        "itmSzNm": "1.6T × 120 × 180",
+        "rtnQty": "2.00000",
+        "rtnPrc": "10000.000",
+        "rtnSupplyAmt": "20000.000",
+        "rtnTaxAmt": "0.000",
+        "rtnAmt": "20000.000",
+        "rtnRsnCd": null,
+        "rtnRsn": "제품 불량 반품수량 2개로 변경",
+        "rtnRmk": "반품수정 기능 테스트",
+        "rtnSt": "A",
+        "rtnStNm": "승인완료",
+        "rtnLocCd": "100",
+        "rtnInaudNo": "I261021-0002",
+        "rtnInaudSeq": "1",
+        "aprvUsrId": "SY",
+        "aprvDt": "2026-10-21 18:54:32",
+        "creUsrId": "SY",
+        "creDt": "2026-10-21T17:27:07.360000",
+        "updUsrId": "SY",
+        "updDt": "2026-10-21T18:54:32.643000",
+        "orgLotNo": "실제LOT번호",
+        "aprvPossFlg": "N",
+        "undoPossFlg": "Y",
+        "rtnInaudDt": "2026-10-21"
+      }
+    ]
+  },
+  "customer": {
+    "status": 200,
+    "body": [
+      {
+        "rn": 1,
+        "rtnNo": "QC261021-0001",
+        "rtnSeq": 1,
+        "rtnDt": "2026-10-21",
+        "areaCd": "100",
+        "coNo": "PRS-C001",
+        "coNm": "세림오토모텍",
+        "rtnUsrId": "SY",
+        "mastRtnRmk": "판매출고 반품등록 테스트",
+        "orgInsrlNo": "O261020-0001",
+        "orgInsrlSeq": "1",
+        "orgInaudDt": "2026-10-20",
+        "orgOutQty": "10.00000",
+        "orgLocCd": "300",
+        "slRlseNo": "S261007-0002",
+        "slRlseSeq": "1",
+        "itmCd": "PRD-PRS-001",
+        "itmNm": "프론트 브라켓 LH",
+        "itmSzNm": "1.6T × 120 × 180",
+        "rtnQty": "2.00000",
+        "rtnPrc": "10000.000",
+        "rtnSupplyAmt": "20000.000",
+        "rtnTaxAmt": "0.000",
+        "rtnAmt": "20000.000",
+        "rtnRsnCd": null,
+        "rtnRsn": "제품 불량 반품수량 2개로 변경",
+        "rtnRmk": "반품수정 기능 테스트",
+        "rtnSt": "A",
+        "rtnStNm": "승인완료",
+        "rtnLocCd": "100",
+        "rtnInaudNo": "I261021-0002",
+        "rtnInaudSeq": "1",
+        "aprvUsrId": "SY",
+        "aprvDt": "2026-10-21 18:54:32",
+        "creUsrId": "SY",
+        "creDt": "2026-10-21T17:27:07.360000",
+        "updUsrId": "SY",
+        "updDt": "2026-10-21T18:54:32.643000",
+        "orgLotNo": "실제LOT번호",
+        "aprvPossFlg": "N",
+        "undoPossFlg": "Y",
+        "rtnInaudDt": "2026-10-21"
+      }
+    ]
+  },
+  "empty": {
+    "status": 200,
+    "body": []
+  },
+  "date": {
+    "status": 200,
+    "body": []
+  },
+  "metadata": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_NO",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SEQ",
+      "system_type_name": "int",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "AREA_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "CO_NM",
+      "system_type_name": "varchar(200)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "MAST_RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_INSRL_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INSRL_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": false
+    },
+    {
+      "name": "ORG_INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_OUT_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "ORG_LOT_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "SL_RLSE_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "ITM_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_SZ_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_QTY",
+      "system_type_name": "numeric(18,5)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_PRC",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_SUPPLY_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_TAX_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_AMT",
+      "system_type_name": "numeric(18,3)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_RSN_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RSN",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_LOC_CD",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_ST",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_ST_NM",
+      "system_type_name": "nvarchar(4)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_POSS_FLG",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "UNDO_POSS_FLG",
+      "system_type_name": "varchar(1)",
+      "is_nullable": false
+    },
+    {
+      "name": "RTN_INAUD_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "RTN_INAUD_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": true
+    },
+    {
+      "name": "APRV_DT",
+      "system_type_name": "varchar(19)",
+      "is_nullable": true
+    },
+    {
+      "name": "CRE_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "CRE_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_USR_ID",
+      "system_type_name": "varchar(20)",
+      "is_nullable": false
+    },
+    {
+      "name": "UPD_DT",
+      "system_type_name": "datetime",
+      "is_nullable": false
+    }
+  ]
+}

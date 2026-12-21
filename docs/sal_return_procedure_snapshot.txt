@@ -1,0 +1,1660 @@
+/* ============================================================
+   프로시저 : SP_SAL_RTN_IGS_LIST
+   메뉴     : 영업관리 > 반품(등록)입고
+   기능     : 판매출고 IGS 반품대상 조회
+
+   [조회조건]
+   @CHNL_CD : 채널코드
+   @FM_DT   : 출고 시작일자
+   @TO_DT   : 출고 종료일자
+   @CO_NO   : 거래처코드 (NULL = 전체)
+   @AREA_CD : 영업지역 (NULL = 전체)
+
+   [반품가능수량]
+   원출고수량 - 기존 유효 반품신청수량
+
+   [유효 반품상태]
+   R : 승인대기
+   A : 승인완료
+   C : 취소 (수량 제외)
+
+   ※ IGS 출고 데이터만 조회
+   ※ 원출고번호 + 순번 기준
+   ※ 조회 전용, 재고 변경 없음
+   ============================================================ */
+
+CREATE PROCEDURE dbo.SP_SAL_RTN_IGS_LIST
+      @CHNL_CD VARCHAR(50)
+    , @FM_DT VARCHAR(10)
+    , @TO_DT VARCHAR(10)
+    , @CO_NO VARCHAR(50) = NULL
+    , @AREA_CD VARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @FM_DATE DATE = TRY_CONVERT(DATE, @FM_DT, 23)
+          , @TO_DATE DATE = TRY_CONVERT(DATE, @TO_DT, 23);
+
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @CO_NO = NULLIF(LTRIM(RTRIM(@CO_NO)), '');
+    SET @AREA_CD = NULLIF(LTRIM(RTRIM(@AREA_CD)), '');
+
+    IF @CHNL_CD IS NULL
+        THROW 53001, 'CHNL_CD is required.', 1;
+
+    IF @FM_DATE IS NULL OR @TO_DATE IS NULL
+        THROW 53002, 'Invalid date range.', 1;
+
+    IF @FM_DATE > @TO_DATE
+        THROW 53003, 'FM_DT cannot be greater than TO_DT.', 1;
+
+    IF @TO_DATE = '9999-12-31'
+        THROW 53004, 'TO_DT must be earlier than 9999-12-31.', 1;
+
+    /* 기존 반품신청 중 유효수량 집계 */
+    ;WITH RTN_SUM AS
+    (
+        SELECT CHNL_CD
+             , ORG_INSRL_NO
+             , ORG_INSRL_SEQ
+             , SUM(CASE WHEN RTN_ST IN ('R','A')
+                        THEN ISNULL(RTN_QTY, 0)
+                        ELSE 0 END) AS RTN_QTY
+             , SUM(CASE WHEN RTN_ST = 'R'
+                        THEN ISNULL(RTN_QTY, 0)
+                        ELSE 0 END) AS WAIT_QTY
+             , SUM(CASE WHEN RTN_ST = 'A'
+                        THEN ISNULL(RTN_QTY, 0)
+                        ELSE 0 END) AS APRV_QTY
+        FROM dbo.TB_SAL_RTN_DTL
+        WHERE CHNL_CD = @CHNL_CD
+        GROUP BY CHNL_CD, ORG_INSRL_NO, ORG_INSRL_SEQ
+    ),
+    BASE AS
+    (
+        SELECT D.CHNL_CD
+             , D.INSRL_NO
+             , D.INSRL_SEQ
+             , M.INAUD_DT
+             , COALESCE(NULLIF(SM.SL_AREA_CD, ''),
+                        NULLIF(M.AREA_CD, '')) AS AREA_CD
+             , COALESCE(NULLIF(D.CO_NO, ''),
+                        NULLIF(M.CO_CD, '')) AS CO_NO
+             , CO.CO_NM
+             , D.ORD_NO AS SL_RLSE_NO
+             , D.ORD_SEQ AS SL_RLSE_SEQ
+             , D.ITM_CD
+             , I.ITM_NM
+             , I.ITM_SZ_NM
+             , D.INAUD_QTY AS OUT_QTY
+             , D.INAUD_PRC AS OUT_PRC
+             , D.INAUD_AMT AS OUT_AMT
+             , D.LOC_CD AS OUT_LOC_CD
+             , D.LOT_NO
+             , ISNULL(R.RTN_QTY, 0) AS RTN_QTY
+             , ISNULL(R.WAIT_QTY, 0) AS WAIT_QTY
+             , ISNULL(R.APRV_QTY, 0) AS APRV_QTY
+             , ISNULL(D.INAUD_QTY, 0) - ISNULL(R.RTN_QTY, 0) AS RTN_AVAIL_QTY
+        FROM dbo.TB_INAUD_DTL D
+        INNER JOIN dbo.TB_INAUD_MAST M
+           ON M.CHNL_CD = D.CHNL_CD
+          AND M.INSRL_NO = D.INSRL_NO
+        LEFT JOIN dbo.TB_SL_RLSE SM
+           ON SM.CHNL_CD = D.CHNL_CD
+          AND SM.SL_RLSE_NO = D.ORD_NO
+        LEFT JOIN dbo.TB_CD_ITM I
+           ON I.CHNL_CD = D.CHNL_CD
+          AND I.ITM_CD = D.ITM_CD
+        LEFT JOIN dbo.TB_CD_CO CO
+           ON CO.CHNL_CD = D.CHNL_CD
+          AND CO.CO_NO = COALESCE(NULLIF(D.CO_NO, ''), NULLIF(M.CO_CD, ''))
+        LEFT JOIN RTN_SUM R
+           ON R.CHNL_CD = D.CHNL_CD
+          AND R.ORG_INSRL_NO = D.INSRL_NO
+          AND R.ORG_INSRL_SEQ = D.INSRL_SEQ
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.INAUD_CD = 'IGS'
+          AND M.INAUD_DT >= @FM_DATE
+          AND M.INAUD_DT < DATEADD(DAY, 1, @TO_DATE)
+          AND (@CO_NO IS NULL OR COALESCE(NULLIF(D.CO_NO, ''), NULLIF(M.CO_CD, '')) = @CO_NO)
+          AND (@AREA_CD IS NULL OR COALESCE(NULLIF(SM.SL_AREA_CD, ''), NULLIF(M.AREA_CD, '')) = @AREA_CD)
+    )
+
+    SELECT ROW_NUMBER() OVER (ORDER BY INAUD_DT DESC, INSRL_NO DESC, INSRL_SEQ) AS RN
+         , INSRL_NO
+         , INSRL_SEQ
+         , CONVERT(VARCHAR(10), INAUD_DT, 23) AS INAUD_DT
+         , AREA_CD
+         , CO_NO
+         , CO_NM
+         , SL_RLSE_NO
+         , SL_RLSE_SEQ
+         , ITM_CD
+         , ITM_NM
+         , ITM_SZ_NM
+         , OUT_QTY
+         , OUT_PRC
+         , OUT_AMT
+         , OUT_LOC_CD
+         , LOT_NO
+         , RTN_QTY
+         , WAIT_QTY
+         , APRV_QTY
+         , RTN_AVAIL_QTY
+    FROM BASE
+    ORDER BY INAUD_DT DESC, INSRL_NO DESC, INSRL_SEQ
+    OPTION (RECOMPILE);
+END;
+
+/* ============================================================
+   프로시저 : dbo.SP_SAL_RTN_REG_LIST
+   메뉴     : 영업관리 > 반품(등록)입고
+   화면     : 하단 반품 등록 내역 그리드
+   기능     : 반품등록 상세 목록 조회
+
+   [조회조건]
+   @CHNL_CD : 채널코드 (필수)
+   @FM_DT   : 반품 시작일자 (선택)
+   @TO_DT   : 반품 종료일자 (선택)
+   @CO_NO   : 거래처코드 (선택)
+   @AREA_CD : 영업지역 (선택)
+   @SEARCH  : 통합검색 (선택)
+   @RTN_ST  : 반품상태 (선택, NULL = 전체)
+
+   [통합검색 대상]
+   - 반품번호
+   - 원출고번호
+   - 수주번호
+   - 거래처코드 / 거래처명
+   - 품번 / 품명 / 규격
+
+   [반품상태]
+   R : 승인대기
+   A : 승인완료
+   C : 신청취소
+
+   [주의]
+   1. 마스터 + 상세 JOIN
+   2. 반품 상세 1건당 1행
+   3. 조회 전용, 재고/수불 변경 없음
+   4. 날짜는 반품등록일자 RTN_DT 기준
+   5. NULL 조회조건은 전체 조회
+   ============================================================ */
+
+CREATE PROCEDURE dbo.SP_SAL_RTN_REG_LIST
+      @CHNL_CD VARCHAR(50)
+    , @FM_DT VARCHAR(10) = NULL
+    , @TO_DT VARCHAR(10) = NULL
+    , @CO_NO VARCHAR(50) = NULL
+    , @AREA_CD VARCHAR(20) = NULL
+    , @SEARCH VARCHAR(200) = NULL
+    , @RTN_ST VARCHAR(1) = NULL
+    , @ORG_INSRL_NO VARCHAR(15) = NULL
+    , @ORG_INSRL_SEQ NUMERIC(5,0) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    /* ========================================================
+       1. 조회조건 정리
+       ======================================================== */
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @FM_DT = NULLIF(LTRIM(RTRIM(@FM_DT)), '');
+    SET @TO_DT = NULLIF(LTRIM(RTRIM(@TO_DT)), '');
+    SET @CO_NO = NULLIF(LTRIM(RTRIM(@CO_NO)), '');
+    SET @AREA_CD = NULLIF(LTRIM(RTRIM(@AREA_CD)), '');
+    SET @SEARCH = NULLIF(LTRIM(RTRIM(@SEARCH)), '');
+    SET @RTN_ST = NULLIF(UPPER(LTRIM(RTRIM(@RTN_ST))), '');
+
+    DECLARE @FM_DATE DATE = TRY_CONVERT(DATE, @FM_DT, 23)
+          , @TO_DATE DATE = TRY_CONVERT(DATE, @TO_DT, 23);
+
+    /* ========================================================
+       2. 입력값 검증
+       ======================================================== */
+    IF @CHNL_CD IS NULL
+        THROW 53401, 'CHNL_CD is required.', 1;
+
+    IF @FM_DT IS NOT NULL AND
+       (@FM_DATE IS NULL OR CONVERT(VARCHAR(10), @FM_DATE, 23) <> @FM_DT)
+        THROW 53402, 'Invalid FM_DT.', 1;
+
+    IF @TO_DT IS NOT NULL AND
+       (@TO_DATE IS NULL OR CONVERT(VARCHAR(10), @TO_DATE, 23) <> @TO_DT)
+        THROW 53403, 'Invalid TO_DT.', 1;
+
+    IF @FM_DATE IS NOT NULL AND @TO_DATE IS NOT NULL
+       AND @FM_DATE > @TO_DATE
+        THROW 53404, 'FM_DT cannot be greater than TO_DT.', 1;
+
+    IF @RTN_ST IS NOT NULL AND @RTN_ST NOT IN ('R','A','C')
+        THROW 53405, 'Invalid return status.', 1;
+
+    /* ========================================================
+       3. 반품등록 내역 조회
+       - 반품상세 단위
+       - 마스터 / 품목 / 거래처 / 원출고 연결
+       ======================================================== */
+    SELECT ROW_NUMBER() OVER
+           (
+               ORDER BY M.RTN_DT DESC, M.RTN_NO DESC, D.RTN_SEQ
+           ) AS RN
+
+         /* 반품 마스터 */
+         , M.RTN_NO
+         , D.RTN_SEQ
+         , CONVERT(VARCHAR(10), M.RTN_DT, 23) AS RTN_DT
+         , M.AREA_CD
+         , M.CO_NO
+         , C.CO_NM
+         , M.RTN_USR_ID
+         , M.RTN_RMK AS MAST_RTN_RMK
+
+         /* 원출고 */
+         , D.ORG_INSRL_NO
+         , D.ORG_INSRL_SEQ
+         , CONVERT(VARCHAR(10), OM.INAUD_DT, 23) AS ORG_INAUD_DT
+         , OD.INAUD_QTY AS ORG_OUT_QTY
+         , OD.LOC_CD AS ORG_LOC_CD
+
+         /* 수주 */
+         , D.SL_RLSE_NO
+         , D.SL_RLSE_SEQ
+
+         /* 품목 */
+         , D.ITM_CD
+         , I.ITM_NM
+         , I.ITM_SZ_NM
+
+         /* 반품 수량 / 금액 */
+         , D.RTN_QTY
+         , D.RTN_PRC
+         , D.RTN_SUPPLY_AMT
+         , D.RTN_TAX_AMT
+         , D.RTN_AMT
+
+         /* 반품 사유 */
+         , D.RTN_RSN_CD
+         , D.RTN_RSN
+         , D.RTN_RMK
+
+         /* 반품 처리상태 */
+         , D.RTN_ST
+         , CASE D.RTN_ST
+               WHEN 'R' THEN N'승인대기'
+               WHEN 'A' THEN N'승인완료'
+               WHEN 'C' THEN N'신청취소'
+           END AS RTN_ST_NM
+
+         /* 입고승인 연결 */
+         , D.RTN_LOC_CD
+         , D.RTN_INAUD_NO
+         , D.RTN_INAUD_SEQ
+         , D.APRV_USR_ID
+         , CONVERT(VARCHAR(19), D.APRV_DT, 120) AS APRV_DT
+
+         /* 등록 / 수정정보 */
+         , D.CRE_USR_ID
+         , D.CRE_DT
+         , D.UPD_USR_ID
+         , D.UPD_DT
+
+    FROM dbo.TB_SAL_RTN_DTL D
+
+    INNER JOIN dbo.TB_SAL_RTN_MAST M
+       ON M.CHNL_CD = D.CHNL_CD
+      AND M.RTN_NO = D.RTN_NO
+
+    LEFT JOIN dbo.TB_CD_CO C
+       ON C.CHNL_CD = M.CHNL_CD
+      AND C.CO_NO = M.CO_NO
+
+    LEFT JOIN dbo.TB_CD_ITM I
+       ON I.CHNL_CD = D.CHNL_CD
+      AND I.ITM_CD = D.ITM_CD
+
+    LEFT JOIN dbo.TB_INAUD_DTL OD
+       ON OD.CHNL_CD = D.CHNL_CD
+      AND OD.INSRL_NO = D.ORG_INSRL_NO
+      AND OD.INSRL_SEQ = D.ORG_INSRL_SEQ
+      AND OD.INAUD_CD = 'IGS'
+
+    LEFT JOIN dbo.TB_INAUD_MAST OM
+       ON OM.CHNL_CD = OD.CHNL_CD
+      AND OM.INSRL_NO = OD.INSRL_NO
+
+    WHERE D.CHNL_CD = @CHNL_CD
+      AND (@ORG_INSRL_NO IS NULL OR D.ORG_INSRL_NO = @ORG_INSRL_NO)
+      AND (@ORG_INSRL_SEQ IS NULL OR D.ORG_INSRL_SEQ = @ORG_INSRL_SEQ)
+
+      /* 반품 등록일자 */
+      AND (@FM_DATE IS NULL OR M.RTN_DT >= @FM_DATE)
+      AND (@TO_DATE IS NULL OR M.RTN_DT < DATEADD(DAY, 1, @TO_DATE))
+
+      /* 거래처 / 영업지역 */
+      AND (@CO_NO IS NULL OR M.CO_NO = @CO_NO)
+      AND (@AREA_CD IS NULL OR M.AREA_CD = @AREA_CD)
+
+      /* 반품 처리상태 */
+      AND (@RTN_ST IS NULL OR D.RTN_ST = @RTN_ST)
+
+      /* 통합검색 */
+      AND
+      (
+             @SEARCH IS NULL
+          OR M.RTN_NO LIKE '%' + @SEARCH + '%'
+          OR D.ORG_INSRL_NO LIKE '%' + @SEARCH + '%'
+          OR D.SL_RLSE_NO LIKE '%' + @SEARCH + '%'
+          OR M.CO_NO LIKE '%' + @SEARCH + '%'
+          OR C.CO_NM LIKE '%' + @SEARCH + '%'
+          OR D.ITM_CD LIKE '%' + @SEARCH + '%'
+          OR I.ITM_NM LIKE '%' + @SEARCH + '%'
+          OR I.ITM_SZ_NM LIKE '%' + @SEARCH + '%'
+      )
+
+    ORDER BY M.RTN_DT DESC, M.RTN_NO DESC, D.RTN_SEQ
+    OPTION (RECOMPILE);
+END;
+
+/* ============================================================
+   프로시저 : dbo.SP_SAL_RTN_MST_LIST
+   메뉴     : 영업관리 > 반품(등록)입고
+   기능     : 반품등록 마스터 목록 조회
+
+   [조회조건]
+   @CHNL_CD : 채널코드 (필수)
+   @FM_DT   : 반품 시작일자 (필수)
+   @TO_DT   : 반품 종료일자 (필수)
+   @AREA_CD : 영업지역 (선택)
+   @CO_NO   : 거래처코드 (선택)
+   @RTN_NO  : 반품번호 (선택)
+   @RTN_ST  : 처리상태 (선택)
+
+   [상태]
+   A : 전체
+   R : 승인대기
+   P : 부분승인/상태혼재
+   Y : 승인완료
+   C : 신청취소
+
+   [주의]
+   - 마스터 1건당 결과 1행
+   - 상세 상태를 집계해 마스터 상태 계산
+   - 조회 전용
+   ============================================================ */
+
+CREATE   PROCEDURE dbo.SP_SAL_RTN_MST_LIST
+      @CHNL_CD VARCHAR(50)
+    , @FM_DT VARCHAR(10)
+    , @TO_DT VARCHAR(10)
+    , @AREA_CD VARCHAR(20) = NULL
+    , @CO_NO VARCHAR(50) = NULL
+    , @RTN_NO VARCHAR(20) = NULL
+    , @RTN_ST VARCHAR(1) = 'A'
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @AREA_CD = NULLIF(LTRIM(RTRIM(@AREA_CD)), '');
+    SET @CO_NO = NULLIF(LTRIM(RTRIM(@CO_NO)), '');
+    SET @RTN_NO = NULLIF(LTRIM(RTRIM(@RTN_NO)), '');
+    SET @RTN_ST = ISNULL(NULLIF(UPPER(LTRIM(RTRIM(@RTN_ST))), ''), 'A');
+
+    DECLARE @FM_DATE DATE = TRY_CONVERT(DATE, @FM_DT, 23)
+          , @TO_DATE DATE = TRY_CONVERT(DATE, @TO_DT, 23);
+
+    IF @CHNL_CD IS NULL THROW 53201, 'CHNL_CD is required.', 1;
+    IF @FM_DATE IS NULL THROW 53202, 'Invalid FM_DT.', 1;
+    IF @TO_DATE IS NULL THROW 53203, 'Invalid TO_DT.', 1;
+    IF @FM_DATE > @TO_DATE THROW 53204, 'Invalid date range.', 1;
+    IF @TO_DATE = '9999-12-31' THROW 53205, 'Invalid TO_DT.', 1;
+    IF @RTN_ST NOT IN ('A','R','P','Y','C')
+        THROW 53206, 'Invalid return status.', 1;
+
+    ;WITH DTL_SUM AS
+    (
+        SELECT D.CHNL_CD
+             , D.RTN_NO
+             , COUNT(*) AS DTL_CNT
+             , SUM(CASE WHEN D.RTN_ST = 'R' THEN 1 ELSE 0 END) AS WAIT_CNT
+             , SUM(CASE WHEN D.RTN_ST = 'A' THEN 1 ELSE 0 END) AS APRV_CNT
+             , SUM(CASE WHEN D.RTN_ST = 'C' THEN 1 ELSE 0 END) AS CANCEL_CNT
+             , SUM(ISNULL(D.RTN_QTY, 0)) AS RTN_QTY
+             , SUM(CASE WHEN D.RTN_ST = 'A' THEN ISNULL(D.RTN_QTY, 0) ELSE 0 END) AS APRV_QTY
+             , SUM(CASE WHEN D.RTN_ST = 'R' THEN ISNULL(D.RTN_QTY, 0) ELSE 0 END) AS WAIT_QTY
+             , SUM(ISNULL(D.RTN_SUPPLY_AMT, 0)) AS RTN_SUPPLY_AMT
+             , SUM(ISNULL(D.RTN_TAX_AMT, 0)) AS RTN_TAX_AMT
+             , SUM(ISNULL(D.RTN_AMT, 0)) AS RTN_AMT
+        FROM dbo.TB_SAL_RTN_DTL D
+        WHERE D.CHNL_CD = @CHNL_CD
+        GROUP BY D.CHNL_CD, D.RTN_NO
+    ),
+    BASE AS
+    (
+        SELECT M.CHNL_CD
+             , M.RTN_NO
+             , M.RTN_DT
+             , M.AREA_CD
+             , M.CO_NO
+             , C.CO_NM
+             , M.RTN_USR_ID
+             , M.RTN_RMK
+             , ISNULL(D.DTL_CNT, 0) AS DTL_CNT
+             , ISNULL(D.WAIT_CNT, 0) AS WAIT_CNT
+             , ISNULL(D.APRV_CNT, 0) AS APRV_CNT
+             , ISNULL(D.CANCEL_CNT, 0) AS CANCEL_CNT
+             , ISNULL(D.RTN_QTY, 0) AS RTN_QTY
+             , ISNULL(D.WAIT_QTY, 0) AS WAIT_QTY
+             , ISNULL(D.APRV_QTY, 0) AS APRV_QTY
+             , ISNULL(D.RTN_SUPPLY_AMT, 0) AS RTN_SUPPLY_AMT
+             , ISNULL(D.RTN_TAX_AMT, 0) AS RTN_TAX_AMT
+             , ISNULL(D.RTN_AMT, 0) AS RTN_AMT
+             , CASE
+                   WHEN ISNULL(D.DTL_CNT, 0) = 0 THEN 'R'
+                   WHEN D.APRV_CNT = D.DTL_CNT THEN 'Y'
+                   WHEN D.CANCEL_CNT = D.DTL_CNT THEN 'C'
+                   WHEN D.WAIT_CNT = D.DTL_CNT THEN 'R'
+                   ELSE 'P'
+               END AS RTN_ST
+             , M.CRE_USR_ID
+             , M.CRE_DT
+             , M.UPD_USR_ID
+             , M.UPD_DT
+        FROM dbo.TB_SAL_RTN_MAST M
+        LEFT JOIN dbo.TB_CD_CO C
+           ON C.CHNL_CD = M.CHNL_CD
+          AND C.CO_NO = M.CO_NO
+        LEFT JOIN DTL_SUM D
+           ON D.CHNL_CD = M.CHNL_CD
+          AND D.RTN_NO = M.RTN_NO
+        WHERE M.CHNL_CD = @CHNL_CD
+          AND M.RTN_DT >= @FM_DATE
+          AND M.RTN_DT < DATEADD(DAY, 1, @TO_DATE)
+          AND (@AREA_CD IS NULL OR M.AREA_CD = @AREA_CD)
+          AND (@CO_NO IS NULL OR M.CO_NO = @CO_NO)
+          AND (@RTN_NO IS NULL OR M.RTN_NO LIKE '%' + @RTN_NO + '%')
+    )
+    SELECT ROW_NUMBER() OVER (ORDER BY RTN_DT DESC, RTN_NO DESC) AS RN
+         , RTN_NO
+         , CONVERT(VARCHAR(10), RTN_DT, 23) AS RTN_DT
+         , AREA_CD
+         , CO_NO
+         , CO_NM
+         , RTN_USR_ID
+         , RTN_RMK
+         , DTL_CNT
+         , WAIT_CNT
+         , APRV_CNT
+         , CANCEL_CNT
+         , RTN_QTY
+         , WAIT_QTY
+         , APRV_QTY
+         , RTN_SUPPLY_AMT
+         , RTN_TAX_AMT
+         , RTN_AMT
+         , RTN_ST
+         , CASE RTN_ST
+               WHEN 'R' THEN N'승인대기'
+               WHEN 'Y' THEN N'승인완료'
+               WHEN 'P' THEN N'부분승인/혼재'
+               WHEN 'C' THEN N'신청취소'
+           END AS RTN_ST_NM
+         , CRE_USR_ID
+         , CRE_DT
+         , UPD_USR_ID
+         , UPD_DT
+    FROM BASE
+    WHERE @RTN_ST = 'A' OR RTN_ST = @RTN_ST
+    ORDER BY RTN_DT DESC, RTN_NO DESC
+    OPTION (RECOMPILE);
+END;
+
+/* ============================================================
+   프로시저 : dbo.SP_SAL_RTN_DTL_LIST
+   메뉴     : 영업관리 > 반품(등록)입고
+   기능     : 반품번호별 상세 품목 조회
+
+   [조회조건]
+   @CHNL_CD : 채널코드
+   @RTN_NO  : 반품번호
+
+   [조회내용]
+   - 반품상세 및 신청상태
+   - 원출고번호 / 출고일자 / 출고수량
+   - 원수주번호
+   - 반품수량 / 금액 / 사유
+   - 승인자 / 승인일자 / RBS 입고번호
+
+   ※ 조회 전용
+   ============================================================ */
+
+CREATE   PROCEDURE dbo.SP_SAL_RTN_DTL_LIST
+      @CHNL_CD VARCHAR(50)
+    , @RTN_NO VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @RTN_NO = NULLIF(LTRIM(RTRIM(@RTN_NO)), '');
+
+    IF @CHNL_CD IS NULL THROW 53301, 'CHNL_CD is required.', 1;
+    IF @RTN_NO IS NULL THROW 53302, 'RTN_NO is required.', 1;
+
+    SELECT ROW_NUMBER() OVER (ORDER BY D.RTN_SEQ) AS RN
+         , D.RTN_NO
+         , D.RTN_SEQ
+         , CONVERT(VARCHAR(10), M.RTN_DT, 23) AS RTN_DT
+         , M.AREA_CD
+         , M.CO_NO
+         , C.CO_NM
+
+         /* 원출고 */
+         , D.ORG_INSRL_NO
+         , D.ORG_INSRL_SEQ
+         , CONVERT(VARCHAR(10), IM.INAUD_DT, 23) AS ORG_INAUD_DT
+         , OD.INAUD_QTY AS ORG_OUT_QTY
+         , OD.INAUD_PRC AS ORG_OUT_PRC
+         , OD.LOC_CD AS ORG_LOC_CD
+
+         /* 수주 */
+         , D.SL_RLSE_NO
+         , D.SL_RLSE_SEQ
+
+         /* 품목 */
+         , D.ITM_CD
+         , I.ITM_NM
+         , I.ITM_SZ_NM
+
+         /* 반품금액 */
+         , D.RTN_QTY
+         , D.RTN_PRC
+         , D.RTN_SUPPLY_AMT
+         , D.RTN_TAX_AMT
+         , D.RTN_AMT
+
+         /* 반품 사유 */
+         , D.RTN_RSN_CD
+         , D.RTN_RSN
+         , D.RTN_RMK
+
+         /* 승인 상태 */
+         , D.RTN_ST
+         , CASE D.RTN_ST
+               WHEN 'R' THEN N'승인대기'
+               WHEN 'A' THEN N'승인완료'
+               WHEN 'C' THEN N'신청취소'
+           END AS RTN_ST_NM
+         , D.RTN_LOC_CD
+         , D.RTN_INAUD_NO
+         , D.RTN_INAUD_SEQ
+         , D.APRV_USR_ID
+         , CONVERT(VARCHAR(19), D.APRV_DT, 120) AS APRV_DT
+
+         /* 등록/수정 */
+         , D.CRE_USR_ID
+         , D.CRE_DT
+         , D.UPD_USR_ID
+         , D.UPD_DT
+
+    FROM dbo.TB_SAL_RTN_DTL D
+    INNER JOIN dbo.TB_SAL_RTN_MAST M
+       ON M.CHNL_CD = D.CHNL_CD
+      AND M.RTN_NO = D.RTN_NO
+
+    LEFT JOIN dbo.TB_CD_CO C
+       ON C.CHNL_CD = M.CHNL_CD
+      AND C.CO_NO = M.CO_NO
+
+    LEFT JOIN dbo.TB_INAUD_DTL OD
+       ON OD.CHNL_CD = D.CHNL_CD
+      AND OD.INSRL_NO = D.ORG_INSRL_NO
+      AND OD.INSRL_SEQ = D.ORG_INSRL_SEQ
+      AND OD.INAUD_CD = 'IGS'
+
+    LEFT JOIN dbo.TB_INAUD_MAST IM
+       ON IM.CHNL_CD = OD.CHNL_CD
+      AND IM.INSRL_NO = OD.INSRL_NO
+
+    LEFT JOIN dbo.TB_CD_ITM I
+       ON I.CHNL_CD = D.CHNL_CD
+      AND I.ITM_CD = D.ITM_CD
+
+    WHERE D.CHNL_CD = @CHNL_CD
+      AND D.RTN_NO = @RTN_NO
+
+    ORDER BY D.RTN_SEQ;
+END;
+
+/* ============================================================
+   프로시저 : dbo.SP_SAL_RTN_INSERT
+   메뉴     : 영업관리 > 반품(등록)입고
+   기능     : IGS 판매출고 기준 반품신청 등록
+
+   [처리]
+   1. JSON 반품상세 검증
+   2. 원출고 IGS 확인
+   3. 거래처 / 영업지역 / 반품가능수량 검증
+   4. FF_NO_FMT를 이용한 QC 반품번호 채번
+   5. 반품 마스터 / 상세 / 이력 등록
+   6. TB_SYS_NO_FMT 마지막 번호 갱신
+
+   [상태]
+   R : 승인대기
+   A : 승인완료
+   C : 신청취소
+
+   [주의]
+   - 반품등록 시 RBS 수불 발생하지 않음
+   - 재고, 수금, 채권관리 데이터 변경하지 않음
+   - 다건 상세등록 지원
+   - 동일 채널 반품등록 동시실행 방지
+   - 임시 테이블 COLLATE DATABASE_DEFAULT 적용
+   - 모든 변경을 단일 트랜잭션으로 처리
+   ============================================================ */
+
+CREATE   PROCEDURE dbo.SP_SAL_RTN_INSERT
+      @CHNL_CD     VARCHAR(50)
+    , @RTN_DT      DATETIME
+    , @AREA_CD     VARCHAR(20)
+    , @CO_NO       VARCHAR(50)
+    , @RTN_USR_ID  VARCHAR(20) = NULL
+    , @RTN_RMK     VARCHAR(500) = NULL
+    , @DTL_JSON    NVARCHAR(MAX)
+    , @CRE_USR_ID  VARCHAR(20)
+    , @UPD_USR_ID  VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @RTN_NO VARCHAR(20)
+          , @LOCK_RESULT INT
+          , @LOCK_RESOURCE NVARCHAR(255)
+          , @FMT_CNT INT
+          , @NOW DATETIME = GETDATE();
+
+    /* ========================================================
+       1. 기본 입력값 정리 및 검증
+       ======================================================== */
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @AREA_CD = NULLIF(LTRIM(RTRIM(@AREA_CD)), '');
+    SET @CO_NO = NULLIF(LTRIM(RTRIM(@CO_NO)), '');
+    SET @RTN_USR_ID = NULLIF(LTRIM(RTRIM(@RTN_USR_ID)), '');
+    SET @CRE_USR_ID = NULLIF(LTRIM(RTRIM(@CRE_USR_ID)), '');
+    SET @UPD_USR_ID = NULLIF(LTRIM(RTRIM(@UPD_USR_ID)), '');
+
+    IF @CHNL_CD IS NULL THROW 53101, 'CHNL_CD is required.', 1;
+    IF @RTN_DT IS NULL THROW 53102, 'RTN_DT is required.', 1;
+    IF @AREA_CD IS NULL THROW 53103, 'AREA_CD is required.', 1;
+    IF @CO_NO IS NULL THROW 53104, 'CO_NO is required.', 1;
+    IF @CRE_USR_ID IS NULL THROW 53105, 'CRE_USR_ID is required.', 1;
+    IF @UPD_USR_ID IS NULL THROW 53106, 'UPD_USR_ID is required.', 1;
+
+    IF @DTL_JSON IS NULL OR ISJSON(@DTL_JSON) <> 1
+        THROW 53107, 'DTL_JSON must be valid JSON.', 1;
+
+    IF LEFT(LTRIM(@DTL_JSON), 1) <> '['
+        THROW 53108, 'DTL_JSON must be a JSON array.', 1;
+
+    /* ========================================================
+       2. JSON 입력값 임시 테이블
+
+       COLLATE DATABASE_DEFAULT:
+       tempdb와 KSTD 데이터 정렬 충돌 방지
+
+       [JSON]
+       orgInsrlNo   : 원출고번호
+       orgInsrlSeq  : 원출고순번
+       rtnQty       : 반품수량
+       rtnPrc       : 반품단가
+       rtnTaxAmt    : 반품부가세
+       rtnRsnCd     : 반품사유코드
+       rtnRsn       : 반품사유
+       rtnLocCd     : 입고창고
+       rtnRmk       : 상세비고
+       ======================================================== */
+    CREATE TABLE #REQ
+    (
+          RN INT NOT NULL PRIMARY KEY
+        , ORG_INSRL_NO VARCHAR(15) COLLATE DATABASE_DEFAULT NULL
+        , ORG_INSRL_SEQ NUMERIC(5,0) NULL
+        , RTN_QTY NUMERIC(18,5) NULL
+        , RTN_PRC NUMERIC(18,3) NULL
+        , RTN_TAX_AMT NUMERIC(18,3) NULL
+        , RTN_RSN_CD VARCHAR(20) COLLATE DATABASE_DEFAULT NULL
+        , RTN_RSN VARCHAR(500) COLLATE DATABASE_DEFAULT NULL
+        , RTN_LOC_CD VARCHAR(20) COLLATE DATABASE_DEFAULT NULL
+        , RTN_RMK VARCHAR(500) COLLATE DATABASE_DEFAULT NULL
+    );
+
+    /* JSON 상세 데이터를 행 단위로 변환 */
+    INSERT INTO #REQ
+    (
+          RN
+        , ORG_INSRL_NO
+        , ORG_INSRL_SEQ
+        , RTN_QTY
+        , RTN_PRC
+        , RTN_TAX_AMT
+        , RTN_RSN_CD
+        , RTN_RSN
+        , RTN_LOC_CD
+        , RTN_RMK
+    )
+    SELECT CONVERT(INT, J.[key]) + 1
+         , X.ORG_INSRL_NO
+         , X.ORG_INSRL_SEQ
+         , X.RTN_QTY
+         , X.RTN_PRC
+         , X.RTN_TAX_AMT
+         , X.RTN_RSN_CD
+         , X.RTN_RSN
+         , X.RTN_LOC_CD
+         , X.RTN_RMK
+    FROM OPENJSON(@DTL_JSON) J
+    CROSS APPLY OPENJSON(J.value)
+    WITH
+    (
+          ORG_INSRL_NO VARCHAR(15) '$.orgInsrlNo'
+        , ORG_INSRL_SEQ NUMERIC(5,0) '$.orgInsrlSeq'
+        , RTN_QTY NUMERIC(18,5) '$.rtnQty'
+        , RTN_PRC NUMERIC(18,3) '$.rtnPrc'
+        , RTN_TAX_AMT NUMERIC(18,3) '$.rtnTaxAmt'
+        , RTN_RSN_CD VARCHAR(20) '$.rtnRsnCd'
+        , RTN_RSN VARCHAR(500) '$.rtnRsn'
+        , RTN_LOC_CD VARCHAR(20) '$.rtnLocCd'
+        , RTN_RMK VARCHAR(500) '$.rtnRmk'
+    ) X;
+
+    /* ========================================================
+       3. 반품상세 데이터 검증
+       ======================================================== */
+
+    /* 최소 1개 이상 필수 */
+    IF NOT EXISTS (SELECT 1 FROM #REQ)
+        THROW 53109, 'At least one return detail is required.', 1;
+
+    /* 원출고번호, 순번, 반품수량 검증 */
+    IF EXISTS
+    (
+        SELECT 1
+        FROM #REQ
+        WHERE NULLIF(LTRIM(RTRIM(ORG_INSRL_NO)), '') IS NULL
+           OR ORG_INSRL_SEQ IS NULL
+           OR ORG_INSRL_SEQ <= 0
+           OR RTN_QTY IS NULL
+           OR RTN_QTY <= 0
+    )
+        THROW 53110, 'Invalid original shipment or return quantity.', 1;
+
+    /* 단가와 부가세는 음수 불가 */
+    IF EXISTS
+    (
+        SELECT 1
+        FROM #REQ
+        WHERE RTN_PRC < 0
+           OR RTN_TAX_AMT < 0
+    )
+        THROW 53111, 'Return price and tax cannot be negative.', 1;
+
+    /* 같은 요청 내 동일 원출고상세 중복 차단 */
+    IF EXISTS
+    (
+        SELECT 1
+        FROM #REQ
+        GROUP BY ORG_INSRL_NO, ORG_INSRL_SEQ
+        HAVING COUNT(*) > 1
+    )
+        THROW 53112, 'Duplicate original shipment detail.', 1;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        /* ====================================================
+           4. 반품등록 동시 실행 방지
+
+           동일 채널의 반품등록을 직렬화하여
+           QC 번호 중복 및 초과 반품신청 방지
+
+           ※ 반품 수정/취소 프로시저도 이후 같은 잠금
+              규칙을 사용하도록 구현할 것
+           ==================================================== */
+        SET @LOCK_RESOURCE = N'SAL_RTN_' + @CHNL_CD;
+
+        EXEC @LOCK_RESULT = sys.sp_getapplock
+              @Resource = @LOCK_RESOURCE
+            , @LockMode = 'Exclusive'
+            , @LockOwner = 'Transaction'
+            , @LockTimeout = 10000;
+
+        IF @LOCK_RESULT < 0
+            THROW 53113, 'Failed to obtain return registration lock.', 1;
+
+        /* ====================================================
+           5. 원출고 IGS 데이터 임시 테이블
+
+           KSTD 데이터 정렬 적용
+           ==================================================== */
+        CREATE TABLE #SRC
+        (
+              RN INT NOT NULL PRIMARY KEY
+            , ORG_INSRL_NO VARCHAR(15) COLLATE DATABASE_DEFAULT NOT NULL
+            , ORG_INSRL_SEQ NUMERIC(5,0) NOT NULL
+            , SL_RLSE_NO VARCHAR(50) COLLATE DATABASE_DEFAULT NULL
+            , SL_RLSE_SEQ NUMERIC(5,0) NULL
+            , ITM_CD VARCHAR(50) COLLATE DATABASE_DEFAULT NOT NULL
+            , OUT_QTY NUMERIC(18,5) NOT NULL
+            , OUT_PRC NUMERIC(18,3) NULL
+            , AREA_CD VARCHAR(20) COLLATE DATABASE_DEFAULT NULL
+            , CO_NO VARCHAR(50) COLLATE DATABASE_DEFAULT NULL
+        );
+
+        /* ====================================================
+           6. 원출고 데이터 조회
+
+           - 원출고는 반드시 IGS
+           - 원출고 품목 및 수주번호 자동 확보
+           - 영업지역은 수주마스터 우선
+           - 거래처는 출고상세 우선
+           ==================================================== */
+        INSERT INTO #SRC
+        (
+              RN
+            , ORG_INSRL_NO
+            , ORG_INSRL_SEQ
+            , SL_RLSE_NO
+            , SL_RLSE_SEQ
+            , ITM_CD
+            , OUT_QTY
+            , OUT_PRC
+            , AREA_CD
+            , CO_NO
+        )
+        SELECT R.RN
+             , D.INSRL_NO
+             , D.INSRL_SEQ
+             , D.ORD_NO
+             , D.ORD_SEQ
+             , D.ITM_CD
+             , D.INAUD_QTY
+             , COALESCE
+               (
+                     D.INAUD_PRC
+                   , CASE
+                         WHEN D.INAUD_QTY > 0
+                         THEN D.INAUD_AMT / NULLIF(D.INAUD_QTY, 0)
+                     END
+                   , 0
+               ) AS OUT_PRC
+             , COALESCE(NULLIF(SM.SL_AREA_CD, ''), NULLIF(M.AREA_CD, ''))
+             , COALESCE(NULLIF(D.CO_NO, ''), NULLIF(M.CO_CD, ''))
+        FROM #REQ R
+        INNER JOIN dbo.TB_INAUD_DTL D WITH (UPDLOCK, HOLDLOCK)
+           ON D.CHNL_CD = @CHNL_CD
+          AND D.INSRL_NO = R.ORG_INSRL_NO
+          AND D.INSRL_SEQ = R.ORG_INSRL_SEQ
+          AND D.INAUD_CD = 'IGS'
+        INNER JOIN dbo.TB_INAUD_MAST M
+           ON M.CHNL_CD = D.CHNL_CD
+          AND M.INSRL_NO = D.INSRL_NO
+        LEFT JOIN dbo.TB_SL_RLSE SM
+           ON SM.CHNL_CD = D.CHNL_CD
+          AND SM.SL_RLSE_NO = D.ORD_NO;
+
+        /* 요청 건수와 원출고 조회 건수 비교 */
+        IF (SELECT COUNT(*) FROM #SRC) <> (SELECT COUNT(*) FROM #REQ)
+            THROW 53114, 'Original IGS shipment detail was not found.', 1;
+
+        /* ====================================================
+           7. 원출고 거래처 / 영업지역 / 출고수량 검증
+           ==================================================== */
+        IF EXISTS
+        (
+            SELECT 1
+            FROM #SRC
+            WHERE CO_NO IS NULL
+               OR CO_NO <> @CO_NO
+               OR AREA_CD IS NULL
+               OR AREA_CD <> @AREA_CD
+               OR OUT_QTY <= 0
+               OR ITM_CD IS NULL
+        )
+            THROW 53115, 'Original shipment does not match return header.', 1;
+
+        /* ====================================================
+           8. 반품가능수량 검증
+
+           반품가능수량 = 원출고수량
+                        - 기존 승인대기수량
+                        - 기존 승인완료수량
+
+           취소상태 C는 제외
+           ==================================================== */
+        IF EXISTS
+        (
+            SELECT 1
+            FROM #REQ R
+            INNER JOIN #SRC S
+               ON S.RN = R.RN
+            OUTER APPLY
+            (
+                SELECT ISNULL(SUM(X.RTN_QTY), 0) AS USED_QTY
+                FROM dbo.TB_SAL_RTN_DTL X WITH (UPDLOCK, HOLDLOCK)
+                WHERE X.CHNL_CD = @CHNL_CD
+                  AND X.ORG_INSRL_NO = R.ORG_INSRL_NO
+                  AND X.ORG_INSRL_SEQ = R.ORG_INSRL_SEQ
+                  AND X.RTN_ST IN ('R', 'A')
+            ) U
+            WHERE R.RTN_QTY + U.USED_QTY > S.OUT_QTY
+        )
+            THROW 53116, 'Return quantity exceeds available shipment quantity.', 1;
+
+        /* ====================================================
+           9. QC 반품번호 채번
+
+           - TB_SYS_NO_FMT 사용
+           - FF_NO_FMT 사용
+           - 기존 설정의 마지막 사용번호 갱신
+
+           ※ 마스터 PK에는 AREA_CD가 없으므로
+              채널 전체에서 RTN_NO 중복 차단
+           ==================================================== */
+        SELECT @FMT_CNT = COUNT(*)
+        FROM dbo.TB_SYS_NO_FMT WITH (UPDLOCK, HOLDLOCK)
+        WHERE CHNL_CD = @CHNL_CD
+          AND TBL_ID = 'QC'
+          AND AREA_CD = @AREA_CD
+          AND DELT_FLG = 'N';
+
+        IF @FMT_CNT <> 1
+            THROW 53117, 'QC number format configuration was not found or duplicated.', 1;
+
+        SET @RTN_NO = dbo.FF_NO_FMT(@CHNL_CD, 'QC', @AREA_CD);
+
+        IF NULLIF(@RTN_NO, '') IS NULL
+            THROW 53118, 'Failed to create return number.', 1;
+
+        /* 다른 지역에서 동일 번호를 사용한 경우도 차단 */
+        IF EXISTS
+        (
+            SELECT 1
+            FROM dbo.TB_SAL_RTN_MAST WITH (UPDLOCK, HOLDLOCK)
+            WHERE CHNL_CD = @CHNL_CD
+              AND RTN_NO = @RTN_NO
+        )
+            THROW 53119, 'Return number already exists.', 1;
+
+        /* ====================================================
+           10. 반품 마스터 등록
+           ==================================================== */
+        INSERT INTO dbo.TB_SAL_RTN_MAST
+        (
+              CHNL_CD
+            , RTN_NO
+            , RTN_DT
+            , AREA_CD
+            , CO_NO
+            , RTN_USR_ID
+            , RTN_RMK
+            , CRE_USR_ID
+            , CRE_DT
+            , UPD_USR_ID
+            , UPD_DT
+        )
+        VALUES
+        (
+              @CHNL_CD
+            , @RTN_NO
+            , @RTN_DT
+            , @AREA_CD
+            , @CO_NO
+            , @RTN_USR_ID
+            , @RTN_RMK
+            , @CRE_USR_ID
+            , @NOW
+            , @UPD_USR_ID
+            , @NOW
+        );
+
+        /* ====================================================
+           11. 반품 상세 등록
+
+           - 품목/수주정보는 원출고 기준
+           - 상태 R : 승인대기
+           - RBS 수불번호 NULL
+           - 기본단가는 원출고단가
+           - 부가세 미입력 시 0
+           ==================================================== */
+        INSERT INTO dbo.TB_SAL_RTN_DTL
+        (
+              CHNL_CD
+            , RTN_NO
+            , RTN_SEQ
+            , ORG_INSRL_NO
+            , ORG_INSRL_SEQ
+            , SL_RLSE_NO
+            , SL_RLSE_SEQ
+            , ITM_CD
+            , RTN_QTY
+            , RTN_PRC
+            , RTN_SUPPLY_AMT
+            , RTN_TAX_AMT
+            , RTN_AMT
+            , RTN_RSN_CD
+            , RTN_RSN
+            , RTN_ST
+            , RTN_INAUD_NO
+            , RTN_INAUD_SEQ
+            , APRV_USR_ID
+            , APRV_DT
+            , RTN_LOC_CD
+            , RTN_RMK
+            , CRE_USR_ID
+            , CRE_DT
+            , UPD_USR_ID
+            , UPD_DT
+        )
+        SELECT @CHNL_CD
+             , @RTN_NO
+             , R.RN
+             , S.ORG_INSRL_NO
+             , S.ORG_INSRL_SEQ
+             , S.SL_RLSE_NO
+             , S.SL_RLSE_SEQ
+             , S.ITM_CD
+             , R.RTN_QTY
+             , ISNULL(R.RTN_PRC, S.OUT_PRC)
+             , ROUND(R.RTN_QTY * ISNULL(R.RTN_PRC, S.OUT_PRC), 3)
+             , ISNULL(R.RTN_TAX_AMT, 0)
+             , ROUND(R.RTN_QTY * ISNULL(R.RTN_PRC, S.OUT_PRC), 3)
+               + ISNULL(R.RTN_TAX_AMT, 0)
+             , R.RTN_RSN_CD
+             , R.RTN_RSN
+             , 'R'
+             , NULL
+             , NULL
+             , NULL
+             , NULL
+             , R.RTN_LOC_CD
+             , R.RTN_RMK
+             , @CRE_USR_ID
+             , @NOW
+             , @UPD_USR_ID
+             , @NOW
+        FROM #REQ R
+        INNER JOIN #SRC S
+           ON S.RN = R.RN;
+
+        /* ====================================================
+           12. 반품등록 이력 생성
+           ==================================================== */
+        INSERT INTO dbo.TB_SAL_RTN_HIST
+        (
+              CHNL_CD
+            , RTN_NO
+            , RTN_SEQ
+            , ACT_CD
+            , BEF_ST
+            , AFT_ST
+            , ACT_QTY
+            , INAUD_NO
+            , ACT_RSN
+            , ACT_USR_ID
+            , ACT_DT
+        )
+        SELECT @CHNL_CD
+             , @RTN_NO
+             , RN
+             , 'INS'
+             , NULL
+             , 'R'
+             , RTN_QTY
+             , NULL
+             , RTN_RSN
+             , @CRE_USR_ID
+             , @NOW
+        FROM #REQ;
+
+        /* ====================================================
+           13. QC 마지막 사용번호 갱신
+           ==================================================== */
+        UPDATE dbo.TB_SYS_NO_FMT
+           SET LST_FMT_NO = @RTN_NO
+             , UPD_USR_ID = @UPD_USR_ID
+             , UPD_DT = @NOW
+        WHERE CHNL_CD = @CHNL_CD
+          AND TBL_ID = 'QC'
+          AND AREA_CD = @AREA_CD
+          AND DELT_FLG = 'N';
+
+        IF @@ROWCOUNT <> 1
+            THROW 53120, 'Failed to update QC number format.', 1;
+
+        COMMIT TRANSACTION;
+
+        /* ====================================================
+           14. 등록 결과 반환
+           - 다건 상세 등록 시 상세 건수만큼 반환
+           ==================================================== */
+        SELECT 'OK' AS RTN_CD
+             , N'반품등록 완료' AS RTN_MSG
+             , M.RTN_NO
+             , CONVERT(VARCHAR(10), M.RTN_DT, 23) AS RTN_DT
+             , D.RTN_SEQ
+             , D.ORG_INSRL_NO
+             , D.ORG_INSRL_SEQ
+             , D.ITM_CD
+             , D.RTN_QTY
+             , D.RTN_ST
+        FROM dbo.TB_SAL_RTN_MAST M
+        INNER JOIN dbo.TB_SAL_RTN_DTL D
+           ON D.CHNL_CD = M.CHNL_CD
+          AND D.RTN_NO = M.RTN_NO
+        WHERE M.CHNL_CD = @CHNL_CD
+          AND M.RTN_NO = @RTN_NO
+        ORDER BY D.RTN_SEQ;
+
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
+END;
+
+/* ============================================================
+   프로시저 : dbo.SP_SAL_RTN_UPDATE
+   메뉴     : 영업관리 > 반품(등록)입고
+   기능     : 반품등록 상세 수정
+
+   [수정 대상]
+   - CHNL_CD + RTN_NO + RTN_SEQ
+   - 승인대기(R) 상태만 수정 가능
+
+   [수정 가능]
+   - 반품수량, 반품단가, 부가세
+   - 반품사유코드, 반품사유
+   - 반품 입고창고, 상세 비고
+
+   [수정 불가]
+   - 원출고번호 / 출고순번
+   - 원수주번호 / 수주순번
+   - 품목코드
+   - 승인상태 및 RBS 입고번호
+
+   [입력 규칙]
+   - NULL : 기존값 유지
+   - 빈 문자열 : 사유코드/사유/비고 삭제
+   - 반품단가·부가세 0 : 실제 0으로 수정
+   - 반품수량 필수
+
+   [검증]
+   - R 상태만 수정
+   - 원출고 IGS 존재 검증
+   - 기존 다른 반품신청수량 포함 초과 방지
+   - 등록/수정 간 채널별 동시실행 방지
+
+   [이력]
+   - 수정 시 UPD 이력 기록
+   - 기존 원출고·수불·재고 데이터 변경 없음
+   ============================================================ */
+
+CREATE   PROCEDURE dbo.SP_SAL_RTN_UPDATE
+      @CHNL_CD VARCHAR(50)
+    , @RTN_NO VARCHAR(20)
+    , @RTN_SEQ INT
+    , @RTN_QTY NUMERIC(18,5)
+    , @RTN_PRC NUMERIC(18,3) = NULL
+    , @RTN_TAX_AMT NUMERIC(18,3) = NULL
+    , @RTN_RSN_CD VARCHAR(20) = NULL
+    , @RTN_RSN VARCHAR(500) = NULL
+    , @RTN_LOC_CD VARCHAR(20) = NULL
+    , @RTN_RMK VARCHAR(500) = NULL
+    , @UPD_USR_ID VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @LOCK_RESULT INT
+          , @LOCK_RESOURCE NVARCHAR(255)
+          , @ORG_INSRL_NO VARCHAR(15)
+          , @ORG_INSRL_SEQ NUMERIC(5,0)
+          , @ORG_OUT_QTY NUMERIC(18,5)
+          , @USED_QTY NUMERIC(38,5)
+          , @RTN_ST VARCHAR(1)
+          , @NEW_PRC NUMERIC(18,3)
+          , @NEW_TAX_AMT NUMERIC(18,3)
+          , @NEW_SUPPLY_AMT NUMERIC(18,3)
+          , @NEW_AMT NUMERIC(18,3)
+          , @NOW DATETIME = GETDATE();
+
+    /* ========================================================
+       1. 입력값 정리 및 검증
+       ======================================================== */
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @RTN_NO = NULLIF(LTRIM(RTRIM(@RTN_NO)), '');
+    SET @UPD_USR_ID = NULLIF(LTRIM(RTRIM(@UPD_USR_ID)), '');
+
+    IF @CHNL_CD IS NULL
+        THROW 53501, 'CHNL_CD is required.', 1;
+
+    IF @RTN_NO IS NULL
+        THROW 53502, 'RTN_NO is required.', 1;
+
+    IF @RTN_SEQ IS NULL OR @RTN_SEQ <= 0
+        THROW 53503, 'RTN_SEQ must be greater than zero.', 1;
+
+    IF @RTN_QTY IS NULL OR @RTN_QTY <= 0
+        THROW 53504, 'RTN_QTY must be greater than zero.', 1;
+
+    IF @RTN_PRC < 0
+        THROW 53505, 'RTN_PRC cannot be negative.', 1;
+
+    IF @RTN_TAX_AMT < 0
+        THROW 53506, 'RTN_TAX_AMT cannot be negative.', 1;
+
+    IF @UPD_USR_ID IS NULL
+        THROW 53507, 'UPD_USR_ID is required.', 1;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        /* ====================================================
+           2. 동일 채널 반품등록/수정 동시실행 방지
+
+           INSERT 프로시저와 동일한 잠금명 사용
+           ==================================================== */
+        SET @LOCK_RESOURCE = N'SAL_RTN_' + @CHNL_CD;
+
+        EXEC @LOCK_RESULT = sys.sp_getapplock
+              @Resource = @LOCK_RESOURCE
+            , @LockMode = 'Exclusive'
+            , @LockOwner = 'Transaction'
+            , @LockTimeout = 10000;
+
+        IF @LOCK_RESULT < 0
+            THROW 53508, 'Failed to obtain return update lock.', 1;
+
+        /* ====================================================
+           3. 수정 대상 반품상세 조회 및 잠금
+
+           상태 R만 수정 가능
+           ==================================================== */
+        SELECT @ORG_INSRL_NO = D.ORG_INSRL_NO
+             , @ORG_INSRL_SEQ = D.ORG_INSRL_SEQ
+             , @RTN_ST = D.RTN_ST
+             , @NEW_PRC = ISNULL(@RTN_PRC, D.RTN_PRC)
+             , @NEW_TAX_AMT = ISNULL(@RTN_TAX_AMT, D.RTN_TAX_AMT)
+        FROM dbo.TB_SAL_RTN_DTL D WITH (UPDLOCK, HOLDLOCK)
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.RTN_NO = @RTN_NO
+          AND D.RTN_SEQ = @RTN_SEQ;
+
+        IF @ORG_INSRL_NO IS NULL
+            THROW 53509, 'Return detail was not found.', 1;
+
+        IF @RTN_ST <> 'R'
+            THROW 53510, 'Only pending return details can be updated.', 1;
+
+        /* ====================================================
+           4. 원출고 IGS 수량 확인
+
+           원출고 상세가 삭제되었거나 IGS가 아닌 경우 차단
+           ==================================================== */
+        SELECT @ORG_OUT_QTY = D.INAUD_QTY
+        FROM dbo.TB_INAUD_DTL D WITH (UPDLOCK, HOLDLOCK)
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.INSRL_NO = @ORG_INSRL_NO
+          AND D.INSRL_SEQ = @ORG_INSRL_SEQ
+          AND D.INAUD_CD = 'IGS';
+
+        IF @ORG_OUT_QTY IS NULL OR @ORG_OUT_QTY <= 0
+            THROW 53511, 'Original IGS shipment was not found.', 1;
+
+        /* ====================================================
+           5. 기존 유효 반품신청수량 확인
+
+           현재 수정 대상은 제외하고 계산
+           다른 신청의 R/A 수량만 합산
+
+           새 반품수량 + 다른 유효신청수량
+           <= 원출고수량
+           ==================================================== */
+        SELECT @USED_QTY = ISNULL(SUM(D.RTN_QTY), 0)
+        FROM dbo.TB_SAL_RTN_DTL D WITH (UPDLOCK, HOLDLOCK)
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.ORG_INSRL_NO = @ORG_INSRL_NO
+          AND D.ORG_INSRL_SEQ = @ORG_INSRL_SEQ
+          AND D.RTN_ST IN ('R', 'A')
+          AND NOT
+          (
+              D.RTN_NO = @RTN_NO
+              AND D.RTN_SEQ = @RTN_SEQ
+          );
+
+        IF @USED_QTY + @RTN_QTY > @ORG_OUT_QTY
+            THROW 53512, 'Return quantity exceeds available shipment quantity.', 1;
+
+        /* ====================================================
+           6. 수정 금액 계산
+
+           공급가액 = 반품수량 * 반품단가
+           총금액   = 공급가액 + 부가세
+
+           ※ 채권관리 및 수금관리 반영 없음
+           ==================================================== */
+        SET @NEW_PRC = ISNULL(@NEW_PRC, 0);
+        SET @NEW_TAX_AMT = ISNULL(@NEW_TAX_AMT, 0);
+
+        SET @NEW_SUPPLY_AMT = ROUND(@RTN_QTY * @NEW_PRC, 3);
+        SET @NEW_AMT = @NEW_SUPPLY_AMT + @NEW_TAX_AMT;
+
+        /* ====================================================
+           7. 반품상세 UPDATE
+
+           - NULL은 기존값 유지
+           - 빈 문자열은 공란 처리
+           - 원출고·품목·상태·수불번호 변경 없음
+           ==================================================== */
+        UPDATE D
+           SET D.RTN_QTY = @RTN_QTY
+             , D.RTN_PRC = @NEW_PRC
+             , D.RTN_SUPPLY_AMT = @NEW_SUPPLY_AMT
+             , D.RTN_TAX_AMT = @NEW_TAX_AMT
+             , D.RTN_AMT = @NEW_AMT
+             , D.RTN_RSN_CD =
+                   CASE WHEN @RTN_RSN_CD IS NULL
+                        THEN D.RTN_RSN_CD
+                        ELSE NULLIF(LTRIM(RTRIM(@RTN_RSN_CD)), '')
+                   END
+             , D.RTN_RSN =
+                   CASE WHEN @RTN_RSN IS NULL
+                        THEN D.RTN_RSN
+                        ELSE NULLIF(LTRIM(RTRIM(@RTN_RSN)), '')
+                   END
+             , D.RTN_LOC_CD =
+                   CASE WHEN @RTN_LOC_CD IS NULL
+                        THEN D.RTN_LOC_CD
+                        ELSE NULLIF(LTRIM(RTRIM(@RTN_LOC_CD)), '')
+                   END
+             , D.RTN_RMK =
+                   CASE WHEN @RTN_RMK IS NULL
+                        THEN D.RTN_RMK
+                        ELSE NULLIF(LTRIM(RTRIM(@RTN_RMK)), '')
+                   END
+             , D.UPD_USR_ID = @UPD_USR_ID
+             , D.UPD_DT = @NOW
+        FROM dbo.TB_SAL_RTN_DTL D
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.RTN_NO = @RTN_NO
+          AND D.RTN_SEQ = @RTN_SEQ
+          AND D.RTN_ST = 'R';
+
+        IF @@ROWCOUNT <> 1
+            THROW 53513, 'Failed to update return detail.', 1;
+
+        /* ====================================================
+           8. 반품 수정이력 INSERT
+
+           UPD : 반품수정
+           BEF_ST / AFT_ST 모두 R
+           ==================================================== */
+        INSERT INTO dbo.TB_SAL_RTN_HIST
+        (
+              CHNL_CD
+            , RTN_NO
+            , RTN_SEQ
+            , ACT_CD
+            , BEF_ST
+            , AFT_ST
+            , ACT_QTY
+            , INAUD_NO
+            , ACT_RSN
+            , ACT_USR_ID
+            , ACT_DT
+        )
+        SELECT D.CHNL_CD
+             , D.RTN_NO
+             , D.RTN_SEQ
+             , 'UPD'
+             , 'R'
+             , 'R'
+             , D.RTN_QTY
+             , NULL
+             , N'반품등록 내역 수정'
+             , @UPD_USR_ID
+             , @NOW
+        FROM dbo.TB_SAL_RTN_DTL D
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.RTN_NO = @RTN_NO
+          AND D.RTN_SEQ = @RTN_SEQ;
+
+        COMMIT TRANSACTION;
+
+        /* ====================================================
+           9. 수정 결과 반환
+           ==================================================== */
+        SELECT 'OK' AS RTN_CD
+             , N'반품수정 완료' AS RTN_MSG
+             , D.RTN_NO
+             , D.RTN_SEQ
+             , D.ORG_INSRL_NO
+             , D.ORG_INSRL_SEQ
+             , D.ITM_CD
+             , D.RTN_QTY
+             , D.RTN_PRC
+             , D.RTN_SUPPLY_AMT
+             , D.RTN_TAX_AMT
+             , D.RTN_AMT
+             , D.RTN_RSN_CD
+             , D.RTN_RSN
+             , D.RTN_LOC_CD
+             , D.RTN_RMK
+             , D.RTN_ST
+        FROM dbo.TB_SAL_RTN_DTL D
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.RTN_NO = @RTN_NO
+          AND D.RTN_SEQ = @RTN_SEQ;
+
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
+END;
+
+/* ============================================================
+   프로시저 : dbo.SP_SAL_RTN_DELETE
+   메뉴     : 영업관리 > 반품(등록)입고
+   기능     : 반품등록 상세 취소 (논리삭제)
+
+   [처리 기준]
+   - CHNL_CD + RTN_NO + RTN_SEQ 기준
+   - 승인대기 R 상태만 취소 가능
+   - 승인완료 A / 취소 C 상태는 처리 불가
+   - 실제 DELETE하지 않고 RTN_ST = C 변경
+
+   [처리 내용]
+   1. 반품상세 존재 및 상태 검증
+   2. RBS 수불 연결 여부 검증
+   3. 반품상태 R → C 변경
+   4. 반품취소 이력 CANCEL 저장
+
+   [주의]
+   - 반품 마스터 / 상세 원본 데이터 유지
+   - 기존 반품수량 및 금액 유지
+   - 재고 및 수불 데이터 변경 없음
+   - 월별 채권관리 / 수금관리 연동 없음
+   - 반품등록/수정과 동일한 잠금 규칙 적용
+   ============================================================ */
+
+CREATE   PROCEDURE dbo.SP_SAL_RTN_DELETE
+      @CHNL_CD VARCHAR(50)
+    , @RTN_NO VARCHAR(20)
+    , @RTN_SEQ INT
+    , @CANCEL_RSN VARCHAR(500) = NULL
+    , @UPD_USR_ID VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @LOCK_RESULT INT
+          , @LOCK_RESOURCE NVARCHAR(255)
+          , @RTN_ST VARCHAR(1)
+          , @RTN_QTY NUMERIC(18,5)
+          , @RTN_INAUD_NO VARCHAR(15)
+          , @RTN_INAUD_SEQ NUMERIC(5,0)
+          , @NOW DATETIME = GETDATE();
+
+    /* ========================================================
+       1. 입력값 정리 및 검증
+       ======================================================== */
+    SET @CHNL_CD = NULLIF(LTRIM(RTRIM(@CHNL_CD)), '');
+    SET @RTN_NO = NULLIF(LTRIM(RTRIM(@RTN_NO)), '');
+    SET @UPD_USR_ID = NULLIF(LTRIM(RTRIM(@UPD_USR_ID)), '');
+    SET @CANCEL_RSN = NULLIF(LTRIM(RTRIM(@CANCEL_RSN)), '');
+
+    IF @CHNL_CD IS NULL
+        THROW 53601, 'CHNL_CD is required.', 1;
+
+    IF @RTN_NO IS NULL
+        THROW 53602, 'RTN_NO is required.', 1;
+
+    IF @RTN_SEQ IS NULL OR @RTN_SEQ <= 0
+        THROW 53603, 'RTN_SEQ must be greater than zero.', 1;
+
+    IF @UPD_USR_ID IS NULL
+        THROW 53604, 'UPD_USR_ID is required.', 1;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        /* ====================================================
+           2. 동일 채널 반품 처리 잠금
+
+           INSERT / UPDATE / DELETE에서 동일한 잠금 사용
+           ==================================================== */
+        SET @LOCK_RESOURCE = N'SAL_RTN_' + @CHNL_CD;
+
+        EXEC @LOCK_RESULT = sys.sp_getapplock
+              @Resource = @LOCK_RESOURCE
+            , @LockMode = 'Exclusive'
+            , @LockOwner = 'Transaction'
+            , @LockTimeout = 10000;
+
+        IF @LOCK_RESULT < 0
+            THROW 53605, 'Failed to obtain return cancellation lock.', 1;
+
+        /* ====================================================
+           3. 반품상세 조회
+
+           승인대기 상태만 취소 가능
+           ==================================================== */
+        SELECT @RTN_ST = D.RTN_ST
+             , @RTN_QTY = D.RTN_QTY
+             , @RTN_INAUD_NO = D.RTN_INAUD_NO
+             , @RTN_INAUD_SEQ = D.RTN_INAUD_SEQ
+        FROM dbo.TB_SAL_RTN_DTL D WITH (UPDLOCK, HOLDLOCK)
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.RTN_NO = @RTN_NO
+          AND D.RTN_SEQ = @RTN_SEQ;
+
+        IF @RTN_ST IS NULL
+            THROW 53606, 'Return detail was not found.', 1;
+
+        IF @RTN_ST <> 'R'
+            THROW 53607, 'Only pending return details can be cancelled.', 1;
+
+        /* RBS 수불번호가 남아 있으면 차단 */
+        IF @RTN_INAUD_NO IS NOT NULL OR @RTN_INAUD_SEQ IS NOT NULL
+            THROW 53608, 'Return receipt is linked. Cancel approval first.', 1;
+
+        /* ====================================================
+           4. 반품상태 변경
+           - R → C
+           - 반품수량 및 금액은 변경하지 않음
+           ==================================================== */
+        UPDATE dbo.TB_SAL_RTN_DTL
+           SET RTN_ST = 'C'
+             , UPD_USR_ID = @UPD_USR_ID
+             , UPD_DT = @NOW
+        WHERE CHNL_CD = @CHNL_CD
+          AND RTN_NO = @RTN_NO
+          AND RTN_SEQ = @RTN_SEQ
+          AND RTN_ST = 'R';
+
+        IF @@ROWCOUNT <> 1
+            THROW 53609, 'Failed to cancel return detail.', 1;
+
+        /* ====================================================
+           5. 반품취소 이력 기록
+
+           - 작업구분 CANCEL
+           - 이전상태 R
+           - 변경상태 C
+           ==================================================== */
+        INSERT INTO dbo.TB_SAL_RTN_HIST
+        (
+              CHNL_CD
+            , RTN_NO
+            , RTN_SEQ
+            , ACT_CD
+            , BEF_ST
+            , AFT_ST
+            , ACT_QTY
+            , INAUD_NO
+            , ACT_RSN
+            , ACT_USR_ID
+            , ACT_DT
+        )
+        VALUES
+        (
+              @CHNL_CD
+            , @RTN_NO
+            , @RTN_SEQ
+            , 'CANCEL'
+            , 'R'
+            , 'C'
+            , @RTN_QTY
+            , NULL
+            , ISNULL(@CANCEL_RSN, N'반품신청 취소')
+            , @UPD_USR_ID
+            , @NOW
+        );
+
+        COMMIT TRANSACTION;
+
+        /* ====================================================
+           6. 취소 처리 결과 반환
+           ==================================================== */
+        SELECT 'OK' AS RTN_CD
+             , N'반품신청 취소 완료' AS RTN_MSG
+             , D.RTN_NO
+             , D.RTN_SEQ
+             , D.ORG_INSRL_NO
+             , D.ORG_INSRL_SEQ
+             , D.ITM_CD
+             , D.RTN_QTY
+             , D.RTN_ST
+             , N'신청취소' AS RTN_ST_NM
+        FROM dbo.TB_SAL_RTN_DTL D
+        WHERE D.CHNL_CD = @CHNL_CD
+          AND D.RTN_NO = @RTN_NO
+          AND D.RTN_SEQ = @RTN_SEQ;
+
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+    END CATCH;
+END;

@@ -1,0 +1,1313 @@
+{
+  "modules": [
+    {
+      "schema_name": "dbo",
+      "name": "CD_SYS_CLSS_FNC",
+      "definition": "CREATE FUNCTION [dbo].[CD_SYS_CLSS_FNC]\r\n(@chnl_cd varchar(20), @clssTpCd varchar(10), @clssCd varchar(10))\r\nRETURNS varchar(50)\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\nDECLARE @clssDesc varchar(50) \r\n    SET @clssDesc = \r\n    (\r\n\t\t  SELECT TOP 1 CLSS_DESC\r\n\t\t    FROM TB_SYS_CLSS_CD\r\n\t\t   WHERE USE_ST_DT <= GETDATE()\r\n\t\t     AND USE_END_DT >= GETDATE()\r\n\t\t     AND DELT_FLG = 'N'\r\n\t\t     AND CLSS_TP_CD = @clssTpCd\r\n\t\t     AND CLSS_CD = @clssCd\r\n         AND CHNL_CD = @chnl_cd     \r\n       ORDER BY USE_ST_DT DESC\r\n    )\r\n             \r\n      RETURN @clssDesc\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "MV_TB_CD_ITM",
+      "definition": "CREATE VIEW [dbo].[MV_TB_CD_ITM]\r\nWITH\r\nSCHEMABINDING\r\nAS\r\n\r\n\r\nSELECT ROW_NUMBER() OVER (PARTITION BY NULL ORDER BY T1.ITM_GRP_CLSS_CD, T1.ITM_CD ) AS RN \r\n           , T1.CHNL_CD  --채널코드 \r\n           , T1.ITM_CD  --물품코드\r\n           , T1.ITM_NM  --믈픔명 \r\n           , T1.CAR_ITM_NM   --품목군코드\r\n           , T11.CAR_TP_NM   --품목군명 \r\n           , T1.PROD_LOC_CD   --저장소코드 \r\n           , T7.CLSS_DESC AS PROD_LOC_NM  --저장소번호 \r\n           , T1.ITM_GRP_CLSS_CD  --분류코드 (원자재, 완제품, 반제품,부자재 등..)\r\n           , T2.CLSS_DESC  AS ITM_GRP_CLSS_NM  --분류명(원자재, 완제품, 반제품,부자재 등..)\r\n           , T1.N1ST_ITM_GRP_CD  --대그룹코드  \r\n           , T3.ITM_GRP_NM  AS N1ST_ITM_GRP_NM --대그룹명  \r\n           , T1.N2ND_ITM_GRP_CD  --증그룹코드  \r\n           , T4.ITM_GRP_NM  AS N2ND_ITM_GRP_NM --증그룹명  \r\n           , T1.ITM_SZ_NM       --규격 \r\n           , T1.ITM_LOC_CD  -- 조달구분코드\r\n           , T10.CLSS_DESC  AS ITM_LOC_NM --조달구분코드 \r\n           , T1.SUB_ITM_CD --보조품번 \r\n           , T12.SUM_ITM_NM --보조품명\r\n           , T1.UOM_CD  --단위코드 \r\n           , T5.CLSS_DESC  AS UOM_NM --단위명\r\n           , T1.ITM_ORD_CD        --자재발주방법코드 \r\n           , T13.CLSS_DESC  AS  ITM_ORD_NM  --자재발주방법명 \r\n           , ISNULL(T1.UOM_WGT, 0) AS UOM_WGT      --단중(단위중량)\r\n           , ISNULL(T1.SFSTK_QTY, 0) AS  SFSTK_QTY    --안전재고  \r\n           , ISNULL(T1.LD_TM_VAL, 0) AS LD_TM_VAL     --리트타임 \r\n           , ISNULL(T1.LOT_VAL, 0) AS  LOT_VAL     --LOT값\r\n           , T1.STO_TM_VAL   --표준작업시간 \r\n           , T1.TACT_TM_VAL   --택트타임\r\n           , T1.CYC_TM_VAL  --사이클타임 \r\n           , T1.CRE_DT   --등록일자\r\n           , ISNULL(T1.MOQ_QTY, 0) AS MOQ_QTY  --최소발주수량 \r\n           , T1.ABC_CD    --ABC등급코드 \r\n           , T8.CLSS_DESC  AS ABC_NM  --ABC등급명 \r\n           , T1.ACT_INSP_CD --실사주기코드\r\n           , T14.CLSS_DESC  AS ACT_INSP_NM  --실사주기명\r\n           , T1.QLTY_INSP_CD       --픔질검사유형코드 \r\n           , T9.CLSS_DESC  AS QLTY_INSP_NM --픔질검사유형명\r\n           , T1.ITM_DESC  --비고 \r\n           , T1.ACT_INSP_FLG  --품질검사대상플래그 \r\n           , T1.DELT_FLG  --삭제플레그 \r\n           -------------------------여기까지 WEB MES 메뉴에 표현되는 컬럼 \r\n           --------아래는 나중에 사용할 수 있음.\r\n           , T1.ITM_PLSTE_NO  --도면번호 \r\n           , T1.ITM_PLSTE_FILE_NM --도면파일명\r\n           , T1.ITM_PLSTE_FILE  --도면파일 \r\n           , T1.ITM_STD_FILE    --작업표준서 \r\n           , T1.ITM_STD_FILE_NM --작업표준서명\r\n           , T1.MTRL_NM_CD   --원자재코드\r\n           , T1.BOD_LEN_VAL  \r\n           , T1.SCRW_LEN_CD\r\n           , ISNULL(T1.MD_PER_QTY, 0) AS MD_PER_QTY  --마대단위 \r\n           , ISNULL(T1.PK_PER_QTY, 0) AS PK_PER_QTY  --포장단위 \r\n           , T1.MAX_TOR_VAL  --허용공차맥스 \r\n           , T1.MIN_TOR_VAL  --허용공차미니멈\r\n           , T1.INSP_ITM_GRP_CD\r\n           , T6.CLSS_DESC  AS INSP_ITM_GRP_NM  \r\n           , T1.UOM_RUN_WGT  \r\n           , T1.PROD_RGST_DT   \r\n           , T1.HD_LEN_CD  \r\n           , T1.SCRW_BOD_LEN_VAL  \r\n           , T1.SKIN_HDL_CD  \r\n           , T1.ITM_LEN  --길이\r\n        FROM dbo.TB_CD_ITM   T1            \r\n            OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-001'\r\n                           AND X1.CLSS_CD    = T1.ITM_GRP_CLSS_CD\r\n                     ) T2\r\n          OUTER APPLY (SELECT X1.ITM_GRP_NM     --대분류 \r\n                         FROM dbo.TB_CD_ITM_GRP  X1\r\n                        WHERE 1 = 1\r\n                          AND X1.CHNL_CD          = T1.CHNL_CD\r\n                          AND X1.ITM_GRP_CLSS_CD  = T1.ITM_GRP_CLSS_CD                          \r\n                          AND X1.ITM_GRP_CD       = T1.N1ST_ITM_GRP_CD\r\n                          AND X1.PRNT_ITM_GRP_CD  = 'T'\r\n                      ) T3                     \r\n          OUTER APPLY (SELECT X1.ITM_GRP_NM    --중분류  \r\n                         FROM dbo.TB_CD_ITM_GRP  X1\r\n                        WHERE 1 = 1\r\n                          AND X1.CHNL_CD          = T1.CHNL_CD\r\n                          AND X1.ITM_GRP_CLSS_CD  = T1.ITM_GRP_CLSS_CD\r\n                          AND X1.PRNT_ITM_GRP_CD  = T1.N1ST_ITM_GRP_CD\r\n                          AND X1.ITM_GRP_CD       = T1.N2ND_ITM_GRP_CD\r\n                      ) T4\r\n          OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-003'\r\n                           AND X1.CLSS_CD    = T1.UOM_CD\r\n                     ) T5\r\n          OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'Q-005'\r\n                           AND X1.CLSS_CD    = T1.INSP_ITM_GRP_CD\r\n                     ) T6     \r\n          OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-100'\r\n                           AND X1.CLSS_CD    = T1.PROD_LOC_CD\r\n                     ) T7               \r\n          OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-200'\r\n                           AND X1.CLSS_CD    = T1.ABC_CD\r\n                     ) T8          \r\n          OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-004'\r\n                           AND X1.CLSS_CD    = T1.QLTY_INSP_CD\r\n                     ) T9\r\n                  OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-800'\r\n                           AND X1.CLSS_CD    = T1.ITM_LOC_CD\r\n                     ) T10\r\n                  OUTER APPLY (SELECT X1.CAR_TP_NM\r\n                          FROM dbo.TB_CD_CAR_TP X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.CAR_TP_CD  = T1.CAR_ITM_NM\r\n                     ) T11   \r\n                  OUTER APPLY (SELECT X1.ITM_NM AS SUM_ITM_NM\r\n                          FROM dbo.TB_CD_ITM X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.ITM_CD  = T1.SUB_ITM_CD\r\n                     ) T12   \r\n                  OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-005'\r\n                           AND X1.CLSS_CD    = T1.ITM_ORD_CD\r\n                     ) T13   \r\n                  OUTER APPLY (SELECT X1.CHNL_CD\r\n                            , X1.CLSS_TP_CD\r\n                            , X1.CLSS_CD\r\n                            , X1.CLSS_DESC\r\n                          FROM dbo.TB_SYS_CLSS_CD X1\r\n                         WHERE 1 = 1 \r\n                           AND X1.CHNL_CD    = T1.CHNL_CD\r\n                           AND X1.USE_ST_DT  <= GETDATE()\r\n                           AND X1.USE_END_DT >= GETDATE()\r\n                           AND X1.CLSS_TP_CD = 'L-300'\r\n                           AND X1.CLSS_CD    = T1.ACT_INSP_CD\r\n                     ) T14"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_CD_ITM_GRP_LIST",
+      "definition": "CREATE PROCEDURE [dbo].[SP_CD_ITM_GRP_LIST]\r\n@CHNL_CD varchar(50), @ITM_GRP_CLSS_CD varchar(20)\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n      SELECT  ITM_GRP_CD\r\n        , ITM_GRP_NM\r\n        , ITM_GRP_CLSS_CD\r\n        , dbo.CD_SYS_CLSS_FNC(CHNL_CD, 'L-001', ITM_GRP_CLSS_CD) AS ITM_GRP_CLSS_NM\r\n        , PRNT_ITM_GRP_CD\r\n        , CASE WHEN DELT_FLG = 'N' THEN '사용' ELSE '미사용' END AS DELT_FLG\r\n        , '[' + ITM_GRP_CD + '] ' + ITM_GRP_NM AS ITM_GRP_RP_NM\r\n        , CHNL_CD\r\n  FROM TB_CD_ITM_GRP\r\n  WHERE CHNL_CD = @CHNL_CD\r\n    AND PRNT_ITM_GRP_CD = 'T'\r\n    AND (@ITM_GRP_CLSS_CD IS NULL OR ITM_GRP_CLSS_CD = @ITM_GRP_CLSS_CD)\r\n  ORDER BY ITM_GRP_CD;\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_CD_ITM_LIST",
+      "definition": "CREATE PROCEDURE [dbo].[SP_CD_ITM_LIST]\r\n    @CHNL_CD VARCHAR(50),\r\n    @ITM_GRP_CLSS_CD VARCHAR(50) = NULL\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n          T1.CHNL_CD\r\n        , T1.ITM_CD\r\n        , T1.ITM_NM\r\n        , T1.CAR_ITM_NM\r\n        , T1.CAR_TP_NM\r\n        , T1.PROD_LOC_CD\r\n        , T1.PROD_LOC_NM\r\n        , T1.ITM_GRP_CLSS_CD\r\n        , T1.ITM_GRP_CLSS_NM\r\n        , T1.N1ST_ITM_GRP_CD\r\n        , T1.N1ST_ITM_GRP_NM\r\n        , T1.N2ND_ITM_GRP_CD\r\n        , T1.N2ND_ITM_GRP_NM\r\n        , T1.ITM_SZ_NM\r\n        , T1.ITM_LOC_CD\r\n        , T1.ITM_LOC_NM\r\n        , T1.SUB_ITM_CD\r\n        , T1.SUM_ITM_NM\r\n        , T1.UOM_CD\r\n        , T1.UOM_NM\r\n        , T1.ITM_ORD_CD\r\n        , T1.ITM_ORD_NM\r\n        , ISNULL(T1.UOM_WGT, 0) AS UOM_WGT\r\n        , ISNULL(T1.SFSTK_QTY, 0) AS SFSTK_QTY\r\n        , ISNULL(T1.LD_TM_VAL, 0) AS LD_TM_VAL\r\n        , ISNULL(T1.LOT_VAL, 0) AS LOT_VAL\r\n        , T1.STO_TM_VAL\r\n        , T1.TACT_TM_VAL\r\n        , T1.CYC_TM_VAL\r\n        , T1.CRE_DT\r\n        , ISNULL(T1.MOQ_QTY, 0) AS MOQ_QTY\r\n        , T1.ABC_CD\r\n        , T1.ABC_NM\r\n        , T1.ACT_INSP_CD\r\n        , T1.ACT_INSP_NM\r\n        , T1.QLTY_INSP_CD\r\n        , T1.QLTY_INSP_NM\r\n        , T1.ITM_DESC\r\n        , T1.ACT_INSP_FLG\r\n        , CASE WHEN T1.DELT_FLG = 'N' THEN '사용' ELSE '미사용' END AS DELT_FLG\r\n\r\n        -- 아래는 나중에 사용할 수 있는 컬럼\r\n        , T1.ITM_PLSTE_NO\r\n        , T1.ITM_PLSTE_FILE_NM\r\n        , T1.ITM_PLSTE_FILE\r\n        , T1.ITM_STD_FILE\r\n        , T1.ITM_STD_FILE_NM\r\n        , T1.MTRL_NM_CD\r\n        , T1.BOD_LEN_VAL\r\n        , T1.SCRW_LEN_CD\r\n        , ISNULL(T1.MD_PER_QTY, 0) AS MD_PER_QTY\r\n        , ISNULL(T1.PK_PER_QTY, 0) AS PK_PER_QTY\r\n        , T1.MAX_TOR_VAL\r\n        , T1.MIN_TOR_VAL\r\n        , T1.INSP_ITM_GRP_CD\r\n        , T1.INSP_ITM_GRP_NM\r\n        , T1.UOM_RUN_WGT\r\n        , CONVERT(VARCHAR, T1.PROD_RGST_DT, 23) AS PROD_RGST_DT\r\n        , T1.HD_LEN_CD\r\n        , T1.SCRW_BOD_LEN_VAL\r\n        , T1.SKIN_HDL_CD\r\n        , T1.ITM_LEN\r\n    FROM MV_TB_CD_ITM T1\r\n    WHERE T1.CHNL_CD = @CHNL_CD\r\n      AND (@ITM_GRP_CLSS_CD IS NULL OR T1.ITM_GRP_CLSS_CD = @ITM_GRP_CLSS_CD)\r\n    ORDER BY T1.ITM_GRP_CLSS_CD, T1.ITM_CD;\r\nEND"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_OUT_DTL_LIST",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_OUT_DTL_LIST\r\n   메뉴       : 자재청구 출고\r\n   기능       : 청구번호별 출고 대상 품목 및 잔량 조회\r\n\r\n   [조회조건]\r\n   - CHNL_CD     : 로그인 채널\r\n   - RQST_ITM_NO : 청구번호\r\n\r\n   [출고이력 기준]\r\n   TB_INAUD_MAST.ORD_TP_CD = 'IBM'\r\n   TB_INAUD_MAST.IO_CD     = 'O'\r\n   TB_INAUD_DTL.INAUD_CD   = 'IBM'\r\n   TB_INAUD_DTL.ORD_NO     = 청구번호\r\n   TB_INAUD_DTL.ORD_SEQ    = 청구상세순번\r\n\r\n   [수량 계산]\r\n   OUT_QTY = IBM 출고이력 누적수량\r\n   RMN_QTY = 청구수량 - 누적출고수량\r\n\r\n   ※ 조회 전용. 실제 데이터 수정 없음.\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_OUT_DTL_LIST\r\n      @CHNL_CD     VARCHAR(50)\r\n    , @RQST_ITM_NO VARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    /* 1. IBM 출고이력 품목별 합계 */\r\n    ;WITH OUT_SUM AS\r\n    (\r\n        SELECT D.CHNL_CD\r\n             , D.ORD_NO AS RQST_ITM_NO\r\n             , D.ORD_SEQ AS RQST_ITM_SEQ\r\n             , SUM(CONVERT(DECIMAL(38,5), ISNULL(D.INAUD_QTY,0))) AS OUT_QTY\r\n          FROM dbo.TB_INAUD_DTL D\r\n          INNER JOIN dbo.TB_INAUD_MAST M ON M.CHNL_CD = D.CHNL_CD AND M.INSRL_NO = D.INSRL_NO\r\n         WHERE D.CHNL_CD = @CHNL_CD\r\n           AND D.ORD_NO = @RQST_ITM_NO\r\n           AND D.INAUD_CD = 'IBM'\r\n           AND M.ORD_TP_CD = 'IBM'\r\n           AND M.IO_CD = 'O'\r\n         GROUP BY D.CHNL_CD, D.ORD_NO, D.ORD_SEQ\r\n    )\r\n    SELECT ROW_NUMBER() OVER (ORDER BY R.RQST_ITM_SEQ) AS RN\r\n         , R.CHNL_CD\r\n         , R.RQST_ITM_NO\r\n         , R.RQST_ITM_SEQ\r\n         , R.RQST_ITM_CD\r\n         , I.ITM_NM\r\n         , I.ITM_SZ_NM\r\n         , I.UOM_CD\r\n         , CONVERT(DECIMAL(25,13),ISNULL(R.RQST_ITM_QTY,0)) AS RQST_ITM_QTY\r\n         , CONVERT(DECIMAL(25,13),ISNULL(O.OUT_QTY,0)) AS OUT_QTY\r\n         , CONVERT(DECIMAL(25,13),ISNULL(R.RQST_ITM_QTY,0) - ISNULL(O.OUT_QTY,0)) AS RMN_QTY\r\n         , R.RQST_ITM_RSN\r\n         , R.RQST_ITM_RMK\r\n         , CASE WHEN ISNULL(O.OUT_QTY,0) = 0 THEN 'N'\r\n                WHEN ISNULL(O.OUT_QTY,0) >= ISNULL(R.RQST_ITM_QTY,0) THEN 'C'\r\n                ELSE 'P' END AS OUT_STS\r\n         , CASE WHEN ISNULL(O.OUT_QTY,0) = 0 THEN N'미출고'\r\n                WHEN ISNULL(O.OUT_QTY,0) >= ISNULL(R.RQST_ITM_QTY,0) THEN N'출고완료'\r\n                ELSE N'부분출고' END AS OUT_STS_NM\r\n         , CASE WHEN ISNULL(R.RQST_ITM_QTY,0) - ISNULL(O.OUT_QTY,0) > 0 THEN 'Y' ELSE 'N' END AS OUT_POSS_FLG\r\n      FROM dbo.TB_COMM_ITM_RQST_DTL R\r\n      LEFT JOIN dbo.TB_CD_ITM I ON I.CHNL_CD = R.CHNL_CD AND I.ITM_CD = R.RQST_ITM_CD\r\n      LEFT JOIN OUT_SUM O ON O.CHNL_CD = R.CHNL_CD AND O.RQST_ITM_NO = R.RQST_ITM_NO AND O.RQST_ITM_SEQ = R.RQST_ITM_SEQ\r\n     WHERE R.CHNL_CD = @CHNL_CD\r\n       AND R.RQST_ITM_NO = @RQST_ITM_NO\r\n     ORDER BY R.RQST_ITM_SEQ;\r\nEND;"
+    },
+    {
+      "schema_name": "dbo",
+      "name": "SP_COMM_ITM_OUT_HIST_LIST",
+      "definition": "/* ============================================================\r\n   프로시저명 : SP_COMM_ITM_OUT_HIST_LIST\r\n   메뉴       : 자재청구 출고\r\n   기능       : 청구번호별 출고불출내역 조회\r\n\r\n   [조회 기준]\r\n   TB_INAUD_MAST.ORD_TP_CD = 'IBM'\r\n   TB_INAUD_MAST.IO_CD     = 'O'\r\n   TB_INAUD_DTL.INAUD_CD   = 'IBM'\r\n   TB_INAUD_DTL.ORD_NO     = 청구번호\r\n\r\n   [주요 기능]\r\n   1. 청구번호별 실제 출고이력 조회\r\n   2. 부분출고 발생 시 회차별 내역 표시\r\n   3. 출고번호 및 출고상세순번 반환\r\n   4. 후속 출고이력 삭제 기능과 연계\r\n\r\n   ※ 조회 전용\r\n   ※ 재고 및 청구수량 변경 없음\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_OUT_HIST_LIST\r\n      @CHNL_CD VARCHAR(50)\r\n    , @RQST_ITM_NO VARCHAR(50)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    /* 1. 필수 파라미터 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n       OR NULLIF(LTRIM(RTRIM(@RQST_ITM_NO)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드와 청구번호는 필수입니다.',16,1);\r\n        RETURN;\r\n    END;\r\n\r\n    /* 2. 청구번호별 IBM 출고이력 */\r\n    SELECT ROW_NUMBER() OVER\r\n           (\r\n               ORDER BY M.INAUD_DT DESC, D.INSRL_NO DESC, D.INSRL_SEQ DESC\r\n           ) AS RN\r\n         , D.CHNL_CD\r\n         , D.INSRL_NO\r\n         , D.INSRL_SEQ\r\n         , CONVERT(VARCHAR(10),M.INAUD_DT,23) AS INAUD_DT\r\n         , D.ORD_NO AS RQST_ITM_NO\r\n         , D.ORD_SEQ AS RQST_ITM_SEQ\r\n         , D.ITM_CD\r\n         , I.ITM_NM\r\n         , I.ITM_SZ_NM\r\n         , I.UOM_CD\r\n         , CONVERT(DECIMAL(18,5),ISNULL(D.INAUD_QTY,0)) AS INAUD_QTY\r\n         , D.LOC_CD\r\n         , D.INAUD_RMK\r\n         , D.CLZ_FLG\r\n         , M.RQST_EMPE_ID\r\n         , M.AREA_CD\r\n         , M.INAUD_CLZ_DT\r\n         , D.CRE_USR_ID\r\n         , D.CRE_DT\r\n         , D.UPD_USR_ID\r\n         , D.UPD_DT\r\n      FROM dbo.TB_INAUD_DTL D\r\n      INNER JOIN dbo.TB_INAUD_MAST M\r\n         ON M.CHNL_CD = D.CHNL_CD\r\n        AND M.INSRL_NO = D.INSRL_NO\r\n      LEFT JOIN dbo.TB_CD_ITM I\r\n         ON I.CHNL_CD = D.CHNL_CD\r\n        AND I.ITM_CD = D.ITM_CD\r\n     WHERE D.CHNL_CD = @CHNL_CD\r\n       AND D.ORD_NO = @RQST_ITM_NO\r\n       AND D.INAUD_CD = 'IBM'\r\n       AND M.ORD_TP_CD = 'IBM'\r\n       AND M.IO_CD = 'O'\r\n     ORDER BY M.INAUD_DT DESC, D.INSRL_NO DESC, D.INSRL_SEQ DESC;\r\nEND;"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_CD",
+      "type": "varchar",
+      "max_length": 35,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PROD_LOC_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_NM",
+      "type": "nvarchar",
+      "max_length": 1000,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CAR_ITM_NM",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_SZ_NM",
+      "type": "nvarchar",
+      "max_length": 1000,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_GRP_CLSS_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "UOM_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "UOM_WGT",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 9,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "UOM_RUN_WGT",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 9,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "LD_TM_VAL",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 8,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "LOT_VAL",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 8,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ABC_CD",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ACT_INSP_CD",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "QLTY_INSP_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N1ST_ITM_GRP_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N2ND_ITM_GRP_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_ORD_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SFSTK_QTY",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_PLSTE_NO",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CRNTY_STK_QTY",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SL_RSV_QTY",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PROD_RSV_QTY",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "DELT_FLG",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CRE_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "UPD_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_TKNE_SZ",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "FMB_SUB_ITM_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "FMB_ITM_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SUB_ITM_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SUB_ITM_QTY",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "POLYMER_ITM_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CMB_ITM_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MIX_FMUT_NM",
+      "type": "varchar",
+      "max_length": 80,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ACT_INSP_FLG",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PROD_RGST_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "EXP_DYS",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 5,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_DESC",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_INCL_FLG",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "RSNABLE_INVT_QTY",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PROD_DIV_CD",
+      "type": "varchar",
+      "max_length": 2,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PROD_APLY_CD",
+      "type": "varchar",
+      "max_length": 2,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "EQ_TEMP",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 5,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "EQ_HRS",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 3,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "EQ_PRS_VAL",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 5,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "HRDNESS_DESC",
+      "type": "varchar",
+      "max_length": 30,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "GRAV_DESC",
+      "type": "varchar",
+      "max_length": 30,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_IMG",
+      "type": "varbinary",
+      "max_length": -1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PROD_PUR_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N2ND_SUB_ITM_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N3RD_SUB_ITM_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N4TH_SUB_ITM_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_LOC_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_PLSTE_FILE_NM",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_PLSTE_FILE",
+      "type": "varbinary",
+      "max_length": -1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MIN_TOR_VAL",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MAX_TOR_VAL",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 12,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "INSP_ITM_GRP_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_STD_FILE",
+      "type": "varbinary",
+      "max_length": -1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MD_PER_QTY",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PK_PER_QTY",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MTRL_NM_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "HD_LEN_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SCRW_LEN_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SKIN_HDL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "BOD_LEN_VAL",
+      "type": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "SCRW_BOD_LEN_VAL",
+      "type": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_STD_FILE_NM",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "STO_TM_VAL",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 18,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CYC_TM_VAL",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 18,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "TACT_TM_VAL",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 18,
+      "scale": 2,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MOQ_QTY",
+      "type": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "REP_ITM_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N1ST_REP_ITM_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "N2ND_REP_ITM_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "CO_NO",
+      "type": "varchar",
+      "max_length": 13,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_TMP_NM",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MOLD_NO",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "MOLD_SEQ",
+      "type": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "BSS_WGT",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 6,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "PPR_KNT_PER_WGT",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 6,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "REP_EQ_NO",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "ITM_LEN",
+      "type": "numeric",
+      "max_length": 9,
+      "precision": 18,
+      "scale": 4,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "ITM_GRP_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "ITM_GRP_NM",
+      "type": "varchar",
+      "max_length": 100,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "ITM_GRP_CLSS_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "PRNT_ITM_GRP_CD",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "CRE_DT",
+      "type": "date",
+      "max_length": 3,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "UPD_DT",
+      "type": "date",
+      "max_length": 3,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "DELT_FLG",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "N2ND_ITM_GRP_NM",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "ABBR_NM",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_ITM_NO",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_DEPT_ID",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "RQST_USR_ID",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "CRE_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "UPD_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_NO",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_SEQ",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 3,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_QTY",
+      "type": "numeric",
+      "max_length": 13,
+      "precision": 25,
+      "scale": 13,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_RSN",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_ITM_RMK",
+      "type": "varchar",
+      "max_length": 500,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "CRE_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "UPD_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "RQST_OUT_QTY",
+      "type": "int",
+      "max_length": 4,
+      "precision": 10,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "USE_ST_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "USE_END_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CLSS_TP_CD",
+      "type": "varchar",
+      "max_length": 10,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CLSS_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CLSS_DESC",
+      "type": "varchar",
+      "max_length": 100,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CLSS_ORD_SEQ",
+      "type": "numeric",
+      "max_length": 5,
+      "precision": 4,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "REP_CLSS_FLG",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "DELT_FLG",
+      "type": "varchar",
+      "max_length": 1,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": true
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CRE_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CRE_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "UPD_USR_ID",
+      "type": "varchar",
+      "max_length": 20,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "UPD_DT",
+      "type": "datetime",
+      "max_length": 8,
+      "precision": 23,
+      "scale": 3,
+      "is_nullable": false
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "CHNL_CD",
+      "type": "varchar",
+      "max_length": 50,
+      "precision": 0,
+      "scale": 0,
+      "is_nullable": false
+    }
+  ],
+  "unique_keys": [
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "XPKTB_CD_ITM",
+      "column_name": "ITM_CD",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_CD_ITM",
+      "name": "XPKTB_CD_ITM",
+      "column_name": "CHNL_CD",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "XPKTB_CD_ITM_GRP",
+      "column_name": "ITM_GRP_CD",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "XPKTB_CD_ITM_GRP",
+      "column_name": "PRNT_ITM_GRP_CD",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "XPKTB_CD_ITM_GRP",
+      "column_name": "ITM_GRP_CLSS_CD",
+      "key_ordinal": 3
+    },
+    {
+      "table_name": "TB_CD_ITM_GRP",
+      "name": "XPKTB_CD_ITM_GRP",
+      "column_name": "CHNL_CD",
+      "key_ordinal": 4
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "XPKTB_COMM_ITM_RQST",
+      "column_name": "CHNL_CD",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST",
+      "name": "XPKTB_COMM_ITM_RQST",
+      "column_name": "RQST_ITM_NO",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "XPKTB_COMM_ITM_RQST_DTL",
+      "column_name": "CHNL_CD",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "XPKTB_COMM_ITM_RQST_DTL",
+      "column_name": "RQST_ITM_NO",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_COMM_ITM_RQST_DTL",
+      "name": "XPKTB_COMM_ITM_RQST_DTL",
+      "column_name": "RQST_ITM_SEQ",
+      "key_ordinal": 3
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "XPKTB_SYS_CLSS_CD",
+      "column_name": "USE_ST_DT",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "XPKTB_SYS_CLSS_CD",
+      "column_name": "USE_END_DT",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "XPKTB_SYS_CLSS_CD",
+      "column_name": "CLSS_TP_CD",
+      "key_ordinal": 3
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "XPKTB_SYS_CLSS_CD",
+      "column_name": "CLSS_CD",
+      "key_ordinal": 4
+    },
+    {
+      "table_name": "TB_SYS_CLSS_CD",
+      "name": "XPKTB_SYS_CLSS_CD",
+      "column_name": "CHNL_CD",
+      "key_ordinal": 5
+    }
+  ]
+}

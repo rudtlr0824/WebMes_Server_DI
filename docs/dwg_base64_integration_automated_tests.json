@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-23",
+  "total": 250,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "rollback_guard_tests": 5,
+  "live_database_write_tests": false,
+  "pattern": "test_*.py",
+  "environment": ".venv Python; existing Anaconda site-packages appended for httpx"
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "read_only_select_preview",
+  "status": "passed",
+  "live_history_rows": 0,
+  "checks": [
+    "live_select_compiles_and_preserves_history_rows",
+    "live_select_exposes_eight_new_columns",
+    "two_rounds_keep_per_issue_quantity_and_same_current_remaining",
+    "other_channel_excluded",
+    "overlapping_classification_does_not_duplicate_rows",
+    "request_remark_and_request_user_are_separate",
+    "procedure_definition_unchanged"
+  ],
+  "original_definition_sha256": "1b43d4605c86eec294107561ca7750b20b37b7990e525b34b0fd423bd7b5ce30",
+  "applied": false
+}

@@ -1,0 +1,210 @@
+{
+    "table_name": "TB_COF_USER_ACCT",
+    "schema": "dbo",
+    "columns": [
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": true,
+            "autoincrement": true,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": true,
+            "nullable": false
+        },
+        {
+            "name": "user_id",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": true,
+            "nullable": false
+        },
+        {
+            "name": "username",
+            "type": "nvarchar(100)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "email",
+            "type": "nvarchar(510)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "email",
+            "type": "nvarchar(510)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "email",
+            "type": "nvarchar(510)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "password_hash",
+            "type": "varchar(255)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "name",
+            "type": "nvarchar(200)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "birth_date",
+            "type": "date",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "birth_year",
+            "type": "int",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "gender",
+            "type": "char(1)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "phone_number",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "phone_number",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "phone_verified",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "email_verified",
+            "type": "bit",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "profile_image_url",
+            "type": "nvarchar(1000)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "shipping_address",
+            "type": "ntext",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "address_detail",
+            "type": "nvarchar(400)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "postal_code",
+            "type": "varchar(10)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "status",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "status",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "status",
+            "type": "varchar(20)",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "last_login_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        },
+        {
+            "name": "created_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "created_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "updated_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": false
+        },
+        {
+            "name": "deleted_at",
+            "type": "datetime2",
+            "primary_key": false,
+            "autoincrement": false,
+            "nullable": true
+        }
+    ],
+    "procedures": {
+        "get_all": "PRC_TB_COF_USER_ACCT_GET_ALL",
+        "get_by_id": "PRC_TB_COF_USER_ACCT_GET_BY_ID",
+        "create": "PRC_TB_COF_USER_ACCT_INSERT",
+        "update": "PRC_TB_COF_USER_ACCT_UPDATE",
+        "delete": "PRC_TB_COF_USER_ACCT_DELETE"
+    },
+    "description": "Auto-generated metadata for dbo.TB_COF_USER_ACCT"
+}

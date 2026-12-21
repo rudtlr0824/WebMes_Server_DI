@@ -1,0 +1,113 @@
+{
+  "definition": "/* ============================================================\r\n   프로시저명 : dbo.SP_COMM_ITM_RQST_STATUS_LIST\r\n   메뉴       : 자재관리 > 자재청구 현황\r\n   DB         : KSTD\r\n\r\n   [조회조건]\r\n   - CHNL_CD : 로그인 채널코드 (필수)\r\n   - FM_DT   : 청구등록 시작일 (선택)\r\n   - TO_DT   : 청구등록 종료일 (선택)\r\n\r\n   [조회기준]\r\n   1. 청구마스터 + 청구상세를 기준으로 조회\r\n   2. IBM 불출이력이 없어도 청구상세는 조회\r\n   3. IBM 불출이력이 여러 건이면 회차별로 행 표시\r\n   4. 불출번호/순번은 이력이 없으면 NULL\r\n   5. 불출수량은 해당 회차 수량, 없으면 0\r\n   6. 잔량은 전체 IBM 누적 불출수량 차감 기준\r\n   7. 품목 분류명은 L-001 코드 기준\r\n   8. 청구일자 기간은 시작일/종료일 포함\r\n\r\n   [주의]\r\n   - 조회 전용 프로시저\r\n   - 기존 출고등록/삭제 로직 변경 없음\r\n   - 잔량은 조회시점의 현재 잔량\r\n   ============================================================ */\r\n\r\nCREATE   PROCEDURE dbo.SP_COMM_ITM_RQST_STATUS_LIST\r\n      @CHNL_CD VARCHAR(50)\r\n    , @FM_DT   VARCHAR(10) = NULL\r\n    , @TO_DT   VARCHAR(10) = NULL\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    /* 1. 입력값 검증 */\r\n    IF NULLIF(LTRIM(RTRIM(@CHNL_CD)), '') IS NULL\r\n    BEGIN\r\n        RAISERROR(N'채널코드는 필수입니다.',16,1);\r\n        RETURN;\r\n    END;\r\n\r\n    SET @FM_DT = NULLIF(LTRIM(RTRIM(@FM_DT)), '');\r\n    SET @TO_DT = NULLIF(LTRIM(RTRIM(@TO_DT)), '');\r\n\r\n    DECLARE @FM_DATE DATE = TRY_CONVERT(DATE,@FM_DT,23);\r\n    DECLARE @TO_DATE DATE = TRY_CONVERT(DATE,@TO_DT,23);\r\n\r\n    IF (@FM_DT IS NOT NULL AND (@FM_DATE IS NULL OR CONVERT(VARCHAR(10),@FM_DATE,23) <> @FM_DT))\r\n       OR (@TO_DT IS NOT NULL AND (@TO_DATE IS NULL OR CONVERT(VARCHAR(10),@TO_DATE,23) <> @TO_DT))\r\n    BEGIN\r\n        RAISERROR(N'청구일자는 YYYY-MM-DD 형식으로 입력해야 합니다.',16,1);\r\n        RETURN;\r\n    END;\r\n\r\n    IF @FM_DATE IS NOT NULL AND @TO_DATE IS NOT NULL AND @FM_DATE > @TO_DATE\r\n    BEGIN\r\n        RAISERROR(N'청구 시작일은 종료일보다 클 수 없습니다.',16,1);\r\n        RETURN;\r\n    END;\r\n\r\n    /* 2. IBM 출고 상세 이력\r\n          - 실제 자재청구 불출 건만 조회\r\n          - 불출번호/순번은 수불상세에서 가져옴 */\r\n    ;WITH ISSUE_BASE AS\r\n    (\r\n        SELECT D.CHNL_CD\r\n             , D.ORD_NO AS RQST_ITM_NO\r\n             , D.ORD_SEQ AS RQST_ITM_SEQ\r\n             , D.INSRL_NO\r\n             , D.INSRL_SEQ\r\n             , CONVERT(DECIMAL(18,5),ISNULL(D.INAUD_QTY,0)) AS INAUD_QTY\r\n        FROM dbo.TB_INAUD_DTL D\r\n        INNER JOIN dbo.TB_INAUD_MAST M\r\n           ON M.CHNL_CD = D.CHNL_CD\r\n          AND M.INSRL_NO = D.INSRL_NO\r\n        WHERE D.CHNL_CD = @CHNL_CD\r\n          AND D.INAUD_CD = 'IBM'\r\n          AND M.ORD_TP_CD = 'IBM'\r\n          AND M.IO_CD = 'O'\r\n    ),\r\n    /* 3. 청구상세별 전체 IBM 불출 누계\r\n          - 회차별 행이 늘어나더라도 잔량은 중복 차감하지 않음 */\r\n    OUT_SUM AS\r\n    (\r\n        SELECT B.CHNL_CD\r\n             , B.RQST_ITM_NO\r\n             , B.RQST_ITM_SEQ\r\n             , SUM(CONVERT(DECIMAL(38,5),B.INAUD_QTY)) AS OUT_QTY\r\n        FROM ISSUE_BASE B\r\n        GROUP BY B.CHNL_CD, B.RQST_ITM_NO, B.RQST_ITM_SEQ\r\n    )\r\n    /* 4. 자재청구 현황 조회 */\r\n    SELECT ROW_NUMBER() OVER\r\n           (\r\n               ORDER BY Q.RQST_DT DESC, Q.RQST_ITM_NO DESC,\r\n                        R.RQST_ITM_SEQ ASC,\r\n                        B.INSRL_NO ASC, B.INSRL_SEQ ASC\r\n           ) AS RN\r\n         /* 원 청구정보 */\r\n         , CONVERT(VARCHAR(10),Q.RQST_DT,23) AS RQST_DT\r\n         , Q.RQST_ITM_NO\r\n         , R.RQST_ITM_SEQ\r\n\r\n         /* 불출이력: 없으면 NULL */\r\n         , B.INSRL_NO\r\n         , B.INSRL_SEQ\r\n\r\n         /* 품목 및 품목분류 */\r\n         , C.CLSS_DESC AS ITM_GRP_NM\r\n         , R.RQST_ITM_CD AS ITM_CD\r\n         , I.ITM_NM\r\n         , I.ITM_SZ_NM\r\n\r\n         /* 청구/회차별 불출/현재 잔량 */\r\n         , CONVERT(DECIMAL(25,13),ISNULL(R.RQST_ITM_QTY,0)) AS RQST_ITM_QTY\r\n         , CONVERT(DECIMAL(18,5),ISNULL(B.INAUD_QTY,0)) AS INAUD_QTY\r\n         , CONVERT(DECIMAL(25,13),\r\n               ISNULL(R.RQST_ITM_QTY,0) - ISNULL(O.OUT_QTY,0)\r\n           ) AS RMN_QTY\r\n\r\n         /* 청구사유, 요청부서, 요청자, 청구비고 */\r\n         , R.RQST_ITM_RSN\r\n         , Q.RQST_DEPT_ID\r\n         , Q.RQST_USR_ID\r\n         , R.RQST_ITM_RMK\r\n\r\n    FROM dbo.TB_COMM_ITM_RQST Q\r\n\r\n    /* 청구상세는 조회 기준 데이터 */\r\n    INNER JOIN dbo.TB_COMM_ITM_RQST_DTL R\r\n       ON R.CHNL_CD = Q.CHNL_CD\r\n      AND R.RQST_ITM_NO = Q.RQST_ITM_NO\r\n\r\n    /* 품목정보 */\r\n    LEFT JOIN dbo.TB_CD_ITM I\r\n       ON I.CHNL_CD = R.CHNL_CD\r\n      AND I.ITM_CD = R.RQST_ITM_CD\r\n\r\n    /* 출고 상세 이력: 없어도 청구상세 유지 */\r\n    LEFT JOIN ISSUE_BASE B\r\n       ON B.CHNL_CD = R.CHNL_CD\r\n      AND B.RQST_ITM_NO = R.RQST_ITM_NO\r\n      AND B.RQST_ITM_SEQ = R.RQST_ITM_SEQ\r\n\r\n    /* 전체 출고 누계: 잔량 계산 전용 */\r\n    LEFT JOIN OUT_SUM O\r\n       ON O.CHNL_CD = R.CHNL_CD\r\n      AND O.RQST_ITM_NO = R.RQST_ITM_NO\r\n      AND O.RQST_ITM_SEQ = R.RQST_ITM_SEQ\r\n\r\n    /* 현재 유효한 L-001 분류명 1건만 조회 */\r\n    OUTER APPLY\r\n    (\r\n        SELECT TOP (1) X.CLSS_DESC\r\n        FROM dbo.TB_SYS_CLSS_CD X\r\n        WHERE X.CHNL_CD = I.CHNL_CD\r\n          AND X.CLSS_TP_CD = 'L-001'\r\n          AND X.CLSS_CD = I.ITM_GRP_CLSS_CD\r\n          AND X.USE_ST_DT <= GETDATE()\r\n          AND X.USE_END_DT >= GETDATE()\r\n          AND X.DELT_FLG = 'N'\r\n        ORDER BY X.USE_ST_DT DESC,\r\n                 X.USE_END_DT DESC,\r\n                 X.CLSS_DESC\r\n    ) C\r\n\r\n    WHERE Q.CHNL_CD = @CHNL_CD\r\n      AND (@FM_DATE IS NULL OR Q.RQST_DT >= @FM_DATE)\r\n      AND (@TO_DATE IS NULL OR CONVERT(DATE,Q.RQST_DT) <= @TO_DATE)\r\n\r\n    ORDER BY Q.RQST_DT DESC, Q.RQST_ITM_NO DESC,\r\n             R.RQST_ITM_SEQ ASC,\r\n             B.INSRL_NO ASC, B.INSRL_SEQ ASC;\r\nEND;",
+  "definition_sha256": "aeb74f609e59172ba4197e2e32224bad3cc998a3baa51ea362c1b6a66ad17e3c",
+  "parameters": [
+    {
+      "name": "@CHNL_CD",
+      "type": "varchar",
+      "max_length": 50
+    },
+    {
+      "name": "@FM_DT",
+      "type": "varchar",
+      "max_length": 10
+    },
+    {
+      "name": "@TO_DT",
+      "type": "varchar",
+      "max_length": 10
+    }
+  ],
+  "result_metadata": [
+    {
+      "name": "RN",
+      "system_type_name": "bigint",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_DT",
+      "system_type_name": "varchar(10)",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_ITM_NO",
+      "system_type_name": "varchar(50)",
+      "is_nullable": false
+    },
+    {
+      "name": "RQST_ITM_SEQ",
+      "system_type_name": "numeric(3,0)",
+      "is_nullable": false
+    },
+    {
+      "name": "INSRL_NO",
+      "system_type_name": "varchar(15)",
+      "is_nullable": true
+    },
+    {
+      "name": "INSRL_SEQ",
+      "system_type_name": "numeric(5,0)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_GRP_NM",
+      "system_type_name": "varchar(100)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_CD",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "ITM_SZ_NM",
+      "system_type_name": "nvarchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_ITM_QTY",
+      "system_type_name": "decimal(25,13)",
+      "is_nullable": true
+    },
+    {
+      "name": "INAUD_QTY",
+      "system_type_name": "decimal(18,5)",
+      "is_nullable": true
+    },
+    {
+      "name": "RMN_QTY",
+      "system_type_name": "decimal(25,13)",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_ITM_RSN",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_DEPT_ID",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_USR_ID",
+      "system_type_name": "varchar(50)",
+      "is_nullable": true
+    },
+    {
+      "name": "RQST_ITM_RMK",
+      "system_type_name": "varchar(500)",
+      "is_nullable": true
+    }
+  ],
+  "read_summary": {
+    "rows": 2,
+    "preserved_request_rows": 2,
+    "unissued_rows": 2
+  }
+}

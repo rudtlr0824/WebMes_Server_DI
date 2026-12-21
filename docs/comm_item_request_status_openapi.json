@@ -1,0 +1,394 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KSTD API",
+    "description": "ERP/MES 통합 플랫폼 API",
+    "contact": {
+      "name": "J Smart Solution",
+      "email": "smart@jss21.com"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/comm/item/request/status": {
+      "get": {
+        "tags": [
+          "COMM - 자재청구 현황"
+        ],
+        "summary": "자재청구 현황 조회",
+        "description": "청구마스터 RQST_DT 기준 기간(시작·종료 당일 포함) 조회. 날짜 미입력은 전체, 한쪽만 입력 가능. 불출이력이 없는 청구상세도 반환하며 insrlNo/insrlSeq는 null, inaudQty는 0입니다. 여러 회차는 각각 별도 행이고 rmnQty는 전체 IBM 누적 기준의 현재 잔량입니다. 예시는 두 회차 합계 8 중 한 회차 3을 표시합니다.",
+        "operationId": "get_status_comm_item_request_status_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fmDt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "청구등록 시작일 YYYY-MM-DD",
+              "examples": [
+                "2026-10-01"
+              ],
+              "title": "Fmdt"
+            },
+            "description": "청구등록 시작일 YYYY-MM-DD"
+          },
+          {
+            "name": "toDt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "청구등록 종료일 YYYY-MM-DD",
+              "examples": [
+                "2026-10-31"
+              ],
+              "title": "Todt"
+            },
+            "description": "청구등록 종료일 YYYY-MM-DD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommItmRqstStatusResponse"
+                },
+                "example": {
+                  "rtnCd": "OK",
+                  "rtnMsg": "조회 성공",
+                  "data": [
+                    {
+                      "rn": 1,
+                      "rqstDt": "2026-10-29",
+                      "rqstItmNo": "DO261028-0001",
+                      "rqstItmSeq": 1,
+                      "insrlNo": "O261030-0001",
+                      "insrlSeq": 1,
+                      "itmGrpNm": "제품",
+                      "itmCd": "PRD-PRS-001",
+                      "itmNm": "프론트 브라켓 LH",
+                      "itmSzNm": "1.6T × 120 × 180",
+                      "rqstItmQty": "15.0000000000000",
+                      "inaudQty": "3.00000",
+                      "rmnQty": "7.0000000000000",
+                      "rqstItmRsn": "생산 테스트",
+                      "rqstDeptId": "61230",
+                      "rqstUsrId": "SY",
+                      "rqstItmRmk": "청구 비고 예시"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "날짜 범위 또는 SQL 업무 오류"
+          },
+          "401": {
+            "description": "인증 또는 로그인 채널 정보 오류"
+          },
+          "500": {
+            "description": "DB 또는 시스템 오류. 시스템 상세는 공개하지 않음"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CommItmRqstStatusResponse": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd",
+            "default": "OK"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg",
+            "default": "조회 성공"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CommItmRqstStatusRow"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "CommItmRqstStatusResponse"
+      },
+      "CommItmRqstStatusRow": {
+        "properties": {
+          "rn": {
+            "type": "integer",
+            "title": "Rn"
+          },
+          "rqstDt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstdt"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "title": "Rqstitmno"
+          },
+          "rqstItmSeq": {
+            "type": "integer",
+            "title": "Rqstitmseq"
+          },
+          "insrlNo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insrlno",
+            "description": "불출이력이 없으면 null"
+          },
+          "insrlSeq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insrlseq",
+            "description": "불출이력이 없으면 null. rn과 다른 저장키"
+          },
+          "itmGrpNm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itmgrpnm"
+          },
+          "itmCd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itmcd"
+          },
+          "itmNm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itmnm"
+          },
+          "itmSzNm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itmsznm"
+          },
+          "rqstItmQty": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Rqstitmqty",
+            "description": "청구수량. Decimal 문자열"
+          },
+          "inaudQty": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Inaudqty",
+            "description": "해당 회차 불출수량. 불출이력이 없으면 0"
+          },
+          "rmnQty": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Rmnqty",
+            "description": "전체 IBM 누적 불출을 차감한 조회시점 현재 잔량. 회차별로 재계산하지 않음"
+          },
+          "rqstItmRsn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrsn"
+          },
+          "rqstDeptId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstdeptid"
+          },
+          "rqstUsrId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstusrid"
+          },
+          "rqstItmRmk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrmk",
+            "description": "청구상세 비고"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rn",
+          "rqstDt",
+          "rqstItmNo",
+          "rqstItmSeq",
+          "insrlNo",
+          "insrlSeq",
+          "itmGrpNm",
+          "itmCd",
+          "itmNm",
+          "itmSzNm",
+          "rqstItmQty",
+          "inaudQty",
+          "rmnQty",
+          "rqstItmRsn",
+          "rqstDeptId",
+          "rqstUsrId",
+          "rqstItmRmk"
+        ],
+        "title": "CommItmRqstStatusRow"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

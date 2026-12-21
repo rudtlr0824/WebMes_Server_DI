@@ -1,0 +1,1506 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KSTD API",
+    "description": "ERP/MES 통합 플랫폼 API",
+    "contact": {
+      "name": "J Smart Solution",
+      "email": "smart@jss21.com"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/comm/item/request": {
+      "get": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 의뢰 목록 조회",
+        "operationId": "get_list_comm_item_request_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fmDt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fmdt"
+            }
+          },
+          {
+            "name": "toDt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Todt"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterListResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 마스터 등록",
+        "description": "마스터만 등록합니다. 마스터와 품목을 함께 저장하려면 /batch를 사용하세요. 청구번호는 SQL에서 발급합니다.",
+        "operationId": "insert_comm_item_request_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 마스터 수정",
+        "operationId": "update_comm_item_request_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 마스터·상세 전체 삭제",
+        "operationId": "delete_comm_item_request_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rqstItmNo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "title": "Rqstitmno"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comm/item/request/detail": {
+      "get": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 상세 품목 조회",
+        "description": "불출수량은 읽기 전용입니다. editableFlg=N인 행은 수정·삭제할 수 없습니다. 없는 청구번호는 빈 목록을 반환합니다.",
+        "operationId": "get_detail_comm_item_request_detail_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rqstItmNo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "title": "Rqstitmno"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailListResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 상세 품목 등록",
+        "operationId": "insert_detail_comm_item_request_detail_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetailInsert"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 상세 품목 수정",
+        "operationId": "update_detail_comm_item_request_detail_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetailUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 상세 품목 삭제",
+        "operationId": "delete_detail_comm_item_request_detail_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rqstItmNo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "title": "Rqstitmno"
+            }
+          },
+          {
+            "name": "rqstItmSeq",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 999,
+              "minimum": 1,
+              "title": "Rqstitmseq"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comm/item/request/batch": {
+      "post": {
+        "tags": [
+          "COMM - 자재청구 의뢰등록"
+        ],
+        "summary": "자재청구 마스터·상세 일괄 저장",
+        "description": "rqstItmNo=null이면 신규, 번호가 있으면 수정합니다. 마스터 → 상세 삭제 → 수정 → 추가 순서로 같은 연결·트랜잭션에서 실행하며 실패 시 전체 롤백합니다. 요청에 없는 상세는 보존합니다. 반환 insertedItems는 입력 추가 순서이며 SQL이 발급한 상세순번을 포함합니다.",
+        "operationId": "batch_comm_item_request_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SQL 업무 오류: 대상 없음, 불출로 인한 변경 불가 등. detail에 업무 메시지 반환"
+          },
+          "401": {
+            "description": "로그인 토큰·세션 또는 채널·사용자 정보 오류"
+          },
+          "500": {
+            "description": "DB 시스템 오류 또는 프로시저 응답 계약 오류"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchInput": {
+        "properties": {
+          "rqstDt": {
+            "type": "string",
+            "format": "date",
+            "title": "Rqstdt",
+            "description": "청구일자. 저장 컬럼 SQL DATETIME의 최소일 1753-01-01 이상"
+          },
+          "rqstDeptId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstdeptid",
+            "description": "화면에서 선택한 요청부서 ID"
+          },
+          "rqstUsrId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstusrid",
+            "description": "화면에서 선택한 요청자 ID (로그인 사용자와 다를 수 있음)"
+          },
+          "rqstItmNo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmno",
+            "description": "신규는 null, 수정은 기존 청구번호"
+          },
+          "insertItems": {
+            "items": {
+              "$ref": "#/components/schemas/DetailInput"
+            },
+            "type": "array",
+            "title": "Insertitems"
+          },
+          "updateItems": {
+            "items": {
+              "$ref": "#/components/schemas/DetailChange"
+            },
+            "type": "array",
+            "title": "Updateitems"
+          },
+          "deleteItems": {
+            "items": {
+              "$ref": "#/components/schemas/DetailDelete"
+            },
+            "type": "array",
+            "title": "Deleteitems"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstDt",
+          "rqstDeptId",
+          "rqstUsrId"
+        ],
+        "title": "BatchInput",
+        "examples": [
+          {
+            "deleteItems": [],
+            "insertItems": [
+              {
+                "rqstItmCd": "PRD-PRS-001",
+                "rqstItmQty": "3.0000000000000",
+                "rqstItmRmk": "",
+                "rqstItmRsn": "생산 테스트"
+              }
+            ],
+            "rqstDeptId": "61230",
+            "rqstDt": "2026-10-29",
+            "rqstUsrId": "SY",
+            "updateItems": []
+          },
+          {
+            "deleteItems": [],
+            "insertItems": [],
+            "rqstDeptId": "61230",
+            "rqstDt": "2026-10-29",
+            "rqstItmNo": "DO261028-0001",
+            "rqstUsrId": "SY",
+            "updateItems": [
+              {
+                "rqstItmCd": "PRD-PRS-001",
+                "rqstItmQty": "15",
+                "rqstItmRmk": "수정",
+                "rqstItmSeq": 1
+              }
+            ]
+          }
+        ]
+      },
+      "BatchResult": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          },
+          "insertedItems": {
+            "items": {
+              "$ref": "#/components/schemas/DetailResult"
+            },
+            "type": "array",
+            "title": "Inserteditems"
+          },
+          "updatedItems": {
+            "items": {
+              "$ref": "#/components/schemas/DetailResult"
+            },
+            "type": "array",
+            "title": "Updateditems"
+          },
+          "deletedItems": {
+            "items": {
+              "$ref": "#/components/schemas/DetailResult"
+            },
+            "type": "array",
+            "title": "Deleteditems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rtnCd",
+          "rtnMsg",
+          "rqstItmNo",
+          "insertedItems",
+          "updatedItems",
+          "deletedItems"
+        ],
+        "title": "BatchResult"
+      },
+      "DeleteResult": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          },
+          "delDtlCnt": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deldtlcnt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rtnCd",
+          "rtnMsg",
+          "rqstItmNo",
+          "delDtlCnt"
+        ],
+        "title": "DeleteResult"
+      },
+      "DetailChange": {
+        "properties": {
+          "rqstItmCd": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmcd"
+          },
+          "rqstItmQty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,26}0*$)\\d{0,12}\\.\\d{0,13}0*$)"
+              }
+            ],
+            "title": "Rqstitmqty",
+            "description": "0 초과 NUMERIC(25,13). 정밀도 보존을 위해 문자열 전달 권장"
+          },
+          "rqstItmRsn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrsn"
+          },
+          "rqstItmRmk": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrmk"
+          },
+          "rqstItmSeq": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Rqstitmseq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstItmCd",
+          "rqstItmQty",
+          "rqstItmSeq"
+        ],
+        "title": "DetailChange"
+      },
+      "DetailDelete": {
+        "properties": {
+          "rqstItmSeq": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Rqstitmseq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstItmSeq"
+        ],
+        "title": "DetailDelete"
+      },
+      "DetailInput": {
+        "properties": {
+          "rqstItmCd": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmcd"
+          },
+          "rqstItmQty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,26}0*$)\\d{0,12}\\.\\d{0,13}0*$)"
+              }
+            ],
+            "title": "Rqstitmqty",
+            "description": "0 초과 NUMERIC(25,13). 정밀도 보존을 위해 문자열 전달 권장"
+          },
+          "rqstItmRsn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrsn"
+          },
+          "rqstItmRmk": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrmk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstItmCd",
+          "rqstItmQty"
+        ],
+        "title": "DetailInput"
+      },
+      "DetailInsert": {
+        "properties": {
+          "rqstItmCd": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmcd"
+          },
+          "rqstItmQty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,26}0*$)\\d{0,12}\\.\\d{0,13}0*$)"
+              }
+            ],
+            "title": "Rqstitmqty",
+            "description": "0 초과 NUMERIC(25,13). 정밀도 보존을 위해 문자열 전달 권장"
+          },
+          "rqstItmRsn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrsn"
+          },
+          "rqstItmRmk": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrmk"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstItmCd",
+          "rqstItmQty",
+          "rqstItmNo"
+        ],
+        "title": "DetailInsert"
+      },
+      "DetailListResult": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd",
+            "default": "OK"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg",
+            "default": "조회 성공"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DetailRow"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DetailListResult"
+      },
+      "DetailResult": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          },
+          "rqstItmSeq": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Rqstitmseq"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rtnCd",
+          "rtnMsg",
+          "rqstItmNo",
+          "rqstItmSeq"
+        ],
+        "title": "DetailResult"
+      },
+      "DetailRow": {
+        "properties": {
+          "rn": {
+            "type": "integer",
+            "title": "Rn"
+          },
+          "chnlCd": {
+            "type": "string",
+            "title": "Chnlcd"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "title": "Rqstitmno"
+          },
+          "rqstItmSeq": {
+            "type": "integer",
+            "title": "Rqstitmseq"
+          },
+          "rqstItmCd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmcd"
+          },
+          "itmNm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itmnm"
+          },
+          "uomCd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uomcd"
+          },
+          "itmSzNm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itmsznm"
+          },
+          "rqstItmQty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmqty"
+          },
+          "rqstItmRsn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrsn"
+          },
+          "rqstItmRmk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrmk"
+          },
+          "rqstOutQty": {
+            "type": "integer",
+            "title": "Rqstoutqty",
+            "description": "읽기 전용 불출수량"
+          },
+          "editableFlg": {
+            "type": "string",
+            "enum": [
+              "Y",
+              "N"
+            ],
+            "title": "Editableflg",
+            "description": "N이면 SQL에서 수정·삭제 차단"
+          },
+          "rqstDeptId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstdeptid"
+          },
+          "rqstUsrId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstusrid"
+          },
+          "creUsrId": {
+            "type": "string",
+            "title": "Creusrid"
+          },
+          "creDt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Credt"
+          },
+          "updUsrId": {
+            "type": "string",
+            "title": "Updusrid"
+          },
+          "updDt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Upddt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rn",
+          "chnlCd",
+          "rqstItmNo",
+          "rqstItmSeq",
+          "rqstItmCd",
+          "itmNm",
+          "uomCd",
+          "itmSzNm",
+          "rqstItmQty",
+          "rqstItmRsn",
+          "rqstItmRmk",
+          "rqstOutQty",
+          "editableFlg",
+          "rqstDeptId",
+          "rqstUsrId",
+          "creUsrId",
+          "creDt",
+          "updUsrId",
+          "updDt"
+        ],
+        "title": "DetailRow"
+      },
+      "DetailUpdate": {
+        "properties": {
+          "rqstItmCd": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmcd"
+          },
+          "rqstItmQty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,26}0*$)\\d{0,12}\\.\\d{0,13}0*$)"
+              }
+            ],
+            "title": "Rqstitmqty",
+            "description": "0 초과 NUMERIC(25,13). 정밀도 보존을 위해 문자열 전달 권장"
+          },
+          "rqstItmRsn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrsn"
+          },
+          "rqstItmRmk": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstitmrmk"
+          },
+          "rqstItmSeq": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Rqstitmseq"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstItmCd",
+          "rqstItmQty",
+          "rqstItmSeq",
+          "rqstItmNo"
+        ],
+        "title": "DetailUpdate"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MasterInput": {
+        "properties": {
+          "rqstDt": {
+            "type": "string",
+            "format": "date",
+            "title": "Rqstdt",
+            "description": "청구일자. 저장 컬럼 SQL DATETIME의 최소일 1753-01-01 이상"
+          },
+          "rqstDeptId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstdeptid",
+            "description": "화면에서 선택한 요청부서 ID"
+          },
+          "rqstUsrId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstusrid",
+            "description": "화면에서 선택한 요청자 ID (로그인 사용자와 다를 수 있음)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstDt",
+          "rqstDeptId",
+          "rqstUsrId"
+        ],
+        "title": "MasterInput"
+      },
+      "MasterListResult": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd",
+            "default": "OK"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg",
+            "default": "조회 성공"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MasterRow"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "MasterListResult"
+      },
+      "MasterRow": {
+        "properties": {
+          "rn": {
+            "type": "integer",
+            "title": "Rn"
+          },
+          "chnlCd": {
+            "type": "string",
+            "title": "Chnlcd"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "title": "Rqstitmno"
+          },
+          "rqstDt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstdt"
+          },
+          "rqstDeptId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstdeptid"
+          },
+          "rqstUsrId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rqstusrid"
+          },
+          "creUsrId": {
+            "type": "string",
+            "title": "Creusrid"
+          },
+          "creDt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Credt"
+          },
+          "updUsrId": {
+            "type": "string",
+            "title": "Updusrid"
+          },
+          "updDt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Upddt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rn",
+          "chnlCd",
+          "rqstItmNo",
+          "rqstDt",
+          "rqstDeptId",
+          "rqstUsrId",
+          "creUsrId",
+          "creDt",
+          "updUsrId",
+          "updDt"
+        ],
+        "title": "MasterRow"
+      },
+      "MasterUpdate": {
+        "properties": {
+          "rqstDt": {
+            "type": "string",
+            "format": "date",
+            "title": "Rqstdt",
+            "description": "청구일자. 저장 컬럼 SQL DATETIME의 최소일 1753-01-01 이상"
+          },
+          "rqstDeptId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstdeptid",
+            "description": "화면에서 선택한 요청부서 ID"
+          },
+          "rqstUsrId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstusrid",
+            "description": "화면에서 선택한 요청자 ID (로그인 사용자와 다를 수 있음)"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rqstDt",
+          "rqstDeptId",
+          "rqstUsrId",
+          "rqstItmNo"
+        ],
+        "title": "MasterUpdate"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WriteResult": {
+        "properties": {
+          "rtnCd": {
+            "type": "string",
+            "const": "OK",
+            "title": "Rtncd"
+          },
+          "rtnMsg": {
+            "type": "string",
+            "title": "Rtnmsg"
+          },
+          "rqstItmNo": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Rqstitmno"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rtnCd",
+          "rtnMsg",
+          "rqstItmNo"
+        ],
+        "title": "WriteResult"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

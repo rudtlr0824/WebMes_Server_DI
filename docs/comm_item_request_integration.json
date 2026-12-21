@@ -1,0 +1,27 @@
+{
+  "mode": "rollback_only",
+  "checks": [
+    "database_is_KSTD",
+    "preserved_master_exists",
+    "real_master_list",
+    "real_detail_list",
+    "read_decimal_json",
+    "separate_generated_number",
+    "real_detail_insert_and_sequence",
+    "real_detail_update_precision",
+    "initial_out_zero",
+    "real_detail_and_master_delete",
+    "master_deleted_in_transaction",
+    "real_batch_new",
+    "real_batch_update_add_delete",
+    "untouched_row_preserved",
+    "other_channel_hidden",
+    "cross_channel_mutation_denied_and_rolled_back",
+    "batch_error_full_rollback",
+    "batch_error_details_rolled_back",
+    "preserved_fixture_unchanged"
+  ],
+  "business_commits": 0,
+  "commit_boundaries_intercepted": 10,
+  "status": "passed"
+}

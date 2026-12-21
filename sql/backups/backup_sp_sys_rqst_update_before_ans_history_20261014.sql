@@ -1,0 +1,23 @@
+CREATE   PROCEDURE dbo.SP_SYS_RQST_UPDATE
+(
+    @CHNL_CD     VARCHAR(50),
+    @NTC_NO      INT,
+    @TIT_DESC    VARCHAR(200),
+    @SUBJ_DESC   TEXT,
+    @NTC_STS_CD  VARCHAR(1) = NULL,
+    @UPD_USR_ID  VARCHAR(50)
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE TB_SYS_NTC
+       SET TIT_DESC   = @TIT_DESC
+         , SUBJ_DESC  = @SUBJ_DESC
+         , NTC_STS_CD = COALESCE(@NTC_STS_CD, NTC_STS_CD)
+         , UPD_USR_ID = @UPD_USR_ID
+         , UPD_DT     = GETDATE()
+     WHERE CHNL_CD = @CHNL_CD
+       AND NTC_NO  = @NTC_NO
+       AND NTC_SEQ = '1';
+END

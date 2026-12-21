@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-23",
+  "database": "KSTD",
+  "channel": "C250915-SY",
+  "database_writes": false,
+  "ddl_applied": false,
+  "checks": [
+    {
+      "service": "dwg_itm_dwg_dtl_list",
+      "returned_rows": 1,
+      "null_files": 1,
+      "binary_files": 0,
+      "json_serialized": true
+    },
+    {
+      "service": "dwg_itm_sop_list",
+      "returned_rows": 0,
+      "null_files": 0,
+      "binary_files": 0,
+      "json_serialized": true
+    },
+    {
+      "service": "dwg_mold_dwg_list",
+      "returned_rows": 0,
+      "null_files": 0,
+      "binary_files": 0,
+      "json_serialized": true
+    },
+    {
+      "service": "dwg_eq_dwg_list",
+      "returned_rows": 0,
+      "null_files": 0,
+      "binary_files": 0,
+      "json_serialized": true
+    }
+  ],
+  "automated_tests": {
+    "total": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "drawing_tests": 17,
+    "database": "in-memory DBAPI double for writes",
+    "versions": {
+      "fastapi": "0.128.0",
+      "pydantic": "2.12.5",
+      "sqlalchemy": "2.0.45",
+      "httpx": "0.28.1"
+    },
+    "environment": ".venv Python with existing Anaconda site-packages appended for httpx",
+    "pattern": "test_*.py"
+  },
+  "policy_confirmation": {
+    "policy": 1,
+    "confirmed_by": "user",
+    "put_omitted": "preserve",
+    "put_valid_base64": "replace",
+    "put_explicit_null": "422 for file and optional metadata",
+    "file_only_delete_added": false,
+    "production_code_changed_for_confirmation": false
+  },
+  "policy_revalidation": {
+    "total": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "swagger": [
+      {
+        "method": "POST",
+        "path": "/dwg/itm/dwg/dtl/create",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "PUT",
+        "path": "/dwg/itm/dwg/dtl/update",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "POST",
+        "path": "/dwg/itm/sop/create",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "PUT",
+        "path": "/dwg/itm/sop/update",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "POST",
+        "path": "/dwg/mold/dwg/create",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "PUT",
+        "path": "/dwg/mold/dwg/update",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "POST",
+        "path": "/dwg/eq/dwg/create",
+        "media_type": "application/json",
+        "base64": true
+      },
+      {
+        "method": "PUT",
+        "path": "/dwg/eq/dwg/update",
+        "media_type": "application/json",
+        "base64": true
+      }
+    ],
+    "swagger_source": "app.main.app.openapi(), not deployed server"
+  }
+}

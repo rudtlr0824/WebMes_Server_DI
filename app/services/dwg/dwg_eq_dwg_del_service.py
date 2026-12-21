@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from app.schemas.dwg.dwg_eq_dwg_del_schema import (
+    DwgEqDwgDelRequest,
+    DwgEqDwgDelResponse,
+)
+
+
+class DwgEqDwgDelService:
+    @staticmethod
+    def delete(
+        *,
+        db: Session,
+        chnl_cd: str,
+        payload: DwgEqDwgDelRequest,
+    ) -> DwgEqDwgDelResponse:
+        sql = """
+        EXEC dbo.SP_DWG_EQ_DWG_DEL
+             @CHNL_CD    = ?
+           , @PROD_EQ_NO = ?
+           , @ITM_EQ_SEQ = ?;
+        """
+
+        raw_conn = db.connection().connection
+        cur = raw_conn.cursor()
+
+        cur.execute(
+            sql,
+            (
+                chnl_cd,
+                payload.prod_eq_no,
+                payload.itm_eq_seq,
+            ),
+        )
+
+        result_row = None
+
+        while True:
+            if cur.description:
+                cols = [description[0] for description in cur.description]
+                rows = cur.fetchall()
+
+                if rows:
+                    data = dict(zip(cols, rows[0]))
+                    normalized = {key.lower(): value for key, value in data.items()}
+
+                    if "rtn_cd" in normalized and "rtn_msg" in normalized:
+                        result_row = normalized
+                        break
+
+            if not cur.nextset():
+                break
+
+        raw_conn.commit()
+
+        if not result_row:
+            return DwgEqDwgDelResponse(
+                rtn_cd="0",
+                rtn_msg="처리 결과를 받지 못했습니다.",
+                prod_eq_no=payload.prod_eq_no,
+                itm_eq_seq=payload.itm_eq_seq,
+            )
+
+        return DwgEqDwgDelResponse(**result_row)

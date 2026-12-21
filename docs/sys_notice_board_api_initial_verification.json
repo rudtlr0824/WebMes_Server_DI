@@ -1,0 +1,1431 @@
+{
+  "verified_on": "2026-10-23",
+  "channel": "C250915-SY",
+  "mode": "api",
+  "preflight": {
+    "database_name": "KSTD",
+    "server_name": "WIN-FTAR0QLUFKD\\JSS",
+    "login_name": "gsdb",
+    "database_user": "dbo",
+    "procedures": [
+      {
+        "name": "SP_SYS_NTC_INSERT",
+        "definition": "CREATE PROCEDURE [dbo].[SP_SYS_NTC_INSERT]\r\n@CHNL_CD varchar(50), @TIT_DESC nvarchar(200), @SUBJ_DESC nvarchar(MAX), @FILE_NM nvarchar(200), @NTC_FILE varbinary(MAX), @LOGIN_USR_ID varchar(50), @NTC_CD varchar(1) = 'A'\r\nWITH EXEC AS CALLER\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    INSERT INTO TB_SYS_NTC (\r\n          CHNL_CD\r\n        , NTC_CD\r\n        -- ❌ NTC_NO 제거 (IDENTITY)\r\n        , NTC_SEQ\r\n        , TIT_DESC\r\n        , SUBJ_DESC\r\n        , FILE_NM\r\n        , NTC_FILE\r\n        , CRE_USR_ID\r\n        , CRE_DT\r\n        , UPD_USR_ID\r\n        , UPD_DT\r\n    )\r\n    VALUES (\r\n          @CHNL_CD\r\n        , @NTC_CD\r\n        , '1'\r\n        , @TIT_DESC\r\n        , @SUBJ_DESC\r\n        , @FILE_NM\r\n        , @NTC_FILE\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n        , @LOGIN_USR_ID\r\n        , GETDATE()\r\n    );\r\n    /* 방금 등록된 공지사항 번호 반환 */\r\nSELECT CAST(SCOPE_IDENTITY() AS INT) AS NTC_NO;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@TIT_DESC",
+            "type_name": "nvarchar",
+            "max_length": 400,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@SUBJ_DESC",
+            "type_name": "nvarchar",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@FILE_NM",
+            "type_name": "nvarchar",
+            "max_length": 400,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_FILE",
+            "type_name": "varbinary",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@LOGIN_USR_ID",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_DETAIL",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_DETAIL\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_NO  VARCHAR(200),\r\n    @NTC_CD VARCHAR(1) = 'A'\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    SELECT\r\n          (SELECT X.USR_N1ST_NM\r\n             FROM dbo.TB_SYS_USR AS X\r\n            WHERE X.CHNL_CD = T1.CHNL_CD\r\n              AND X.USR_ID = T1.CRE_USR_ID\r\n          ) AS CRE_USR_NM\r\n        , CONVERT(VARCHAR, T1.CRE_DT, 23) AS CRE_DT\r\n        , CONVERT(VARCHAR, T1.UPD_DT, 23) AS UPD_DT\r\n        , T1.SUBJ_DESC\r\n        , T1.FILE_NM\r\n        , CASE\r\n              WHEN T1.NTC_FILE IS NOT NULL\r\n               AND DATALENGTH(T1.NTC_FILE) > 0\r\n              THEN 1\r\n              ELSE 0\r\n          END AS HAS_FILE\r\n    FROM dbo.TB_SYS_NTC AS T1\r\n    WHERE T1.CHNL_CD = @CHNL_CD\r\n      AND T1.NTC_CD = @NTC_CD\r\n      AND T1.NTC_NO = @NTC_NO\r\n      AND T1.NTC_SEQ = 1;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "varchar",
+            "max_length": 200,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_UPDATE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_UPDATE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_NO      INT,\r\n    @TIT_DESC    NVARCHAR(200),\r\n    @SUBJ_DESC   NVARCHAR(MAX),\r\n    @UPD_USR_ID  VARCHAR(50),\r\n    @NTC_CD VARCHAR(1) = 'A'\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    UPDATE TB_SYS_NTC\r\n       SET TIT_DESC   = @TIT_DESC      -- 공지사항 제목\r\n         , SUBJ_DESC  = @SUBJ_DESC     -- 공지사항 내용\r\n         , UPD_USR_ID = @UPD_USR_ID    -- 수정자\r\n         , UPD_DT     = GETDATE()      -- 수정일\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = @NTC_CD\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = '1';              -- 고정값\r\n    SELECT @@ROWCOUNT AS AFFECTED_ROWS;\r\nEND",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "int",
+            "max_length": 4,
+            "precision": 10,
+            "scale": 0
+          },
+          {
+            "name": "@TIT_DESC",
+            "type_name": "nvarchar",
+            "max_length": 400,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@SUBJ_DESC",
+            "type_name": "nvarchar",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@UPD_USR_ID",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_DELETE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_DELETE\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_NO  INT,\r\n    @NTC_CD VARCHAR(1) = 'A'\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD IS NULL OR @NTC_CD NOT IN ('A', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    DELETE FROM TB_SYS_NTC\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = @NTC_CD      -- 공지사항/게시판 대상 유형\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = '1';     -- 고정값\r\n    SELECT @@ROWCOUNT AS AFFECTED_ROWS;\r\nEND",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "int",
+            "max_length": 4,
+            "precision": 10,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_LIST",
+        "definition": "-- Omitted boundaries mean an open interval; request list uses a separate procedure.\r\nCREATE PROCEDURE dbo.SP_SYS_NTC_LIST\r\n(\r\n    @CHNL_CD VARCHAR(50),\r\n    @NTC_CD  CHAR(1),\r\n    @FM_DT   DATETIME,\r\n    @TO_DT   DATETIME\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    SELECT\r\n        ROW_NUMBER() OVER (ORDER BY CRE_DT DESC) AS RN,\r\n        TIT_DESC,\r\n        CONVERT(VARCHAR, CRE_DT, 23) AS CRE_DT,\r\n        NTC_NO\r\n    FROM TB_SYS_NTC\r\n    WHERE CHNL_CD = @CHNL_CD\r\n      AND NTC_CD  = @NTC_CD\r\n      AND (@FM_DT IS NULL OR CRE_DT >= DATEADD(DAY, DATEDIFF(DAY, 0, @FM_DT), 0))\r\n      AND (@TO_DT IS NULL OR CRE_DT < DATEADD(DAY, DATEDIFF(DAY, 0, @TO_DT) + 1, 0));\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "char",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@FM_DT",
+            "type_name": "datetime",
+            "max_length": 8,
+            "precision": 23,
+            "scale": 3
+          },
+          {
+            "name": "@TO_DT",
+            "type_name": "datetime",
+            "max_length": 8,
+            "precision": 23,
+            "scale": 3
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_FILE_UPDATE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_UPDATE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_CD      VARCHAR(1),\r\n    @NTC_NO      NUMERIC(8, 0),\r\n    @NTC_SEQ     NUMERIC(3, 0),\r\n    @FILE_NM     VARCHAR(500),\r\n    @NTC_FILE    VARBINARY(MAX),\r\n    @UPD_USR_ID  VARCHAR(20)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n    SET XACT_ABORT ON;\r\n\r\n    IF @NTC_CD NOT IN ('A', 'B', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    BEGIN TRY\r\n        BEGIN TRANSACTION;\r\n\r\n        UPDATE dbo.TB_SYS_NTC\r\n           SET FILE_NM     = @FILE_NM\r\n             , NTC_FILE    = @NTC_FILE\r\n             , UPD_USR_ID  = @UPD_USR_ID\r\n             , UPD_DT      = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND NTC_CD  = @NTC_CD\r\n           AND NTC_NO  = @NTC_NO\r\n           AND NTC_SEQ = @NTC_SEQ;\r\n\r\n        DECLARE @AFFECTED_ROWS INT = @@ROWCOUNT;\r\n\r\n        COMMIT TRANSACTION;\r\n\r\n        SELECT @AFFECTED_ROWS AS AFFECTED_ROWS;\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF XACT_STATE() <> 0\r\n            ROLLBACK TRANSACTION;\r\n        THROW;\r\n    END CATCH;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_SEQ",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "@FILE_NM",
+            "type_name": "varchar",
+            "max_length": 500,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_FILE",
+            "type_name": "varbinary",
+            "max_length": -1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@UPD_USR_ID",
+            "type_name": "varchar",
+            "max_length": 20,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_FILE_DELETE",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DELETE\r\n(\r\n    @CHNL_CD     VARCHAR(50),\r\n    @NTC_CD      VARCHAR(1),\r\n    @NTC_NO      NUMERIC(8, 0),\r\n    @NTC_SEQ     NUMERIC(3, 0),\r\n    @UPD_USR_ID  VARCHAR(20)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n    SET XACT_ABORT ON;\r\n\r\n    IF @NTC_CD NOT IN ('A', 'B', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    BEGIN TRY\r\n        BEGIN TRANSACTION;\r\n\r\n        UPDATE dbo.TB_SYS_NTC\r\n           SET FILE_NM     = NULL\r\n             , NTC_FILE    = NULL\r\n             , UPD_USR_ID  = @UPD_USR_ID\r\n             , UPD_DT      = GETDATE()\r\n         WHERE CHNL_CD = @CHNL_CD\r\n           AND NTC_CD  = @NTC_CD\r\n           AND NTC_NO  = @NTC_NO\r\n           AND NTC_SEQ = @NTC_SEQ\r\n           AND NTC_FILE IS NOT NULL\r\n           AND DATALENGTH(NTC_FILE) > 0;\r\n\r\n        DECLARE @AFFECTED_ROWS INT = @@ROWCOUNT;\r\n\r\n        COMMIT TRANSACTION;\r\n\r\n        SELECT @AFFECTED_ROWS AS AFFECTED_ROWS;\r\n    END TRY\r\n    BEGIN CATCH\r\n        IF XACT_STATE() <> 0\r\n            ROLLBACK TRANSACTION;\r\n        THROW;\r\n    END CATCH;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_SEQ",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 3,
+            "scale": 0
+          },
+          {
+            "name": "@UPD_USR_ID",
+            "type_name": "varchar",
+            "max_length": 20,
+            "precision": 0,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      },
+      {
+        "name": "SP_SYS_NTC_FILE_DOWNLOAD",
+        "definition": "CREATE PROCEDURE dbo.SP_SYS_NTC_FILE_DOWNLOAD\r\n(\r\n    @CHNL_CD  VARCHAR(50),\r\n    @NTC_CD   VARCHAR(1),\r\n    @NTC_NO   NUMERIC(8, 0),\r\n    @NTC_SEQ  NUMERIC(3, 0)\r\n)\r\nAS\r\nBEGIN\r\n    SET NOCOUNT ON;\r\n\r\n    IF @NTC_CD NOT IN ('A', 'B', 'C')\r\n        THROW 50001, 'Invalid NTC_CD.', 1;\r\n\r\n    SELECT FILE_NM\r\n         , NTC_FILE\r\n      FROM dbo.TB_SYS_NTC\r\n     WHERE CHNL_CD = @CHNL_CD\r\n       AND NTC_CD  = @NTC_CD\r\n       AND NTC_NO  = @NTC_NO\r\n       AND NTC_SEQ = @NTC_SEQ;\r\nEND;",
+        "parameters": [
+          {
+            "name": "@CHNL_CD",
+            "type_name": "varchar",
+            "max_length": 50,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_CD",
+            "type_name": "varchar",
+            "max_length": 1,
+            "precision": 0,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_NO",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 8,
+            "scale": 0
+          },
+          {
+            "name": "@NTC_SEQ",
+            "type_name": "numeric",
+            "max_length": 5,
+            "precision": 3,
+            "scale": 0
+          }
+        ],
+        "matches_reviewed_sql": true
+      }
+    ],
+    "triggers": [],
+    "test_user": [
+      {
+        "USR_ID": "SY",
+        "USR_N1ST_NM": "시스템관리자"
+      }
+    ],
+    "counts": [
+      {
+        "NTC_CD": "A",
+        "row_count": 26
+      },
+      {
+        "NTC_CD": "B",
+        "row_count": 19
+      }
+    ],
+    "identity": "460",
+    "table_fingerprint": "e225bf6f70e61bd309a0036666c74a54223570196079cfdf199a70c00a40745e",
+    "request_definitions_unchanged": true
+  },
+  "marker": "NOTICE_API_ffcdac528acd49bcb202d264481a6714",
+  "cases": [
+    {
+      "label": "A_insert",
+      "method": "POST",
+      "url": "/sys/notice",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "공지사항이 등록되었습니다.",
+        "data": {
+          "ntcNo": 461
+        }
+      }
+    },
+    {
+      "label": "C_insert",
+      "method": "POST",
+      "url": "/sys/notice",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "공지사항이 등록되었습니다.",
+        "data": {
+          "ntcNo": 462
+        }
+      }
+    },
+    {
+      "label": "A_list_all",
+      "method": "GET",
+      "url": "/sys/notice?ntcCd=A",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": [
+          {
+            "rn": 1,
+            "ntcNo": 461,
+            "titDesc": "NOTICE_API_ffcdac528acd49bcb202d264481a6714A",
+            "creDt": "2026-10-23"
+          },
+          {
+            "rn": 2,
+            "ntcNo": 456,
+            "titDesc": "TEST1023",
+            "creDt": "2026-10-23"
+          },
+          {
+            "rn": 3,
+            "ntcNo": 451,
+            "titDesc": "JSS",
+            "creDt": "2026-10-15"
+          },
+          {
+            "rn": 4,
+            "ntcNo": 449,
+            "titDesc": "test123",
+            "creDt": "2026-10-15"
+          },
+          {
+            "rn": 5,
+            "ntcNo": 448,
+            "titDesc": "test7689",
+            "creDt": "2026-10-14"
+          },
+          {
+            "rn": 6,
+            "ntcNo": 447,
+            "titDesc": "test ",
+            "creDt": "2026-10-13"
+          },
+          {
+            "rn": 7,
+            "ntcNo": 445,
+            "titDesc": "Tashkent",
+            "creDt": "2026-10-12"
+          },
+          {
+            "rn": 8,
+            "ntcNo": 444,
+            "titDesc": "test",
+            "creDt": "2026-10-12"
+          },
+          {
+            "rn": 9,
+            "ntcNo": 442,
+            "titDesc": "공지사항 테스트",
+            "creDt": "2026-10-09"
+          },
+          {
+            "rn": 10,
+            "ntcNo": 434,
+            "titDesc": "uzb02",
+            "creDt": "2026-10-05"
+          },
+          {
+            "rn": 11,
+            "ntcNo": 432,
+            "titDesc": "UZB",
+            "creDt": "2026-10-05"
+          },
+          {
+            "rn": 12,
+            "ntcNo": 429,
+            "titDesc": "thtyrhjrthtrh",
+            "creDt": "2026-10-02"
+          },
+          {
+            "rn": 13,
+            "ntcNo": 428,
+            "titDesc": "우즈베키스탄",
+            "creDt": "2026-10-02"
+          },
+          {
+            "rn": 14,
+            "ntcNo": 427,
+            "titDesc": "MMMM",
+            "creDt": "2026-10-01"
+          },
+          {
+            "rn": 15,
+            "ntcNo": 426,
+            "titDesc": "KKKK",
+            "creDt": "2026-10-01"
+          },
+          {
+            "rn": 16,
+            "ntcNo": 424,
+            "titDesc": "test",
+            "creDt": "2026-10-01"
+          },
+          {
+            "rn": 17,
+            "ntcNo": 422,
+            "titDesc": "test 2026.10.01",
+            "creDt": "2026-10-01"
+          },
+          {
+            "rn": 18,
+            "ntcNo": 418,
+            "titDesc": "fdfs",
+            "creDt": "2026-10-01"
+          },
+          {
+            "rn": 19,
+            "ntcNo": 414,
+            "titDesc": "ㅅㄷㄴㅅ",
+            "creDt": "2026-09-30"
+          },
+          {
+            "rn": 20,
+            "ntcNo": 413,
+            "titDesc": "test0930",
+            "creDt": "2026-09-30"
+          },
+          {
+            "rn": 21,
+            "ntcNo": 411,
+            "titDesc": "etst",
+            "creDt": "2026-09-29"
+          },
+          {
+            "rn": 22,
+            "ntcNo": 408,
+            "titDesc": "파일 테스트2",
+            "creDt": "2026-02-09"
+          },
+          {
+            "rn": 23,
+            "ntcNo": 407,
+            "titDesc": "파일 테스트",
+            "creDt": "2026-02-09"
+          },
+          {
+            "rn": 24,
+            "ntcNo": 405,
+            "titDesc": "1",
+            "creDt": "2025-11-14"
+          },
+          {
+            "rn": 25,
+            "ntcNo": 401,
+            "titDesc": "Calibri Test version ",
+            "creDt": "2025-10-22"
+          },
+          {
+            "rn": 26,
+            "ntcNo": 400,
+            "titDesc": "Test 2",
+            "creDt": "2025-10-22"
+          },
+          {
+            "rn": 27,
+            "ntcNo": 398,
+            "titDesc": "김경식 TEST",
+            "creDt": "2025-10-22"
+          }
+        ]
+      }
+    },
+    {
+      "label": "C_list_all",
+      "method": "GET",
+      "url": "/sys/notice?ntcCd=C",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": [
+          {
+            "rn": 1,
+            "ntcNo": 462,
+            "titDesc": "NOTICE_API_ffcdac528acd49bcb202d264481a6714C",
+            "creDt": "2026-10-23"
+          }
+        ]
+      }
+    },
+    {
+      "label": "A_detail",
+      "method": "GET",
+      "url": "/sys/notice/461",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": {
+          "creUsrNm": "시스템관리자",
+          "creDt": "2026-10-23",
+          "updDt": "2026-10-23",
+          "subjDesc": "한글 등록 내용",
+          "hasFile": false,
+          "fileNm": null,
+          "downloadUrl": null
+        }
+      }
+    },
+    {
+      "label": "A_update",
+      "method": "PUT",
+      "url": "/sys/notice/461",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "공지사항이 수정되었습니다."
+      }
+    },
+    {
+      "label": "A_file_upload",
+      "method": "POST",
+      "url": "/sys/notice/461/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 저장되었습니다."
+      }
+    },
+    {
+      "label": "A_file_replace",
+      "method": "POST",
+      "url": "/sys/notice/461/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 저장되었습니다."
+      }
+    },
+    {
+      "label": "A_detail_with_file",
+      "method": "GET",
+      "url": "/sys/notice/461?ntcCd=A",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": {
+          "creUsrNm": "시스템관리자",
+          "creDt": "2026-10-23",
+          "updDt": "2026-10-23",
+          "subjDesc": "한글 수정 본문 가나다",
+          "hasFile": true,
+          "fileNm": "검증.txt",
+          "downloadUrl": "/sys/notice/461/download?ntcCd=A"
+        }
+      }
+    },
+    {
+      "label": "A_file_download",
+      "method": "GET",
+      "url": "/sys/notice/461/download?ntcCd=A",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "body_sha256": "1b5a0fd98f2a707b417e88664a24799cbba4e837ceb6a3208aa9c80894e42cf3",
+      "byte_length": 19
+    },
+    {
+      "label": "A_file_delete",
+      "method": "DELETE",
+      "url": "/sys/notice/461/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 삭제되었습니다."
+      }
+    },
+    {
+      "label": "A_file_missing",
+      "method": "GET",
+      "url": "/sys/notice/461/download?ntcCd=A",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "첨부파일을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "A_type_mismatch",
+      "method": "PUT",
+      "url": "/sys/notice/461",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "C_detail",
+      "method": "GET",
+      "url": "/sys/notice/462",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": {
+          "creUsrNm": "시스템관리자",
+          "creDt": "2026-10-23",
+          "updDt": "2026-10-23",
+          "subjDesc": "한글 등록 내용",
+          "hasFile": false,
+          "fileNm": null,
+          "downloadUrl": null
+        }
+      }
+    },
+    {
+      "label": "C_update",
+      "method": "PUT",
+      "url": "/sys/notice/462",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "공지사항이 수정되었습니다."
+      }
+    },
+    {
+      "label": "C_file_upload",
+      "method": "POST",
+      "url": "/sys/notice/462/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 저장되었습니다."
+      }
+    },
+    {
+      "label": "C_file_replace",
+      "method": "POST",
+      "url": "/sys/notice/462/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 저장되었습니다."
+      }
+    },
+    {
+      "label": "C_detail_with_file",
+      "method": "GET",
+      "url": "/sys/notice/462?ntcCd=C",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": {
+          "creUsrNm": "시스템관리자",
+          "creDt": "2026-10-23",
+          "updDt": "2026-10-23",
+          "subjDesc": "한글 수정 본문 가나다",
+          "hasFile": true,
+          "fileNm": "검증.txt",
+          "downloadUrl": "/sys/notice/462/download?ntcCd=C"
+        }
+      }
+    },
+    {
+      "label": "C_file_download",
+      "method": "GET",
+      "url": "/sys/notice/462/download?ntcCd=C",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "body_sha256": "1b5a0fd98f2a707b417e88664a24799cbba4e837ceb6a3208aa9c80894e42cf3",
+      "byte_length": 19
+    },
+    {
+      "label": "C_file_delete",
+      "method": "DELETE",
+      "url": "/sys/notice/462/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 삭제되었습니다."
+      }
+    },
+    {
+      "label": "C_file_missing",
+      "method": "GET",
+      "url": "/sys/notice/462/download?ntcCd=C",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "첨부파일을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "C_type_mismatch",
+      "method": "PUT",
+      "url": "/sys/notice/462",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "B_insert",
+      "method": "POST",
+      "url": "/sys/request",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "등록 성공",
+        "data": {
+          "ntcNo": 463
+        }
+      }
+    },
+    {
+      "label": "B_detail",
+      "method": "GET",
+      "url": "/sys/request/463",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": {
+          "creUsrNm": "시스템관리자",
+          "creDt": "2026-10-23",
+          "updDt": "2026-10-23",
+          "subjDesc": "개발요청 검증",
+          "ntcAnsDesc": null,
+          "ansUsrId": null,
+          "ansUsrNm": null,
+          "ansCreDt": null,
+          "ansUpdDt": null,
+          "ntcStsCd": "R",
+          "ntcStsNm": "요청접수",
+          "hasFile": false,
+          "fileNm": null,
+          "downloadUrl": null
+        }
+      }
+    },
+    {
+      "label": "B_update",
+      "method": "PUT",
+      "url": "/sys/request/463",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "수정 성공"
+      }
+    },
+    {
+      "label": "B_list",
+      "method": "GET",
+      "url": "/sys/request?fm_dt=2026-10-23&to_dt=2026-10-23",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "조회 성공",
+        "data": [
+          {
+            "rn": 1,
+            "ntcStsCd": "G",
+            "ntcStsNm": "진행중",
+            "ntcNo": 463,
+            "titDesc": "NOTICE_API_ffcdac528acd49bcb202d264481a6714B",
+            "creDt": "2026-10-23"
+          }
+        ]
+      }
+    },
+    {
+      "label": "B_file_upload",
+      "method": "POST",
+      "url": "/sys/request/463/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 저장되었습니다."
+      }
+    },
+    {
+      "label": "B_file_download",
+      "method": "GET",
+      "url": "/sys/request/463/download",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "body_sha256": "51986126f982e7c4509d668078a9de2133d747c5868e64686362d4c25c3e3afc",
+      "byte_length": 9
+    },
+    {
+      "label": "B_file_delete",
+      "method": "DELETE",
+      "url": "/sys/request/463/file",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "첨부파일이 삭제되었습니다."
+      }
+    },
+    {
+      "label": "B_notice_reject_GET",
+      "method": "GET",
+      "url": "/sys/notice/463",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "B_notice_reject_PUT",
+      "method": "PUT",
+      "url": "/sys/notice/463",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "B_notice_reject_DELETE",
+      "method": "DELETE",
+      "url": "/sys/notice/463",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "B_notice_reject_POST/file",
+      "method": "POST",
+      "url": "/sys/notice/463/file",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "B_notice_reject_DELETE/file",
+      "method": "DELETE",
+      "url": "/sys/notice/463/file",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "B_notice_reject_GET/download",
+      "method": "GET",
+      "url": "/sys/notice/463/download",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "wrong_channel_GET",
+      "method": "GET",
+      "url": "/sys/notice/462",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "wrong_channel_PUT",
+      "method": "PUT",
+      "url": "/sys/notice/462",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "wrong_channel_DELETE",
+      "method": "DELETE",
+      "url": "/sys/notice/462",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "wrong_channel_POST/file",
+      "method": "POST",
+      "url": "/sys/notice/462/file",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "wrong_channel_DELETE/file",
+      "method": "DELETE",
+      "url": "/sys/notice/462/file",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "wrong_channel_GET/download",
+      "method": "GET",
+      "url": "/sys/notice/462/download",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "A_delete",
+      "method": "DELETE",
+      "url": "/sys/notice/461",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "공지사항이 삭제되었습니다."
+      }
+    },
+    {
+      "label": "A_deleted_detail",
+      "method": "GET",
+      "url": "/sys/notice/461",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    },
+    {
+      "label": "C_delete",
+      "method": "DELETE",
+      "url": "/sys/notice/462",
+      "status": 200,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "rtnCd": "OK",
+        "rtnMsg": "공지사항이 삭제되었습니다."
+      }
+    },
+    {
+      "label": "C_deleted_detail",
+      "method": "GET",
+      "url": "/sys/notice/462",
+      "status": 404,
+      "transaction_after": {
+        "spid": 73,
+        "tran_count": 2,
+        "xact_state": 1
+      },
+      "response": {
+        "detail": "게시글을 찾을 수 없습니다."
+      }
+    }
+  ],
+  "api_sql_sessions": [
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    },
+    {
+      "spid": 73,
+      "tran_count": 2,
+      "xact_state": 1
+    }
+  ],
+  "created_numbers": [
+    461,
+    462,
+    463
+  ],
+  "outer_transaction": {
+    "spid": 73,
+    "tran_count": 2,
+    "xact_state": 1
+  },
+  "session_commit_does_not_commit_outer": true,
+  "pre_rollback_test_rows": 1,
+  "outer_rollback_completed": true,
+  "after_rollback_transaction": {
+    "spid": 73,
+    "tran_count": 1,
+    "xact_state": 1
+  },
+  "success": true,
+  "after_fingerprint": "e225bf6f70e61bd309a0036666c74a54223570196079cfdf199a70c00a40745e",
+  "existing_data_unchanged": true,
+  "residual_count": 0,
+  "separate_connection_spid": 103,
+  "definitions_after_unchanged": true,
+  "identity_after": "463"
+}
