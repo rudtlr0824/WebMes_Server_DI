@@ -1,0 +1,32 @@
+name: DI 187 api
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: di-187-api
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'rudtlr0824/WebMes_Server_DI' && github.ref == 'refs/heads/master'
+    runs-on: [self-hosted, Windows, X64, di-187-api]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish api
+        shell: powershell
+        run: |
+          & (Get-Content 'E:\DI_MES\shared\python.txt' -First 1) 'E:\DI_MES\shared\di.py' api
+          exit $LASTEXITCODE
+      - name: Check deployed database connection
+        shell: powershell
+        run: |
+          $release = Get-Content 'E:\DI_MES\shared\active.txt' -First 1
+          if ($release -notmatch '^api-[0-9a-f]{10}$') { throw 'Invalid release' }
+          Set-Location "E:\DI_MES\backend\$release"
+          & '.\.venv\Scripts\python.exe' -m scripts.check_di_db
+          exit $LASTEXITCODE

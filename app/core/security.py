@@ -1,12 +1,17 @@
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from jose import jwt, JWTError
 
-# =====================================================
-# CONFIG (환경에 맞게 조정)
-# =====================================================
-SECRET_KEY = "CHANGE_ME_SUPER_SECRET_KEY"
+from dotenv import load_dotenv
+
+load_dotenv()
+SECRET_KEY = os.environ["JWT_ACCESS_SECRET"]
+REFRESH_KEY = os.environ["JWT_REFRESH_SECRET"]
+if not SECRET_KEY.strip() or not REFRESH_KEY.strip():
+    raise RuntimeError("Missing JWT signing key")
+
 ALGORITHM = "HS256"
 
 ACCESS_TOKEN_EXPIRE_MINUTES = 60        # 1시간
@@ -67,13 +72,13 @@ def create_refresh_token(
     if claims:
         payload.update(claims)
 
-    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    token = jwt.encode(payload, REFRESH_KEY, algorithm=ALGORITHM)
     return token, expires_at
 
 
 def decode_refresh_token(token: str) -> Optional[dict]:
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, REFRESH_KEY, algorithms=[ALGORITHM])
         if payload.get("type") != "refresh":
             return None
         return payload
