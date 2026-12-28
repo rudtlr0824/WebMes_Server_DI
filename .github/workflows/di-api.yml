@@ -25,8 +25,14 @@ jobs:
       - name: Check deployed database connection
         shell: powershell
         run: |
-          $release = Get-Content 'E:\DI_MES\shared\active.txt' -First 1
-          if ($release -notmatch '^api-[0-9a-f]{10}$') { throw 'Invalid release' }
-          Set-Location "E:\DI_MES\backend\$release"
-          & '.\.venv\Scripts\python.exe' -m scripts.check_di_db
+          @'
+          import runpy, subprocess
+          deploy = runpy.run_path(r"E:\DI_MES\shared\di.py")
+          release = deploy["active"]()
+          if not release or not release.is_dir():
+              raise SystemExit("No active DI release")
+          raise SystemExit(subprocess.call(
+              [deploy["python"](release), "-m", "scripts.check_di_db"], cwd=release
+          ))
+          '@ | & (Get-Content 'E:\DI_MES\shared\python.txt' -First 1) -I -
           exit $LASTEXITCODE
