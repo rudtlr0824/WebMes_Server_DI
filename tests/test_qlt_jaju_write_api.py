@@ -15,7 +15,7 @@ from test_qlt_jaju_api import FakeDb
 class JajuWriteApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {'chnlCd':'C250915-SY', 'usrId':'SY'}
+        self.user = {'chnlCd':'C260701-DI', 'usrId':'DI'}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -47,7 +47,7 @@ class JajuWriteApiTests(unittest.TestCase):
                     self.assertEqual(response.json(), {'rtnCd':'OK','rtnMsg':'저장되었습니다.','rowCount':2})
                     sql, params = self.db.calls[-1]
                     self.assertIn('EXEC dbo.SP_QLT_JAJU_INSERT', sql)
-                    self.assert_mapping(sql, params, {'CHNL_CD':'C250915-SY','ITM_CD':'500-ITEM001','CUST_ITM_CD':customer,'GBN':gbn,'INSP_DT':'2026-10-23','CRE_USR_ID':'SY','UPD_USR_ID':'SY'})
+                    self.assert_mapping(sql, params, {'CHNL_CD':'C260701-DI','ITM_CD':'500-ITEM001','CUST_ITM_CD':customer,'GBN':gbn,'INSP_DT':'2026-10-23','CRE_USR_ID':'DI','UPD_USR_ID':'DI'})
         self.assertEqual(self.db.commits, 10)
 
     def test_update_all_fifteen_values_classes_customers_and_dates(self):
@@ -55,7 +55,7 @@ class JajuWriteApiTests(unittest.TestCase):
             for customer in ('','test1111'):
                 with self.subTest(gbn=gbn, customer=customer):
                     payload = {**self.update, 'gbn':gbn, 'custItmCd':customer}
-                    expected = {'ITM_CD':'500-ITEM001','INSP_SEQ':Decimal('2'),'GBN':gbn,'INSP_DT':'2026-10-23','INSP_SELF_DT':'2026-10-24','UPD_USR_ID':'SY','CHNL_CD':'C250915-SY','CUST_ITM_CD':customer}
+                    expected = {'ITM_CD':'500-ITEM001','INSP_SEQ':Decimal('2'),'GBN':gbn,'INSP_DT':'2026-10-23','INSP_SELF_DT':'2026-10-24','UPD_USR_ID':'DI','CHNL_CD':'C260701-DI','CUST_ITM_CD':customer}
                     for i in range(1, 6):
                         api_suffix = str(i) if i > 1 else ''
                         sql_suffix = '_' + str(i) if i > 1 else ''
@@ -134,13 +134,13 @@ class JajuWriteApiTests(unittest.TestCase):
         self.assertEqual(self.db.commits, 0)
 
     def test_login_user_aliases_and_body_cannot_override_channel(self):
-        for user in ({'CHNL_CD':'C250915-SY','USR_ID':'SY'}, {'chnl_cd':'C250915-SY','usr_id':'SY'}, {'chnlCd':'C250915-SY','sub':'SY'}):
+        for user in ({'CHNL_CD':'C260701-DI','USR_ID':'DI'}, {'chnl_cd':'C260701-DI','usr_id':'DI'}, {'chnlCd':'C260701-DI','sub':'DI'}):
             self.user = user
             for method, payload in (('POST', self.insert), ('PUT', self.update)):
                 response = self.client.request(method, self.url, json={**payload, 'chnlCd':'spoof','updUsrId':'spoof'})
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual(self.db.calls[-1][1]['chnl_cd'], 'C250915-SY')
-                self.assertEqual(self.db.calls[-1][1]['upd_usr_id'], 'SY')
+                self.assertEqual(self.db.calls[-1][1]['chnl_cd'], 'C260701-DI')
+                self.assertEqual(self.db.calls[-1][1]['upd_usr_id'], 'DI')
 
     def test_openapi_existing_contract(self):
         schema = app.openapi()

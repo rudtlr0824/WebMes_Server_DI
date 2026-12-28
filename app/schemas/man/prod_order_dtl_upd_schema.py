@@ -18,7 +18,7 @@ class ProdOrderDtlUpdRequest(BaseModel):
                 "make_end_dt": "2026-10-20",
                 "prod_pln_dt": "2026-10-15",
                 "dyNgtFlg": "D",
-                "wrk_man_cd": "SY",
+                "wrk_man_cd": "DI",
             }
         },
     )

@@ -29,7 +29,7 @@ class FakeDb:
 class CltBilDtlApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {"chnlCd": "C250915-SY"}
+        self.user = {"chnlCd": "C260701-DI"}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -39,9 +39,9 @@ class CltBilDtlApiTests(unittest.TestCase):
         self.master = {
             "CLT_BIL_NO": "AP261019-0001", "CLT_BIL_DT": date(2026, 10, 19), "AREA_CD": "100",
             "CO_NO": "PRS-C001", "CO_NM": "세림오토모텍", "CLT_CD": None,
-            "BANK_ACCT_CD": None, "BANK_ACCT_NM": None, "CLT_USR_NM": "SY",
+            "BANK_ACCT_CD": None, "BANK_ACCT_NM": None, "CLT_USR_NM": "DI",
             "MST_CLT_AMT": Decimal("999999999999999.999"), "BIL_RMK": "마스터 비고",
-            "CRE_USR_ID": "SY", "CRE_DT": datetime(2026, 10, 19, 17, 30),
+            "CRE_USR_ID": "DI", "CRE_DT": datetime(2026, 10, 19, 17, 30),
             "UPD_USR_ID": None, "UPD_DT": None,
         }
         self.detail = {
@@ -68,8 +68,8 @@ class CltBilDtlApiTests(unittest.TestCase):
             "cltBilCd": None, "cltDcRt": None, "mstCltDcAmt": "0", "lossFlg": None, "mstSettleAmt": None,
             "cltBilNo": "AP261019-0001", "cltBilDt": "2026-10-19", "areaCd": "100",
             "coNo": "PRS-C001", "coNm": "세림오토모텍", "cltCd": None, "bankAcctCd": None,
-            "bankAcctNm": None, "cltUsrNm": "SY", "mstCltAmt": "999999999999999.999",
-            "bilRmk": "마스터 비고", "creUsrId": "SY", "creDt": "2026-10-19T17:30:00",
+            "bankAcctNm": None, "cltUsrNm": "DI", "mstCltAmt": "999999999999999.999",
+            "bilRmk": "마스터 비고", "creUsrId": "DI", "creDt": "2026-10-19T17:30:00",
             "updUsrId": None, "updDt": None,
             "details": [{
                 "cltDcAmt": "0", "settleAmt": None, "totalDcAmt": "0", "otherDcAmt": "0", "totalSettleAmt": None,
@@ -81,7 +81,7 @@ class CltBilDtlApiTests(unittest.TestCase):
         })
         sql, params = self.db.calls[0]
         self.assertIn("EXEC dbo.SP_SAL_CLT_BIL_DTL_LIST", sql)
-        self.assertEqual(params, {"chnl_cd": "C250915-SY", "area_cd": "100", "clt_bil_no": "AP261019-0001"})
+        self.assertEqual(params, {"chnl_cd": "C260701-DI", "area_cd": "100", "clt_bil_no": "AP261019-0001"})
         self.assertEqual(len(self.db.calls), 1)
 
     def test_master_without_details_and_partial_null_keys(self):

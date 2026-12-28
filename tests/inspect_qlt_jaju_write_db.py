@@ -26,13 +26,13 @@ def main():
             SELECT COUNT(*) FROM dbo.TB_FPRF_SELF_INSP
             WHERE CHNL_CD=:channel AND ITM_CD='500-ITEM001'
               AND INSP_SELF_DT >= '2026-10-23' AND INSP_SELF_DT < '2026-10-25'
-        """), {'channel':'C250915-SY'}).scalar_one()
+        """), {'channel':'C260701-DI'}).scalar_one()
         output['target_items'] = [dict(row) for row in db.execute(text("""
             SELECT ITM_CD, CUST_ITM_CD, INSP_SEQ, INSP_TP_CD, INSP_N1ST_CLSS_NM
             FROM dbo.TB_FPRF_CD_INSP_DTL
             WHERE CHNL_CD=:channel AND ITM_CD='500-ITEM001'
             ORDER BY INSP_SEQ
-        """), {'channel':'C250915-SY'}).mappings()]
+        """), {'channel':'C260701-DI'}).mappings()]
     path = ROOT / 'docs/qlt_jaju_write_db.json'
     path.write_text(json.dumps(output, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
     print('Saved current definitions, parameters, triggers and test-target preflight.')

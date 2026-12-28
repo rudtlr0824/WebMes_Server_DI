@@ -52,9 +52,9 @@ def compact(value):
 
 def main():
     snapshot = json.loads((ROOT / 'docs/qlt_jaju_db.json').read_text(encoding='utf-8'))
-    output = {'verified_on': '2026-10-23', 'channel': 'C250915-SY', 'cases': {}}
+    output = {'verified_on': '2026-10-23', 'channel': 'C260701-DI', 'cases': {}}
     previous = app.dependency_overrides.copy()
-    app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C250915-SY', 'usrId': 'SY'}
+    app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C260701-DI', 'usrId': 'DI'}
     work_url = '/qlt/jaju/work/list'
     detail_url = '/qlt/jaju-dtl'
     base = {'fmDt': '2025-01-01', 'toDt': '2026-12-31'}
@@ -73,7 +73,7 @@ def main():
             assert db.execute(text('SELECT DB_NAME()')).scalar() == 'KSTD'
             for label, filters in work_cases:
                 query = {**base, **filters}
-                raw = db.execute(work_sql, {'channel': 'C250915-SY', 'fm_dt': base['fmDt'], 'to_dt': base['toDt'], 'barcode': filters.get('barcdVal'), 'rout': filters.get('routCd')}).mappings().all()
+                raw = db.execute(work_sql, {'channel': 'C260701-DI', 'fm_dt': base['fmDt'], 'to_dt': base['toDt'], 'barcode': filters.get('barcdVal'), 'rout': filters.get('routCd')}).mappings().all()
                 response = client.get(work_url, params=query)
                 check(output, label, query, response, raw, QltJajuWorkListItem, snapshot['SP_QLT_JAJU_WORK_LIST']['metadata'])
                 if label == 'work_barcode':
@@ -86,7 +86,7 @@ def main():
             if all_rows:
                 fragment = all_rows[0]['prodOrdNo'][1:-1]
                 query = {**base, 'barcdVal':fragment}
-                raw = db.execute(work_sql, {'channel':'C250915-SY', 'fm_dt':base['fmDt'], 'to_dt':base['toDt'], 'barcode':fragment, 'rout':None}).mappings().all()
+                raw = db.execute(work_sql, {'channel':'C260701-DI', 'fm_dt':base['fmDt'], 'to_dt':base['toDt'], 'barcode':fragment, 'rout':None}).mappings().all()
                 response = client.get(work_url, params=query)
                 check(output, 'work_barcode_positive', query, response, raw, QltJajuWorkListItem, snapshot['SP_QLT_JAJU_WORK_LIST']['metadata'])
                 assert raw and all(fragment.lower() in r['PROD_ORD_NO'].lower() for r in raw)
@@ -96,7 +96,7 @@ def main():
             output['shared_history_candidate_groups'] = [{'routItmCd':key[0], 'custItmCd':key[1], 'workDate':key[2], 'procLotNos':values} for key, values in groups.items() if len(set(values)) > 1]
             for label, item, tp, dt, clss in detail_cases:
                 query = {'itmCd': item, 'inspSelfClssCd': clss, 'inspSelfDt': dt, 'inspTpCd': tp}
-                raw = db.execute(detail_sql, {'channel': 'C250915-SY', 'item': item, 'clss': clss, 'dt': dt, 'tp': tp}).mappings().all()
+                raw = db.execute(detail_sql, {'channel': 'C260701-DI', 'item': item, 'clss': clss, 'dt': dt, 'tp': tp}).mappings().all()
                 response = client.get(detail_url, params=query)
                 check(output, label, query, response, raw, QltJajuDtlItem, snapshot['SP_QLT_JAJU_DTL']['metadata'])
             for url, query in [(work_url, base), (detail_url, {'itmCd':'500-ITEM001', 'inspSelfClssCd':'A', 'inspSelfDt':'2026-10-23', 'inspTpCd':'S'})]:
@@ -104,12 +104,12 @@ def main():
                 response = client.get(url, params=query)
                 assert response.status_code in (401, 403)
                 output['cases']['unauthenticated_' + url] = {'status': response.status_code}
-                app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C250915-SY', 'usrId': 'SY'}
+                app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C260701-DI', 'usrId': 'DI'}
             for name in NAMES:
                 definition = db.execute(text('SELECT OBJECT_DEFINITION(OBJECT_ID(:name))'), {'name':'dbo.'+name}).scalar()
                 assert definition == snapshot[name]['definition'], name
             output['procedures_unchanged'] = True
-            output['no_drawing_500'] = db.execute(text("SELECT COUNT(*) FROM dbo.TB_FPRF_CD_INSP_ITM_MAPG WHERE CHNL_CD=:channel AND ITM_CD='500-ITEM001'"), {'channel':'C250915-SY'}).scalar() == 0
+            output['no_drawing_500'] = db.execute(text("SELECT COUNT(*) FROM dbo.TB_FPRF_CD_INSP_ITM_MAPG WHERE CHNL_CD=:channel AND ITM_CD='500-ITEM001'"), {'channel':'C260701-DI'}).scalar() == 0
             output['inspection_item_drawing_coverage'] = [dict(row) for row in db.execute(text("""
                 SELECT D.ITM_CD, D.CUST_ITM_CD, COUNT(*) AS ITEM_COUNT,
                        (SELECT COUNT(*) FROM dbo.TB_FPRF_CD_INSP_ITM_MAPG M
@@ -118,7 +118,7 @@ def main():
                 FROM dbo.TB_FPRF_CD_INSP_DTL D
                 WHERE D.CHNL_CD=:channel AND D.ITM_CD IN ('500-ITEM001','650-test1111')
                 GROUP BY D.CHNL_CD, D.ITM_CD, D.CUST_ITM_CD
-            """), {'channel':'C250915-SY'}).mappings()]
+            """), {'channel':'C260701-DI'}).mappings()]
         assert output['no_drawing_500']
         flags = {r['inspHisFlg'] for label, case in output['cases'].items() if label.startswith('detail_') for r in case.get('body', {}).get('data', [])}
         assert flags == {'Y', 'N'}, flags

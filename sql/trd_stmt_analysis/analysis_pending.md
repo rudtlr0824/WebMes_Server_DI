@@ -2,7 +2,7 @@
 
 > 후속 진행: 저장소 근거로 `../SP_SAL_TRD_STMT_LIST.sql`, `select_trd_stmt_list.sql`, `validate_trd_stmt_select.sql`을 작성했다. 최신 상태와 금액 미확정 사항은 `implementation_report.md` 참조. 아래는 파일 작성 전의 조사 기록이며, DB 검증 미수행 상태는 계속 유효하다.
 
-기준일: 2026-10-19. 대상 DB KSTD, 채널 C250915-SY.
+기준일: 2026-10-19. 대상 DB KSTD, 채널 C260701-DI.
 
 ## 사용자 승인 후 재실행 결과
 
@@ -54,7 +54,7 @@ python sql/trd_stmt_analysis/inspect_trd_stmt.py
 
 1. inspect_trd_stmt_metadata.sql 실행으로 전체 정의·컬럼·인덱스·FK·호출 관계 수집. 동적 SQL 호출은 별도 소스 검색으로 보완.
 2. 판매등록 및 수불 생성 정의에서 업무일자·등록일자·저장단가·저장금액·수주/출고 거래처·할인·세액 흐름 추적.
-3. C250915-SY에서 출고 상세 기준 건수와 JOIN 후 건수/키 유일성 비교. 마스터 없는 상세, 수주 없는 상세, 거래처 차이, NULL 금액, 단가 차이 확인.
+3. C260701-DI에서 출고 상세 기준 건수와 JOIN 후 건수/키 유일성 비교. 마스터 없는 상세, 수주 없는 상세, 거래처 차이, NULL 금액, 단가 차이 확인.
 4. 업무일자/등록일자 날짜별 차이와 기존 조회 결과 비교. 차이가 있으면 구현 기준과 함께 먼저 보고.
 5. 확정된 금액 근거로 부분출고·할인·면세·0원·NULL·반올림 검증. 저장 수주 총액을 출고 행에 그대로 복제하지 않음.
 6. 목록 SELECT, CREATE PROCEDURE dbo.SP_SAL_TRD_STMT_LIST, 실행 예시 및 실제 검증 결과 저장. 정의를 설치하지 않고 본문 SELECT로 검증.

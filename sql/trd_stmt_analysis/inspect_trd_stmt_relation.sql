@@ -49,7 +49,7 @@ SELECT OBJECT_NAME(I.object_id) AS TABLE_NM, I.name AS INDEX_NM
  ORDER BY TABLE_NM, I.name, IC.key_ordinal, IC.index_column_id;
 GO
 
-DECLARE @CHNL_CD VARCHAR(50) = 'C250915-SY';
+DECLARE @CHNL_CD VARCHAR(50) = 'C260701-DI';
 
 -- 4. 출고지시 상세 키 중복 여부. 결과 0행 필요. 메타데이터로 실제 PK도 확인한다.
 SELECT C.CHNL_CD, C.RLSE_CMD_NO, C.RLSE_CMD_SEQ, COUNT_BIG(*) AS KEY_COUNT

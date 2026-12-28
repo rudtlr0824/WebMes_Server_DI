@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class SalRtnMstListItem(BaseModel):
-    model_config = {'json_schema_extra': {'example': {'rn': 1, 'rtnNo': 'QC261021-0002', 'rtnDt': '2026-10-21', 'areaCd': '100', 'coNo': 'PRS-C001', 'coNm': '세림오토모텍', 'rtnUsrId': 'SY', 'rtnRmk': '반품취소 기능 테스트', 'dtlCnt': 1, 'waitCnt': 0, 'aprvCnt': 0, 'cancelCnt': 1, 'rtnQty': '1.00000', 'waitQty': '0.00000', 'aprvQty': '0.00000', 'rtnSupplyAmt': '10000.000', 'rtnTaxAmt': '0.000', 'rtnAmt': '10000.000', 'rtnSt': 'C', 'rtnStNm': '신청취소', 'creUsrId': 'SY', 'creDt': '2026-10-21T17:59:14.197000', 'updUsrId': 'SY', 'updDt': '2026-10-21T17:59:14.197000'}}}
+    model_config = {'json_schema_extra': {'example': {'rn': 1, 'rtnNo': 'QC261021-0002', 'rtnDt': '2026-10-21', 'areaCd': '100', 'coNo': 'PRS-C001', 'coNm': '세림오토모텍', 'rtnUsrId': 'DI', 'rtnRmk': '반품취소 기능 테스트', 'dtlCnt': 1, 'waitCnt': 0, 'aprvCnt': 0, 'cancelCnt': 1, 'rtnQty': '1.00000', 'waitQty': '0.00000', 'aprvQty': '0.00000', 'rtnSupplyAmt': '10000.000', 'rtnTaxAmt': '0.000', 'rtnAmt': '10000.000', 'rtnSt': 'C', 'rtnStNm': '신청취소', 'creUsrId': 'DI', 'creDt': '2026-10-21T17:59:14.197000', 'updUsrId': 'DI', 'updDt': '2026-10-21T17:59:14.197000'}}}
 
     rn: int | None = Field(default=None, description="행 번호")
     rtnNo: str | None = Field(default=None, description="반품 번호")

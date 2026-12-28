@@ -17,11 +17,11 @@ class SalRtnInsDetail(BaseModel):
 
 
 class SalRtnInsReq(BaseModel):
-    model_config = {'extra': 'forbid', 'json_schema_extra': {'example': {'rtnDt': '2026-10-21', 'areaCd': '100', 'coNo': 'PRS-C001', 'rtnUsrId': 'SY', 'rtnRmk': '반품등록', 'details': [{'orgInsrlNo': 'O261020-0001', 'orgInsrlSeq': 1, 'rtnQty': '1.00000', 'rtnPrc': '10000.000', 'rtnTaxAmt': '0.000', 'rtnRsnCd': None, 'rtnRsn': '제품 불량', 'rtnLocCd': '100', 'rtnRmk': None}]}}}
+    model_config = {'extra': 'forbid', 'json_schema_extra': {'example': {'rtnDt': '2026-10-21', 'areaCd': '100', 'coNo': 'PRS-C001', 'rtnUsrId': 'DI', 'rtnRmk': '반품등록', 'details': [{'orgInsrlNo': 'O261020-0001', 'orgInsrlSeq': 1, 'rtnQty': '1.00000', 'rtnPrc': '10000.000', 'rtnTaxAmt': '0.000', 'rtnRsnCd': None, 'rtnRsn': '제품 불량', 'rtnLocCd': '100', 'rtnRmk': None}]}}}
     rtnDt: date = Field(..., description="반품일자 YYYY-MM-DD", examples=["2026-10-21"])
     areaCd: str = Field(..., min_length=1, max_length=20, pattern=r".*\S.*", description="영업지역코드", examples=["100"])
     coNo: str = Field(..., min_length=1, max_length=50, pattern=r".*\S.*", description="거래처코드", examples=["PRS-C001"])
-    rtnUsrId: str | None = Field(None, max_length=20, description="반품담당자", examples=["SY"])
+    rtnUsrId: str | None = Field(None, max_length=20, description="반품담당자", examples=["DI"])
     rtnRmk: str | None = Field(None, max_length=500, description="마스터 비고", examples=["반품등록"])
     details: list[SalRtnInsDetail] = Field(..., min_length=1, description="반품 상세 목록")
 

@@ -1,6 +1,6 @@
 # 게시판(C) SQL 적용 후 API 통합 검증
 
-2026-10-23 / DB KSTD / 로그인 채널 `C250915-SY`.
+2026-10-23 / DB KSTD / 로그인 채널 `C260701-DI`.
 
 ## 최종 결과
 
@@ -14,7 +14,7 @@
 
 ## 사전 확인
 
-실행 서버는 `WIN-FTAR0QLUFKD\JSS`, DB `KSTD`, 연결 로그인 `gsdb`, DB 사용자 `dbo`였다. 테스트 API 로그인은 기존 `get_current_user` 의존성을 `chnlCd=C250915-SY`, `usrId=SY`로 대체했다. 채널은 body가 아닌 로그인 의존성에서 추출했다. SY 사용자 이름 `시스템관리자`의 존재를 확인했다. 대상 테이블 트리거는 0개였다.
+실행 서버는 `WIN-FTAR0QLUFKD\JSS`, DB `KSTD`, 연결 로그인 `gsdb`, DB 사용자 `dbo`였다. 테스트 API 로그인은 기존 `get_current_user` 의존성을 `chnlCd=C260701-DI`, `usrId=DI`로 대체했다. 채널은 body가 아닌 로그인 의존성에서 추출했다. DI 사용자 이름 `시스템관리자`의 존재를 확인했다. 대상 테이블 트리거는 0개였다.
 
 작업 전에 기존 notice·request Schema / Service / Router, 공통 첨부파일과 유사 `sys_cd_ins_service`, `usr_upd_service`를 확인했다. 기존 `verify_qlt_jaju_write_rollback.py`의 외부 트랜잭션·commit 차단 패턴을 재사용했다. 새로운 운영 공통 모듈이나 API는 만들지 않았다.
 

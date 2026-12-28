@@ -103,11 +103,11 @@
                   "data": [
                     {
                       "rn": 1,
-                      "chnlCd": "C250915-SY",
+                      "chnlCd": "C260701-DI",
                       "rqstItmNo": "DO261028-0001",
                       "rqstDt": "2026-10-29",
                       "rqstDeptId": "61230",
-                      "rqstUsrId": "SY",
+                      "rqstUsrId": "DI",
                       "itmCnt": 2,
                       "outItmCnt": 0,
                       "rqstQty": "20.0000000000000",
@@ -248,7 +248,7 @@
                   "data": [
                     {
                       "rn": 1,
-                      "chnlCd": "C250915-SY",
+                      "chnlCd": "C260701-DI",
                       "rqstItmNo": "DO261028-0001",
                       "rqstItmSeq": 1,
                       "rqstItmCd": "PRD-PRS-001",
@@ -350,7 +350,7 @@
                   "data": [
                     {
                       "rn": 1,
-                      "chnlCd": "C250915-SY",
+                      "chnlCd": "C260701-DI",
                       "insrlNo": "O261028-0001",
                       "insrlSeq": 1,
                       "inaudDt": "2026-10-28",
@@ -364,12 +364,12 @@
                       "locCd": "100",
                       "inaudRmk": "마감 예시",
                       "clzFlg": "Y",
-                      "rqstEmpeId": "SY",
+                      "rqstEmpeId": "DI",
                       "areaCd": "001",
                       "inaudClzDt": "2026-10-28T16:00:00",
-                      "creUsrId": "SY",
+                      "creUsrId": "DI",
                       "creDt": "2026-10-28T15:03:30",
-                      "updUsrId": "SY",
+                      "updUsrId": "DI",
                       "updDt": "2026-10-28T15:03:30",
                       "rqstDt": "2026-10-29",
                       "itmGrpNm": "완제품",
@@ -377,7 +377,7 @@
                       "rmnQty": "9.0000000000000",
                       "rqstItmRsn": "생산 테스트",
                       "rqstDeptId": "61230",
-                      "rqstUsrId": "SY",
+                      "rqstUsrId": "DI",
                       "rqstItmRmk": "청구 비고 예시"
                     }
                   ]

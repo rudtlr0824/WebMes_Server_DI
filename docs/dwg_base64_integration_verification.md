@@ -1,6 +1,6 @@
 # 도면관리 Base64 실제 KSTD 통합 검증 — 사전 점검 및 승인 대기
 
-2026-10-23 / KSTD / 채널 `C250915-SY`
+2026-10-23 / KSTD / 채널 `C260701-DI`
 
 ## 현재 결과
 
@@ -52,7 +52,7 @@ KSTD에서 확인한 NOT NULL 컬럼:
 
 기존 명시적 외부 BEGIN과 `Session(bind=connection, join_transaction_mode='rollback_only')`, 인증·DB 의존성 교체 패턴을 재사용했다. 테스트 실행기 안에서만 DBAPI 연결·커서를 감싸 실제 SQL은 같은 물리 연결로 전달하고, Service의 commit은 전달하지 않도록 보완했다. 예기치 않은 Service rollback은 전체 검증을 중단하고 최외부 finally에서 실제 rollback한다. 운영 Service는 변경하지 않았다.
 
-리허설에서 쓰기 허용값은 false다. 쓰기 프로시저와 허용되지 않은 SQL은 드라이버에 전달하기 전에 차단한다. 매 SQL·HTTP 전후 트랜잭션 상태를 확인한다. 실제 로그인 의존성은 `chnlCd=C250915-SY`, `usrId=SY`로 대체했으므로 실제 토큰 발급·로그인 세션·배포 서버 검증은 아니다.
+리허설에서 쓰기 허용값은 false다. 쓰기 프로시저와 허용되지 않은 SQL은 드라이버에 전달하기 전에 차단한다. 매 SQL·HTTP 전후 트랜잭션 상태를 확인한다. 실제 로그인 의존성은 `chnlCd=C260701-DI`, `usrId=DI`로 대체했으므로 실제 토큰 발급·로그인 세션·배포 서버 검증은 아니다.
 
 | 리허설 근거 | 결과 |
 |---|---|
@@ -85,7 +85,7 @@ KSTD에서 확인한 NOT NULL 컬럼:
 
 복제 DB 연결 정보가 주어지지 않았으므로 다음 KSTD 롤백 범위를 제안한다.
 
-1. 채널 `C250915-SY`, 사용자 `SY`, 위 기존 상위 코드 세 개는 **참조만** 한다.
+1. 채널 `C260701-DI`, 사용자 `DI`, 위 기존 상위 코드 세 개는 **참조만** 한다.
 2. 도면 네 테이블에 **각 3행, 최대 12개 신규 테스트 행만** POST한다. 기존 행의 UPDATE·DELETE는 실행기에서 차단한다.
 3. 유형마다 PDF·PNG·DWG 바이트를 POST→GET으로 비교한다. 직접 DB SELECT의 파일 바이트와 API 디코딩 바이트를 원본과 비교하고 세 SHA-256을 기록한다.
 4. 각 신규 행에서 파일 교체·조회, 파일 생략 유지, 파일명만 변경, 선택 필드 전체 생략 유지 PUT을 확인한다. 422 거부도 재확인한다.
@@ -102,7 +102,7 @@ KSTD에서 확인한 NOT NULL 컬럼:
 # 쓰기 금지 GET/422 + 외부 트랜잭션 리허설
 .\.venv\Scripts\python.exe -B tests/verify_dwg_base64_rollback.py --rehearse
 # 아래 명령은 제안 범위가 별도로 승인된 후에만 실행
-.\.venv\Scripts\python.exe -B tests/verify_dwg_base64_rollback.py --execute-api --approved-rollback-scope "C250915-SY:12-new-drawing-rows"
+.\.venv\Scripts\python.exe -B tests/verify_dwg_base64_rollback.py --execute-api --approved-rollback-scope "C260701-DI:12-new-drawing-rows"
 ```
 
 ## 자동 테스트와 변경 파일

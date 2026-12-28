@@ -3,7 +3,7 @@ GO
 -- 사전 검증용 SELECT만 포함. 아직 DB에서 실행하지 않았다.
 -- DTL.ORD_NO/ORD_SEQ를 수주 키로 보는 기존 후보 연결을 검증한다.
 -- HIS -> DTL 변환 정의 확인 전까지 이 연결 및 금액 일치를 확정하지 않는다.
-DECLARE @CHNL_CD VARCHAR(50) = 'C250915-SY';
+DECLARE @CHNL_CD VARCHAR(50) = 'C260701-DI';
 DECLARE @FM_DATE DATE = '2021-01-01';
 DECLARE @TO_DATE DATE = '2030-01-01';
 

@@ -1,7 +1,7 @@
 {
   "date": "2026-10-23",
   "database": "KSTD",
-  "channel": "C250915-SY",
+  "channel": "C260701-DI",
   "database_writes": false,
   "ddl_applied": false,
   "checks": [

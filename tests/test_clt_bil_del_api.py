@@ -21,7 +21,7 @@ class FakeDb:
         self.commit_error = None
         self.columns = ["RTN_CD", "CHNL_CD", "AREA_CD", "CLT_BIL_NO", "CLT_CO_CD", "CLT_AMT", "MST_DEL_CNT", "DTL_DEL_CNT", "DEL_USR_ID"]
         self.description = [(name,) for name in self.columns]
-        self.row = ("OK", "C250915-SY", "100", "AP261019-0001", "PRS-C001", Decimal("999999999999999.999"), 1, 3, "SY")
+        self.row = ("OK", "C260701-DI", "100", "AP261019-0001", "PRS-C001", Decimal("999999999999999.999"), 1, 3, "DI")
 
     def connection(self):
         return SimpleNamespace(connection=SimpleNamespace(cursor=lambda: self))
@@ -57,7 +57,7 @@ class FakeDb:
 class CltBilDelApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {"chnlCd": "C250915-SY", "usrId": "SY"}
+        self.user = {"chnlCd": "C260701-DI", "usrId": "DI"}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -77,14 +77,14 @@ class CltBilDelApiTests(unittest.TestCase):
         response = self.request()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {
-            "rtnCd": "OK", "chnlCd": "C250915-SY", "areaCd": "100", "cltBilNo": "AP261019-0001",
+            "rtnCd": "OK", "chnlCd": "C260701-DI", "areaCd": "100", "cltBilNo": "AP261019-0001",
             "cltCoCd": "PRS-C001", "cltAmt": "999999999999999.999", "mstDelCnt": 1,
-            "dtlDelCnt": 3, "delUsrId": "SY",
+            "dtlDelCnt": 3, "delUsrId": "DI",
         })
         self.assertEqual(len(self.db.calls), 1)
         sql, params = self.db.calls[0]
         self.assertIn("EXEC dbo.SP_SAL_CLT_BIL_DELETE", sql)
-        self.assertEqual(params, ("C250915-SY", "100", "AP261019-0001", "SY"))
+        self.assertEqual(params, ("C260701-DI", "100", "AP261019-0001", "DI"))
         self.assertEqual(sql.count("?"), 4)
         for forbidden in ["TB_SL_CLT_BIL", "TB_SYS_NO_FMT", "FF_NO_FMT"]:
             self.assertNotIn(forbidden, sql)
@@ -149,7 +149,7 @@ class CltBilDelApiTests(unittest.TestCase):
                 self.assertTrue(self.db.closed)
 
     def test_empty_failed_or_malformed_results_are_not_success(self):
-        for row in [None, ("ERR", *self.db.row[1:]), ("OK", "C", "100", None, "CO", Decimal("1"), 1, 2, "SY")]:
+        for row in [None, ("ERR", *self.db.row[1:]), ("OK", "C", "100", None, "CO", Decimal("1"), 1, 2, "DI")]:
             self.db = FakeDb()
             self.db.row = row
             self.assertEqual(self.request().status_code, 500)

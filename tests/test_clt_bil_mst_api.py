@@ -26,7 +26,7 @@ class FakeDb:
 class CltBilMstApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {"chnlCd": "C250915-SY"}
+        self.user = {"chnlCd": "C260701-DI"}
         self.previous_overrides = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -62,7 +62,7 @@ class CltBilMstApiTests(unittest.TestCase):
                                     for key, value in source.items()}})
         sql, params = self.db.calls[0]
         self.assertIn("EXEC dbo.SP_SAL_CLT_BIL_MST_LIST", sql)
-        self.assertEqual(params, {"chnl_cd": "C250915-SY", "fm_dt": "2021-01-01",
+        self.assertEqual(params, {"chnl_cd": "C260701-DI", "fm_dt": "2021-01-01",
                                   "to_dt": "2030-01-01", "co_no": None})
 
     def test_nullable_fields(self):
@@ -103,7 +103,7 @@ class CltBilMstApiTests(unittest.TestCase):
 
     def test_same_day_and_authenticated_channel_only(self):
         self.user = {"chnlCd": "another-channel"}
-        response = self.client.get(self.url, params={"fmDt": "2026-01-01", "toDt": "2026-01-01", "chnlCd": "C250915-SY"})
+        response = self.client.get(self.url, params={"fmDt": "2026-01-01", "toDt": "2026-01-01", "chnlCd": "C260701-DI"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.db.calls[0][1]["chnl_cd"], "another-channel")
 

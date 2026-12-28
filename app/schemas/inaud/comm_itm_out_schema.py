@@ -142,23 +142,23 @@ class CommItmOutDeleteResult(BaseModel):
 
 # Documentation examples only; runtime responses always come from SQL.
 MASTER_EXAMPLE = {"rtnCd": "OK", "rtnMsg": "조회 성공", "data": [{
-    "rn": 1, "chnlCd": "C250915-SY", "rqstItmNo": "DO261028-0001", "rqstDt": "2026-10-29",
-    "rqstDeptId": "61230", "rqstUsrId": "SY", "itmCnt": 2, "outItmCnt": 0,
+    "rn": 1, "chnlCd": "C260701-DI", "rqstItmNo": "DO261028-0001", "rqstDt": "2026-10-29",
+    "rqstDeptId": "61230", "rqstUsrId": "DI", "itmCnt": 2, "outItmCnt": 0,
     "rqstQty": "20.0000000000000", "outQty": "0.0000000000000", "rmnQty": "20.0000000000000",
     "outSts": "N", "outStsNm": "미출고"}]}
 DETAIL_EXAMPLE = {"rtnCd": "OK", "rtnMsg": "조회 성공", "data": [{
-    "rn": 1, "chnlCd": "C250915-SY", "rqstItmNo": "DO261028-0001", "rqstItmSeq": 1,
+    "rn": 1, "chnlCd": "C260701-DI", "rqstItmNo": "DO261028-0001", "rqstItmSeq": 1,
     "rqstItmCd": "PRD-PRS-001", "itmNm": "프론트 브라켓 LH", "itmSzNm": "1.6T × 120 × 180", "uomCd": "005",
     "rqstItmQty": "15.0000000000000", "outQty": "0.0000000000000", "rmnQty": "15.0000000000000",
     "rqstItmRsn": "생산 테스트", "rqstItmRmk": "", "outSts": "N", "outStsNm": "미출고", "outPossFlg": "Y"}]}
 HISTORY_EXAMPLE = {"rtnCd": "OK", "rtnMsg": "조회 성공", "data": [{
-    "rn": 1, "chnlCd": "C250915-SY", "insrlNo": "O261028-0001", "insrlSeq": 1, "inaudDt": "2026-10-28",
+    "rn": 1, "chnlCd": "C260701-DI", "insrlNo": "O261028-0001", "insrlSeq": 1, "inaudDt": "2026-10-28",
     "rqstItmNo": "DO261028-0001", "rqstItmSeq": 1, "itmCd": "PRD-PRS-001", "itmNm": "프론트 브라켓 LH",
     "itmSzNm": "1.6T × 120 × 180", "uomCd": "005", "inaudQty": "1.00000", "locCd": "100",
-    "inaudRmk": "마감 예시", "clzFlg": "Y", "rqstEmpeId": "SY", "areaCd": "001", "inaudClzDt": "2026-10-28T16:00:00",
-    "creUsrId": "SY", "creDt": "2026-10-28T15:03:30", "updUsrId": "SY", "updDt": "2026-10-28T15:03:30",
+    "inaudRmk": "마감 예시", "clzFlg": "Y", "rqstEmpeId": "DI", "areaCd": "001", "inaudClzDt": "2026-10-28T16:00:00",
+    "creUsrId": "DI", "creDt": "2026-10-28T15:03:30", "updUsrId": "DI", "updDt": "2026-10-28T15:03:30",
     "rqstDt": "2026-10-29", "itmGrpNm": "완제품", "rqstItmQty": "15.0000000000000", "rmnQty": "9.0000000000000",
-    "rqstItmRsn": "생산 테스트", "rqstDeptId": "61230", "rqstUsrId": "SY", "rqstItmRmk": "청구 비고 예시"}]}
+    "rqstItmRsn": "생산 테스트", "rqstDeptId": "61230", "rqstUsrId": "DI", "rqstItmRmk": "청구 비고 예시"}]}
 ISSUE_EXAMPLE = {"rtnCd": "OK", "rtnMsg": "자재청구 출고가 완료되었습니다.", "insrlNo": "O261028-0002",
                  "rqstItmNo": "DO261028-0001", "outItmCnt": 2, "totalOutQty": "8.00000"}
 DELETE_EXAMPLE = {"rtnCd": "OK", "rtnMsg": "자재청구 출고이력이 삭제되었습니다.", "insrlNo": "O261028-0001",

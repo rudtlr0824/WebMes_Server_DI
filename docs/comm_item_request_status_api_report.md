@@ -63,7 +63,7 @@ Authorization: Bearer <accessToken>
 | RQST_USR_ID | rqstUsrId | 요청자 ID 문자열/null |
 | RQST_ITM_RMK | rqstItmRmk | 청구비고 문자열/null |
 
-실제 조회 검증에서 `C250915-SY / DO261028-0001`의 상세 2건이 모두 불출이력 없이 반환됐다. 아래는 당시 첫 번째 행을 발췌한 실제 응답이다. 두 행 전체는 integration JSON의 `fixture_response_example`에 기록했다.
+실제 조회 검증에서 `C260701-DI / DO261028-0001`의 상세 2건이 모두 불출이력 없이 반환됐다. 아래는 당시 첫 번째 행을 발췌한 실제 응답이다. 두 행 전체는 integration JSON의 `fixture_response_example`에 기록했다.
 
 ```json
 {
@@ -86,7 +86,7 @@ Authorization: Bearer <accessToken>
       "rmnQty": "15.0000000000000",
       "rqstItmRsn": "생산 테스트용 자재 추가 요청",
       "rqstDeptId": "61230",
-      "rqstUsrId": "SY",
+      "rqstUsrId": "DI",
       "rqstItmRmk": "상세 수정 테스트 완료"
     }
   ]

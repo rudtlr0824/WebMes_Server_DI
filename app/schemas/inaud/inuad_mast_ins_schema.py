@@ -29,7 +29,7 @@ class InaudMastInsertRequest(BaseModel):
         default=None,
         max_length=50,
         description="요청사원 ID",
-        examples=["sy"],
+        examples=["DI"],
     )
 
     ioCd: str = Field(

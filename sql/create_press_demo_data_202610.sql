@@ -5,7 +5,7 @@ SET XACT_ABORT ON;
 
 /*
     자동차/산업용 프레스 가공업체 시연 데이터
-    - 채널: C250915-SY 고정
+    - 채널: C260701-DI 고정
     - 거래처: 20건
     - 완제품: 20건
     - 수주마스터: 30건 (2026-10-01 ~ 2026-10-30, 평일)
@@ -24,15 +24,15 @@ SET XACT_ABORT ON;
 */
 
 DECLARE @APPLY BIT = 0;  -- 검토/리허설: 0(ROLLBACK), 실제 반영: 1(COMMIT)
-DECLARE @CHNL_CD VARCHAR(10) = 'C250915-SY';
+DECLARE @CHNL_CD VARCHAR(10) = 'C260701-DI';
 DECLARE @AREA_CD VARCHAR(10) = '001';
-DECLARE @USR_ID VARCHAR(20) = 'SY';
+DECLARE @USR_ID VARCHAR(20) = 'DI';
 
 IF DB_NAME() <> 'KSTD'
     THROW 51000, 'KSTD 데이터베이스에서만 실행할 수 있습니다.', 1;
 
-IF @CHNL_CD <> 'C250915-SY'
-    THROW 51001, 'CHNL_CD는 C250915-SY로 고정해야 합니다.', 1;
+IF @CHNL_CD <> 'C260701-DI'
+    THROW 51001, 'CHNL_CD는 C260701-DI로 고정해야 합니다.', 1;
 
 IF CONVERT(CHAR(6), GETDATE(), 112) <> '202610'
     THROW 51002, 'FF_NO_FMT가 현재 일자를 사용하므로 2026년 10월에만 실행할 수 있습니다.', 1;
@@ -45,7 +45,7 @@ IF NOT EXISTS
        AND USR_ID = @USR_ID
        AND ISNULL(DELT_FLG, 'N') <> 'Y'
 )
-    THROW 51003, '등록 사용자 SY를 확인할 수 없습니다.', 1;
+    THROW 51003, '등록 사용자 DI를 확인할 수 없습니다.', 1;
 
 IF NOT EXISTS
 (
@@ -681,7 +681,7 @@ BEGIN TRY
     BEGIN
         COMMIT;
         SELECT 'COMMIT' AS EXECUTION_RESULT,
-               'C250915-SY 테스트 데이터가 반영되었습니다.' AS RESULT_MESSAGE;
+               'C260701-DI 테스트 데이터가 반영되었습니다.' AS RESULT_MESSAGE;
     END
     ELSE
     BEGIN

@@ -33,7 +33,7 @@ def insert_qlt_jaju(
         or current_user.get("USR_ID")
         or current_user.get("usr_id")
         or current_user.get("sub")
-        or "sy"
+        or "DI"
     )
 
     if not chnl_cd:

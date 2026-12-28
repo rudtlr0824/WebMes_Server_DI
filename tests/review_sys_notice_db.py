@@ -50,11 +50,11 @@ def main():
             SELECT COUNT(*) AS total_ac,
               SUM(CASE WHEN CRE_DT IS NULL THEN 1 ELSE 0 END) AS null_dates
             FROM dbo.TB_SYS_NTC WHERE CHNL_CD=:channel AND NTC_CD IN ('A','C')
-        """), {'channel': 'C250915-SY'}).mappings().one())
+        """), {'channel': 'C260701-DI'}).mappings().one())
         output['date_predicate_checks'] = []
         for code in ('A','C'):
             for fm, to in [(None,None),('2026-10-01',None),(None,'2026-10-23'),('2026-10-01','2026-10-23')]:
-                params = {'channel':'C250915-SY', 'code':code, 'fm':fm, 'to':to}
+                params = {'channel':'C260701-DI', 'code':code, 'fm':fm, 'to':to}
                 row = dict(db.execute(text("""
                     SELECT COUNT(*) AS total,
                       COUNT(CASE WHEN (:fm IS NULL OR CRE_DT >= CONVERT(date,:fm))

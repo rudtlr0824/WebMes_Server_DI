@@ -16,7 +16,7 @@ from test_sal_return_registration_api import FakeDb
 class StatusApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {'chnlCd': 'C250915-SY', 'usrId': 'SY'}
+        self.user = {'chnlCd': 'C260701-DI', 'usrId': 'DI'}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -38,7 +38,7 @@ class StatusApiTests(unittest.TestCase):
             self.assertEqual((r.status_code, r.json()), (200, []))
             sql, params = self.db.calls[-1]
             self.assertIn('dbo.SP_SAL_RTN_STATUS_LIST', sql)
-            self.assertEqual(params, {'chnl_cd': 'C250915-SY', 'fm_dt': '2026-10-01', 'to_dt': '2026-10-31', 'co_no': 'PRS-C001', 'area_cd': '100', 'rtn_st': status})
+            self.assertEqual(params, {'chnl_cd': 'C260701-DI', 'fm_dt': '2026-10-01', 'to_dt': '2026-10-31', 'co_no': 'PRS-C001', 'area_cd': '100', 'rtn_st': status})
         self.assertEqual((self.db.commits, self.db.rollbacks), (0, 0))
         self.assertEqual(self.db.cur.calls, [])
 

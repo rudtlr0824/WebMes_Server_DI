@@ -3,7 +3,7 @@
   "server_name": "WIN-FTAR0QLUFKD\\JSS",
   "login_name": "gsdb",
   "database_user": "dbo",
-  "channel": "C250915-SY",
+  "channel": "C260701-DI",
   "database_writes": false,
   "ddl_applied": false,
   "families": [
@@ -1350,7 +1350,7 @@
   ],
   "test_user": [
     {
-      "USR_ID": "SY",
+      "USR_ID": "DI",
       "USR_N1ST_NM": "시스템관리자"
     }
   ],

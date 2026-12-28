@@ -20,7 +20,7 @@ class CollectionDiscountTests(unittest.TestCase):
         self.db = FakeDb()
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
-        app.dependency_overrides[get_current_user] = lambda: {"chnlCd": "C250915-SY", "usrId": "SY"}
+        app.dependency_overrides[get_current_user] = lambda: {"chnlCd": "C260701-DI", "usrId": "DI"}
         self.client = TestClient(app, raise_server_exceptions=False)
         self.base = {"areaCd": "100", "cltBilDt": "2026-10-21", "cltCoCd": "PRS-C001",
                      "details": [{"slRlseNo": "SO-1", "cltAmt": "1000.001", "cltRmk": "한글 비고"},
@@ -44,7 +44,7 @@ class CollectionDiscountTests(unittest.TestCase):
         self.db.cur.columns = ["RTN_CD", "CLT_BIL_NO", "CHNL_CD", "AREA_CD", "CLT_CO_CD", "CLT_AMT", "DTL_CNT",
                                "CLT_BIL_CD", "CLT_DC_RT", "CLT_DC_AMT", "SETTLE_AMT", "LOSS_FLG"]
         # Deliberately independent DB totals prove the API does not recalculate.
-        self.db.cur.row = ("OK", "AP261021-0001", "C250915-SY", "100", "PRS-C001", Decimal("3000.003"), 2,
+        self.db.cur.row = ("OK", "AP261021-0001", "C260701-DI", "100", "PRS-C001", Decimal("3000.003"), 2,
                            "DEPOSIT", Decimal("10.123"), Decimal("303.690"), Decimal("3303.693"), "Y")
         if update:
             self.db.cur.columns += ["INS_CNT", "UPD_CNT", "DEL_CNT"]

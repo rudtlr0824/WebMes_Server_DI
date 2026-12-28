@@ -1,6 +1,6 @@
 # 시스템관리 공지사항·게시판 API 확장
 
-작성일: 2026-10-23. DB: KSTD. 테스트 채널: `C250915-SY`.
+작성일: 2026-10-23. DB: KSTD. 테스트 채널: `C260701-DI`.
 
 후속 적용·검증 결과: [SQL 적용 후 API 통합 검증](sys_notice_board_integration_verification.md). 사용자가 SQL을 적용한 뒤 실제 8개 정의와 SQL/FastAPI 롤백 테스트를 확인했다. 아래 ‘미적용’ 설명은 최초 개발·사전 검토 시점의 기록이다.
 

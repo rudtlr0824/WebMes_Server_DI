@@ -55,7 +55,7 @@ Authorization: Bearer <access_token>
     "areaCd": "100",
     "coNo": "PRS-C001",
     "coNm": "세림오토모텍",
-    "rtnUsrId": "SY",
+    "rtnUsrId": "DI",
     "mastRtnRmk": "반품취소 기능 테스트",
     "orgInsrlNo": "O261020-0001",
     "orgInsrlSeq": "1",
@@ -82,9 +82,9 @@ Authorization: Bearer <access_token>
     "rtnInaudSeq": null,
     "aprvUsrId": null,
     "aprvDt": null,
-    "creUsrId": "SY",
+    "creUsrId": "DI",
     "creDt": "2026-10-21T17:59:14.197000",
-    "updUsrId": "SY",
+    "updUsrId": "DI",
     "updDt": "2026-10-21T17:59:31.567000",
     "orgLotNo": "실제LOT번호",
     "rtnInaudDt": null
@@ -97,7 +97,7 @@ Authorization: Bearer <access_token>
     "areaCd": "100",
     "coNo": "PRS-C001",
     "coNm": "세림오토모텍",
-    "rtnUsrId": "SY",
+    "rtnUsrId": "DI",
     "mastRtnRmk": "판매출고 반품등록 테스트",
     "orgInsrlNo": "O261020-0001",
     "orgInsrlSeq": "1",
@@ -122,11 +122,11 @@ Authorization: Bearer <access_token>
     "rtnLocCd": "100",
     "rtnInaudNo": "I261021-0002",
     "rtnInaudSeq": "1",
-    "aprvUsrId": "SY",
+    "aprvUsrId": "DI",
     "aprvDt": "2026-10-21 18:54:32",
-    "creUsrId": "SY",
+    "creUsrId": "DI",
     "creDt": "2026-10-21T17:27:07.360000",
-    "updUsrId": "SY",
+    "updUsrId": "DI",
     "updDt": "2026-10-21T18:54:32.643000",
     "orgLotNo": "실제LOT번호",
     "rtnInaudDt": "2026-10-21"
@@ -241,7 +241,7 @@ Authorization: Bearer <access_token>
 
 참고 모듈: `sal_rtn_aprv_list` 및 `sal_rtn_reg_list` schema/service/router. 기존 DB 연결과 공통 예외 처리, 명시적 SQL → JSON 필드 매핑을 유지했다.
 
-실제 KSTD, 채널 C250915-SY에서 2026-10-01~2026-10-31 조회:
+실제 KSTD, 채널 C260701-DI에서 2026-10-01~2026-10-31 조회:
 
 | 항목 | 결과 |
 |---|---|

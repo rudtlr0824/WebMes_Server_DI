@@ -73,7 +73,7 @@ class Db:
 class RequestStatusTests(unittest.TestCase):
     def setUp(self):
         self.db = Db()
-        self.user = {"chnlCd": "C250915-SY", "usrId": "SY"}
+        self.user = {"chnlCd": "C260701-DI", "usrId": "DI"}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -94,7 +94,7 @@ class RequestStatusTests(unittest.TestCase):
             self.assertEqual(response.json(), {"rtnCd": "OK", "rtnMsg": "조회 성공", "data": []})
             sql, params = self.db.cur.calls[-1]
             self.assertIn("EXEC dbo.SP_COMM_ITM_RQST_STATUS_LIST", sql)
-            self.assertEqual(params, ("C250915-SY", *expected))
+            self.assertEqual(params, ("C260701-DI", *expected))
             self.assertEqual(sql.count("?"), 3)
         self.assertTrue(self.db.cur.closed)
 
@@ -126,7 +126,7 @@ class RequestStatusTests(unittest.TestCase):
             self.assertEqual(actual[0]["itmGrpNm"], "제품")
             self.assertEqual(actual[0]["rqstItmRsn"], "생산 테스트")
             self.assertEqual(actual[0]["rqstDeptId"], "61230")
-            self.assertEqual(actual[0]["rqstUsrId"], "SY")
+            self.assertEqual(actual[0]["rqstUsrId"], "DI")
             self.assertEqual(actual[0]["rqstItmRmk"], "청구 비고 예시")
             if len(data) > 1:
                 self.assertEqual(actual[1]["rmnQty"], actual[0]["rmnQty"])

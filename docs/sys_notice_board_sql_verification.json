@@ -1,6 +1,6 @@
 {
   "verified_on": "2026-10-23",
-  "channel": "C250915-SY",
+  "channel": "C260701-DI",
   "mode": "sql",
   "preflight": {
     "database_name": "KSTD",
@@ -341,7 +341,7 @@
     "triggers": [],
     "test_user": [
       {
-        "USR_ID": "SY",
+        "USR_ID": "DI",
         "USR_N1ST_NM": "시스템관리자"
       }
     ],

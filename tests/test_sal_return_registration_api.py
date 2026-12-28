@@ -48,7 +48,7 @@ class FakeDb:
 class ReturnApiTests(unittest.TestCase):
     def setUp(self):
         self.db=FakeDb()
-        self.user={'chnlCd':'C250915-SY','usrId':'SY'}
+        self.user={'chnlCd':'C260701-DI','usrId':'DI'}
         self.previous=app.dependency_overrides.copy()
         app.dependency_overrides[get_db]=lambda:self.db
         app.dependency_overrides[get_current_user]=lambda:self.user
@@ -105,7 +105,7 @@ class ReturnApiTests(unittest.TestCase):
         self.assertEqual([v['rtnSt'] for v in r.json()],['R','A','C'])
         sql,p=self.db.calls[0]
         self.assertIn('@ORG_INSRL_NO = :org_insrl_no',sql); self.assertIn('@ORG_INSRL_SEQ = :org_insrl_seq',sql)
-        self.assertEqual(p,{'chnl_cd':'C250915-SY','org_insrl_no':'O261020-0001','org_insrl_seq':1,'fm_dt':None,'to_dt':None,'co_no':None,'area_cd':None,'rtn_st':None})
+        self.assertEqual(p,{'chnl_cd':'C260701-DI','org_insrl_no':'O261020-0001','org_insrl_seq':1,'fm_dt':None,'to_dt':None,'co_no':None,'area_cd':None,'rtn_st':None})
         self.db.rows=[]
         self.assertEqual(self.client.get(self.base+'/reg/list',params={'orgInsrlNo':'O261020-0001','orgInsrlSeq':2}).json(),[])
     def test_reg_existing_optional_filters_preserved(self):
@@ -119,21 +119,21 @@ class ReturnApiTests(unittest.TestCase):
         r=self.client.post(self.base,json=self.payload)
         self.assertEqual(r.status_code,200,r.text); self.assertEqual(len(r.json()),2)
         sql,p=self.db.cur.calls[0]
-        self.assertIn('SP_SAL_RTN_INSERT',sql); self.assertEqual(p[0],self.user['chnlCd']); self.assertEqual(p[-2:],('SY','SY'))
+        self.assertIn('SP_SAL_RTN_INSERT',sql); self.assertEqual(p[0],self.user['chnlCd']); self.assertEqual(p[-2:],('DI','DI'))
         self.assertEqual(json.loads(p[6])[0]['rtnPrc'],'999999999999999.999')
         self.assertEqual(self.db.commits,1); self.assertTrue(self.db.cur.closed)
     def test_update_null_empty_zero_preserved(self):
         r=self.client.put(self.item,json={'rtnQty':'1.12345','rtnRsn':'','rtnPrc':0})
         self.assertEqual(r.status_code,200,r.text)
         sql,p=self.db.cur.calls[0]; self.assertIn('SP_SAL_RTN_UPDATE',sql)
-        self.assertEqual(p,('C250915-SY','QC261021-0001',1,Decimal('1.12345'),Decimal('0'),None,None,'',None,None,'SY'))
+        self.assertEqual(p,('C260701-DI','QC261021-0001',1,Decimal('1.12345'),Decimal('0'),None,None,'',None,None,'DI'))
     def test_cancel_body_and_omitted_body(self):
         for body in [None,{'cancelRsn':'고객 요청'}]:
             self.db=FakeDb(); self.db.cur.rows=[('OK','QC261021-0001',1,'C',Decimal('1'))]
             kwargs={} if body is None else {'json':body}
             r=self.client.request('DELETE',self.item,**kwargs)
             self.assertEqual(r.status_code,200,r.text)
-            self.assertEqual(self.db.cur.calls[0][1],('C250915-SY','QC261021-0001',1,None if body is None else '고객 요청','SY'))
+            self.assertEqual(self.db.cur.calls[0][1],('C260701-DI','QC261021-0001',1,None if body is None else '고객 요청','DI'))
     def test_invalid_inputs_do_not_write(self):
         for qty in [0,-1,'1.123456','NaN','Infinity','10000000000000']:
             p=deepcopy(self.payload); p['details'][0]['rtnQty']=qty

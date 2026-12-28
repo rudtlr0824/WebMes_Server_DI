@@ -1,5 +1,5 @@
 /*
-Reviewed correction script for WEB MES channel C250915-SY.
+Reviewed correction script for WEB MES channel C260701-DI.
 
 SAFETY:
   - This file has not been executed.
@@ -11,7 +11,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 DECLARE @APPLY_CHANGE bit = 0;
-DECLARE @CHNL_CD varchar(25) = 'C250915-SY';
+DECLARE @CHNL_CD varchar(25) = 'C260701-DI';
 DECLARE @EXPECTED_COUNT bigint = 246;
 DECLARE @EXPECTED_TOTAL decimal(38, 3) = 949283330.000;
 

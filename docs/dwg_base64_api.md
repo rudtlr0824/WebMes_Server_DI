@@ -162,7 +162,7 @@ const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
 - NOT NULL 등록 검증, 초과 길이 기존값의 무손실 거부, 다른 채널·없는 행의 PUT 404.
 - UPDATE 실패 시 rollback·커서 정리, DELETE 기존 계약, 상단 API OpenAPI 호환성.
 
-KSTD에서는 메타데이터 SELECT와 수정된 GET Service만 읽기 전용으로 확인했다. `C250915-SY` 채널의 품목도면은 기존 1행·파일 NULL, 나머지 세 도면 목록은 0행이었다. 해당 채널에 기존 실제 바이너리 파일이 없어 실제 저장 파일의 왕복은 실행하지 않았고, 바이너리 호환성은 DBAPI fixture로 검증했다. 실제 DB 쓰기 통합 테스트·DDL 적용·운영 데이터 변경은 수행하지 않았다.
+KSTD에서는 메타데이터 SELECT와 수정된 GET Service만 읽기 전용으로 확인했다. `C260701-DI` 채널의 품목도면은 기존 1행·파일 NULL, 나머지 세 도면 목록은 0행이었다. 해당 채널에 기존 실제 바이너리 파일이 없어 실제 저장 파일의 왕복은 실행하지 않았고, 바이너리 호환성은 DBAPI fixture로 검증했다. 실제 DB 쓰기 통합 테스트·DDL 적용·운영 데이터 변경은 수행하지 않았다.
 
 기존 VARCHAR 메타데이터의 코드페이지·바이트 한도, 기존 프로시저의 순번 생성·DELETE 결과 정책은 이번 변경 범위 밖이다. 과거 잘못 저장한 Base64 문자 바이트가 있다면 GET은 그 **저장 바이트 자체를** Base64로 반환한다. 기존 데이터를 추측해서 재해석하거나 마이그레이션하지 않는다.
 
@@ -237,14 +237,14 @@ GET `/dwg/itm/dwg/dtl/list?itm_cd=ITEM-EXAMPLE` 응답:
     {
       "rn": 1,
       "cre_dt": "2026-10-23 10:00:00",
-      "cre_usr_id": "SY",
+      "cre_usr_id": "DI",
       "dwg_nm": "도면 예시",
       "dwg_file": "JVBERi0xLjQKJUVPRgo=",
       "dwg_file_nm": "sample.pdf",
       "dwg_rmk": "Base64 파일",
       "itm_cd": "ITEM-EXAMPLE",
       "itm_dwg_seq": 1,
-      "chnl_cd": "C250915-SY"
+      "chnl_cd": "C260701-DI"
     }
   ],
   "count": 1
@@ -315,14 +315,14 @@ GET `/dwg/itm/sop/list?itm_cd=ITEM-EXAMPLE` 응답:
     {
       "rn": 1,
       "cre_dt": "2026-10-23 10:00:00",
-      "cre_usr_id": "SY",
+      "cre_usr_id": "DI",
       "wrk_doc_nm": "도면 예시",
       "wrk_doc_file": "JVBERi0xLjQKJUVPRgo=",
       "wrk_doc_file_nm": "sample.pdf",
       "wrk_doc_rmk": "Base64 파일",
       "itm_cd": "ITEM-EXAMPLE",
       "itm_wrk_doc_seq": 1,
-      "chnl_cd": "C250915-SY"
+      "chnl_cd": "C260701-DI"
     }
   ],
   "count": 1
@@ -393,14 +393,14 @@ GET `/dwg/mold/dwg/list?mold_no=MOLD-EXAMPLE` 응답:
     {
       "rn": 1,
       "cre_dt": "2026-10-23 10:00:00",
-      "cre_usr_id": "SY",
+      "cre_usr_id": "DI",
       "mold_cd": "MOLD-EXAMPLE",
       "itm_mold_seq": 1,
       "mold_nm": "도면 예시",
       "mold_file": "JVBERi0xLjQKJUVPRgo=",
       "mold_file_nm": "sample.pdf",
       "mold_rmk": "Base64 파일",
-      "chnl_cd": "C250915-SY"
+      "chnl_cd": "C260701-DI"
     }
   ],
   "count": 1
@@ -471,14 +471,14 @@ GET `/dwg/eq/dwg/list?prod_eq_no=EQ-EXAMPLE` 응답:
     {
       "rn": 1,
       "cre_dt": "2026-10-23 10:00:00",
-      "cre_usr_id": "SY",
+      "cre_usr_id": "DI",
       "eq_nm": "도면 예시",
       "eq_file": "JVBERi0xLjQKJUVPRgo=",
       "eq_file_nm": "sample.pdf",
       "eq_rmk": "Base64 파일",
       "prod_eq_no": "EQ-EXAMPLE",
       "itm_eq_seq": 1,
-      "chnl_cd": "C250915-SY"
+      "chnl_cd": "C260701-DI"
     }
   ],
   "count": 1

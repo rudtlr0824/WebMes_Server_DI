@@ -20,7 +20,7 @@ from app.main import app
 from app.core.dependencies import get_current_user
 from app.db.session import engine, get_db
 
-CHANNEL = 'C250915-SY'
+CHANNEL = 'C260701-DI'
 TARGET = "CHNL_CD=:channel AND ITM_CD='500-ITEM001' AND INSP_SELF_DT >= '2026-10-23' AND INSP_SELF_DT < '2026-10-25'"
 
 
@@ -89,7 +89,7 @@ def main():
         output['session_commit_does_not_commit_outer'] = True
 
         app.dependency_overrides[get_db] = lambda: session
-        app.dependency_overrides[get_current_user] = lambda: {'chnlCd':CHANNEL,'usrId':'SY'}
+        app.dependency_overrides[get_current_user] = lambda: {'chnlCd':CHANNEL,'usrId':'DI'}
 
         def request(client, label, method, payload, expected_code, expected_count):
             assert outer.is_active and state(connection) == initial

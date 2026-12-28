@@ -4,7 +4,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 /*
-    C250915-SY 프레스 가공업체 주문생산 작업지시 테스트데이터
+    C260701-DI 프레스 가공업체 주문생산 작업지시 테스트데이터
 
     생성 범위
     - 2026년 10월 프레스 테스트 수주마스터: 30건
@@ -37,16 +37,16 @@ DROP TABLE IF EXISTS #WorkOrderPlan;
 DROP TABLE IF EXISTS #DayOffset;
 
 DECLARE @APPLY BIT = 0;
-DECLARE @CHNL_CD VARCHAR(25) = 'C250915-SY';
-DECLARE @LOGIN_USR_ID VARCHAR(20) = 'SY';
-DECLARE @WRK_MAN_CD VARCHAR(20) = 'SY';
+DECLARE @CHNL_CD VARCHAR(25) = 'C260701-DI';
+DECLARE @LOGIN_USR_ID VARCHAR(20) = 'DI';
+DECLARE @WRK_MAN_CD VARCHAR(20) = 'DI';
 DECLARE @MM_RMK VARCHAR(2000) = N'프레스 주문생산 테스트데이터';
 
 IF DB_NAME() <> 'KSTD'
     THROW 53000, 'KSTD 데이터베이스에서만 실행할 수 있습니다.', 1;
 
-IF @CHNL_CD <> 'C250915-SY'
-    THROW 53001, 'CHNL_CD는 C250915-SY로 고정해야 합니다.', 1;
+IF @CHNL_CD <> 'C260701-DI'
+    THROW 53001, 'CHNL_CD는 C260701-DI로 고정해야 합니다.', 1;
 
 IF NOT EXISTS
 (
@@ -56,7 +56,7 @@ IF NOT EXISTS
        AND USR_ID = @LOGIN_USR_ID
        AND ISNULL(DELT_FLG, 'N') <> 'Y'
 )
-    THROW 53002, '등록 사용자 SY를 확인할 수 없습니다.', 1;
+    THROW 53002, '등록 사용자 DI를 확인할 수 없습니다.', 1;
 
 IF NOT EXISTS
 (
@@ -66,7 +66,7 @@ IF NOT EXISTS
        AND USR_ID = @WRK_MAN_CD
        AND ISNULL(DELT_FLG, 'N') <> 'Y'
 )
-    THROW 53003, '작업담당자 SY를 확인할 수 없습니다.', 1;
+    THROW 53003, '작업담당자 DI를 확인할 수 없습니다.', 1;
 
 IF NOT EXISTS
 (

@@ -133,7 +133,7 @@
     "areaCd": "100",
     "coNo": "PRS-C001",
     "coNm": "세림오토모텍",
-    "rtnUsrId": "SY",
+    "rtnUsrId": "DI",
     "mastRtnRmk": "반품취소 기능 테스트",
     "orgInsrlNo": "O261020-0001",
     "orgInsrlSeq": "1",
@@ -160,9 +160,9 @@
     "rtnInaudSeq": null,
     "aprvUsrId": null,
     "aprvDt": null,
-    "creUsrId": "SY",
+    "creUsrId": "DI",
     "creDt": "2026-10-21T17:59:14.197000",
-    "updUsrId": "SY",
+    "updUsrId": "DI",
     "updDt": "2026-10-21T17:59:31.567000"
   }
 ]
@@ -244,7 +244,7 @@
     "areaCd": "100",
     "coNo": "PRS-C001",
     "coNm": "세림오토모텍",
-    "rtnUsrId": "SY",
+    "rtnUsrId": "DI",
     "rtnRmk": "반품취소 기능 테스트",
     "dtlCnt": 1,
     "waitCnt": 0,
@@ -258,9 +258,9 @@
     "rtnAmt": "10000.000",
     "rtnSt": "C",
     "rtnStNm": "신청취소",
-    "creUsrId": "SY",
+    "creUsrId": "DI",
     "creDt": "2026-10-21T17:59:14.197000",
-    "updUsrId": "SY",
+    "updUsrId": "DI",
     "updDt": "2026-10-21T17:59:14.197000"
   }
 ]
@@ -346,9 +346,9 @@
     "rtnInaudSeq": null,
     "aprvUsrId": null,
     "aprvDt": null,
-    "creUsrId": "SY",
+    "creUsrId": "DI",
     "creDt": "2026-10-21T17:27:07.360000",
-    "updUsrId": "SY",
+    "updUsrId": "DI",
     "updDt": "2026-10-21T17:56:41.460000"
   }
 ]
@@ -432,7 +432,7 @@
   "rtnDt": "2026-10-21",
   "areaCd": "100",
   "coNo": "PRS-C001",
-  "rtnUsrId": "SY",
+  "rtnUsrId": "DI",
   "rtnRmk": "반품등록",
   "details": [
     {
@@ -709,7 +709,7 @@ DB THROW 업무 오류 문구는 기존 공통 예외 처리기로 전달한다.
 - API: IGS schema/service에 itmNm/itmSzNm 추가. REG router/service에 orgInsrlNo/orgInsrlSeq 추가 및 함께 필수 검증. 기존 7개 URL 유지.
 - 나머지 5개 프로시저 정의는 적용 전후 동일함을 확인했다. 반품 데이터 등록·수정·취소는 실행하지 않았다.
 
-실제 KSTD, 채널 C250915-SY 조회 검증:
+실제 KSTD, 채널 C260701-DI 조회 검증:
 
 | 항목 | 결과 |
 |---|---|

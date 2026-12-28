@@ -34,13 +34,13 @@ def run():
             with Session(engine) as owner:
                 assert owner.execute(text("SELECT DB_NAME()")).scalar() == "KSTD"
                 db = RollbackOnly(owner)
-                master = MasterInput(rqstDt="2099-12-29", rqstDeptId="61230", rqstUsrId="SY")
-                number = CommItmRqstService.write(db=db, channel="C250915-SY", user="SY", action="insert", values=master.model_dump()).rqstItmNo
+                master = MasterInput(rqstDt="2099-12-29", rqstDeptId="61230", rqstUsrId="DI")
+                number = CommItmRqstService.write(db=db, channel="C260701-DI", user="DI", action="insert", values=master.model_dump()).rqstItmNo
                 detail = DetailInsert(rqstItmNo=number, rqstItmCd="PRD-PRS-001", rqstItmQty=10)
-                CommItmRqstService.write(db=db, channel="C250915-SY", user="SY", action="detail_insert", values=detail.model_dump())
+                CommItmRqstService.write(db=db, channel="C260701-DI", user="DI", action="detail_insert", values=detail.model_dump())
                 payload = CommItmOutIssueInput(rqstItmNo=number, inaudDt="2099-12-29", locCd="100", items=[{"rqstItmSeq": 1, "outQty": 1}])
-                params = {"CHNL_CD": "C250915-SY", "RQST_ITM_NO": number, "INAUD_DT": payload.inaudDt, "LOC_CD": "100",
-                          "ITEMS_XML": CommItmOutService.items_xml(payload.items), "LOGIN_USR_ID": "SY", "ALLOW_NEGATIVE_STOCK": 1}
+                params = {"CHNL_CD": "C260701-DI", "RQST_ITM_NO": number, "INAUD_DT": payload.inaudDt, "LOC_CD": "100",
+                          "ITEMS_XML": CommItmOutService.items_xml(payload.items), "LOGIN_USR_ID": "DI", "ALLOW_NEGATIVE_STOCK": 1}
                 issued = CommItmOutService._write(db=db, suffix="INSERT", params=params, response_type=CommItmOutIssueResult, payload=payload)
                 again = CommItmOutService._write(db=db, suffix="INSERT", params=params, response_type=CommItmOutIssueResult, payload=payload)
                 assert issued.insrlNo != again.insrlNo
@@ -52,9 +52,9 @@ def run():
                         started.set()
                         try:
                             if operation == "insert":
-                                CommItmOutService.insert(db=other, channel="C250915-SY", user="SY", payload=payload)
+                                CommItmOutService.insert(db=other, channel="C260701-DI", user="DI", payload=payload)
                             else:
-                                CommItmOutService.delete(db=other, channel="C250915-SY", user="SY", number=issued.insrlNo, sequence=1)
+                                CommItmOutService.delete(db=other, channel="C260701-DI", user="DI", number=issued.insrlNo, sequence=1)
                             return {"kind": "unexpected_success"}
                         except pyodbc.Error as exc:
                             message = extract_business_error_message(exc)
@@ -74,7 +74,7 @@ def run():
                     outcomes[operation] = outcome
                     assert outcome["kind"] != "unexpected_success", outcome
                     checks.append("concurrent_" + operation + "_rejects_after_rollback")
-                count = owner.execute(text("SELECT COUNT(*) FROM dbo.TB_COMM_ITM_RQST WHERE CHNL_CD='C250915-SY' AND RQST_ITM_NO=:n"), {"n": number}).scalar()
+                count = owner.execute(text("SELECT COUNT(*) FROM dbo.TB_COMM_ITM_RQST WHERE CHNL_CD='C260701-DI' AND RQST_ITM_NO=:n"), {"n": number}).scalar()
                 assert count == 0
                 checks.append("concurrent_" + operation + "_fixture_rolled_back")
                 owner.rollback()

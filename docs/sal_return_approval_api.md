@@ -104,7 +104,7 @@ Path 조건은 입고승인과 동일하다. Request Body는 없다. 마감·사
 
 실제 DB 쓰기 테스트는 실행하지 않았다. 중복승인·대상상태·업무오류·시스템오류·지연오류·rollback은 Mock으로 검증한다. 동시 잠금과 실제 트리거·재고 원복은 이번 API 테스트의 실DB 검증 범위에 포함하지 않았다.
 
-현재 프로시저는 C250915-SY만 쓰기를 허용한다. 현재고 AREA_CD=001의 대상 품목 행이 정확히 1개여야 하며 LOT 수량은 소수 3자리까지 허용한다. 해당 DB 제약을 API에서 완화하지 않는다.
+현재 프로시저는 C260701-DI만 쓰기를 허용한다. 현재고 AREA_CD=001의 대상 품목 행이 정확히 1개여야 하며 LOT 수량은 소수 3자리까지 허용한다. 해당 DB 제약을 API에서 완화하지 않는다.
 
 ## List response fields and example
 
@@ -120,7 +120,7 @@ List example is a real read sample; write examples follow the procedure SELECT a
     "areaCd": "100",
     "coNo": "PRS-C001",
     "coNm": "세림오토모텍",
-    "rtnUsrId": "SY",
+    "rtnUsrId": "DI",
     "mastRtnRmk": "판매출고 반품등록 테스트",
     "orgInsrlNo": "O261020-0001",
     "orgInsrlSeq": "1",
@@ -145,11 +145,11 @@ List example is a real read sample; write examples follow the procedure SELECT a
     "rtnLocCd": "100",
     "rtnInaudNo": "I261021-0002",
     "rtnInaudSeq": "1",
-    "aprvUsrId": "SY",
+    "aprvUsrId": "DI",
     "aprvDt": "2026-10-21 18:54:32",
-    "creUsrId": "SY",
+    "creUsrId": "DI",
     "creDt": "2026-10-21T17:27:07.360000",
-    "updUsrId": "SY",
+    "updUsrId": "DI",
     "updDt": "2026-10-21T18:54:32.643000",
     "orgLotNo": "실제LOT번호",
     "aprvPossFlg": "N",
@@ -221,7 +221,7 @@ List example is a real read sample; write examples follow the procedure SELECT a
   "insrlSeq": "1",
   "locCd": "100",
   "lotNo": "LOT-EXAMPLE",
-  "aprvUsrId": "SY",
+  "aprvUsrId": "DI",
   "aprvDt": "2026-10-21T18:00:00"
 }
 ```
@@ -257,7 +257,7 @@ List example is a real read sample; write examples follow the procedure SELECT a
   "rtnSt": "R",
   "delInsrlNo": "I261021-0002",
   "delInsrlSeq": "1",
-  "updUsrId": "SY",
+  "updUsrId": "DI",
   "updDt": "2026-10-21T18:01:00"
 }
 ```

@@ -26,7 +26,7 @@ class FakeDb:
 class CltBilListApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {"chnlCd": "C250915-SY"}
+        self.user = {"chnlCd": "C260701-DI"}
         self.previous_overrides = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -44,9 +44,9 @@ class CltBilListApiTests(unittest.TestCase):
         self.db.rows = [{
             "RN": 1, "CLT_BIL_NO": "AP261019-0001", "CLT_BIL_DT": date(2026, 10, 19),
             "AREA_CD": "100", "CO_NO": "PRS-C001", "CO_NM": "세림오토모텍", "CLT_CD": None,
-            "BANK_ACCT_CD": None, "BANK_ACCT_NM": None, "CLT_USR_NM": "SY",
+            "BANK_ACCT_CD": None, "BANK_ACCT_NM": None, "CLT_USR_NM": "DI",
             "CLT_AMT": Decimal("999999999999999.999"), "DTL_CNT": 2,
-            "DTL_CLT_AMT": Decimal("123.001"), "BIL_RMK": "비고", "CRE_USR_ID": "SY",
+            "DTL_CLT_AMT": Decimal("123.001"), "BIL_RMK": "비고", "CRE_USR_ID": "DI",
             "CRE_DT": datetime(2026, 10, 19, 17, 30), "UPD_USR_ID": None, "UPD_DT": None,
         }]
         response = self.client.get(self.url, params=self.params)
@@ -55,12 +55,12 @@ class CltBilListApiTests(unittest.TestCase):
             "cltBilCd": None, "cltDcRt": None, "cltDcAmt": "0", "lossFlg": None, "settleAmt": None, "dtlDcAmt": "0",
             "rn": 1, "cltBilNo": "AP261019-0001", "cltBilDt": "2026-10-19",
             "areaCd": "100", "coNo": "PRS-C001", "coNm": "세림오토모텍", "cltCd": None,
-            "bankAcctCd": None, "bankAcctNm": None, "cltUsrNm": "SY",
+            "bankAcctCd": None, "bankAcctNm": None, "cltUsrNm": "DI",
             "cltAmt": "999999999999999.999", "dtlCnt": 2, "dtlCltAmt": "123.001",
-            "bilRmk": "비고", "creUsrId": "SY", "creDt": "2026-10-19T17:30:00",
+            "bilRmk": "비고", "creUsrId": "DI", "creDt": "2026-10-19T17:30:00",
             "updUsrId": None, "updDt": None,
         }]})
-        self.assertEqual(self.db.calls[0][1], {"chnl_cd": "C250915-SY", "fm_dt": "2021-01-01",
+        self.assertEqual(self.db.calls[0][1], {"chnl_cd": "C260701-DI", "fm_dt": "2021-01-01",
                                               "to_dt": "2030-01-01", "co_no": None,
                                               "clt_bil_no": None, "area_cd": None})
 
@@ -140,7 +140,7 @@ class CltBilListApiTests(unittest.TestCase):
 
     def test_same_day_and_authenticated_channel_only(self):
         self.user = {"chnlCd": "another-channel"}
-        response = self.client.get(self.url, params={"fmDt": "2026-01-01", "toDt": "2026-01-01", "chnlCd": "C250915-SY"})
+        response = self.client.get(self.url, params={"fmDt": "2026-01-01", "toDt": "2026-01-01", "chnlCd": "C260701-DI"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.db.calls[0][1]["chnl_cd"], "another-channel")
 

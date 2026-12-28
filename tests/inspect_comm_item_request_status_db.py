@@ -25,7 +25,7 @@ def inspect():
                   "parameters": rows("SELECT name, TYPE_NAME(user_type_id) AS type, max_length FROM sys.parameters WHERE object_id=OBJECT_ID(?) ORDER BY parameter_id", name),
                   "result_metadata": rows("SELECT name, system_type_name, is_nullable FROM sys.dm_exec_describe_first_result_set_for_object(OBJECT_ID(?),0) ORDER BY column_ordinal", name)}
         # Record only summary counts, not raw user/business data.
-        data = rows("EXEC dbo.SP_COMM_ITM_RQST_STATUS_LIST @CHNL_CD=?, @FM_DT=?, @TO_DT=?", "C250915-SY", None, None)
+        data = rows("EXEC dbo.SP_COMM_ITM_RQST_STATUS_LIST @CHNL_CD=?, @FM_DT=?, @TO_DT=?", "C260701-DI", None, None)
         fixture = [r for r in data if r["RQST_ITM_NO"] == "DO261028-0001"]
         result["read_summary"] = {"rows": len(data), "preserved_request_rows": len(fixture),
                                    "unissued_rows": sum(r["INSRL_NO"] is None for r in fixture)}

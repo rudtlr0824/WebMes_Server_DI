@@ -2,10 +2,10 @@
 Read-only review for WEB MES sales-detail amount correction.
 No data is changed by this script.
 
-The affected WEB MES channel confirmed on 2026-10-15 is C250915-SY.
+The affected WEB MES channel confirmed on 2026-10-15 is C260701-DI.
 Keep @CHNL_CD scoped to the reviewed channel; do not remove this condition.
 */
-DECLARE @CHNL_CD varchar(25) = 'C250915-SY';
+DECLARE @CHNL_CD varchar(25) = 'C260701-DI';
 
 -- 1. Candidate detail: NULL is included because the insert defect stores NULL,
 --    while SP_SAL_SL_DTL_LIST exposes it as zero through ISNULL.

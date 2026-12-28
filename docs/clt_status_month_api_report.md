@@ -81,7 +81,7 @@ GET /sal/clt/status/history/S261007-0002
 
 기존 DB 설정과 timeout=5로 연결하여 3개 프로시저의 sys.parameters를 읽으려 했으나 연결 단계에서 `OperationalError`, SQLSTATE `08001`이 발생했다. 프로시저 실행이나 스키마 변경은 하지 않았다. 요청서에는 DB 프로시저 적용·테스트 완료라고 명시되어 있지만 이번 환경에서 독립적으로 확인하지 못했다.
 
-실제 연결이 가능한 환경에서 테스트 채널 `C250915-SY`, 조회월 `2026-10`, 거래처 `PRS-C001`, 영업지역 `100`으로 확인해야 한다. 사용자가 제공한 거래처 월간 예시는 Swagger와 Mock에 반영했으며 이를 이번 실DB 조회 결과로 주장하지 않는다.
+실제 연결이 가능한 환경에서 테스트 채널 `C260701-DI`, 조회월 `2026-10`, 거래처 `PRS-C001`, 영업지역 `100`으로 확인해야 한다. 사용자가 제공한 거래처 월간 예시는 Swagger와 Mock에 반영했으며 이를 이번 실DB 조회 결과로 주장하지 않는다.
 
 미검증: 실제 파라미터 정의 및 반환 컬럼/타입, 월말 기준 집계, 0원 거래처 제외, 수주번호 중복 여부, 할인 포함 잔액과 상태 정확성, 이력 월말 제한, DB 채널 격리와 실DB 기존 저장 기능 회귀. API가 이러한 업무 규칙을 재구현하지 않으므로 Mock 통과는 DB 집계의 정확성을 증명하지 않는다.
 
@@ -161,7 +161,7 @@ GET /sal/clt/status/history/S261007-0002
       "areaCd": "100",
       "coNo": "PRS-C001",
       "coNm": "세림오토모텍",
-      "slUsrId": "SY",
+      "slUsrId": "DI",
       "supplyAmt": "28000000",
       "taxAmt": "3150000",
       "slAmt": "31150000",
@@ -237,15 +237,15 @@ GET /sal/clt/status/history/S261007-0002
       "cltCd": null,
       "bankAcctCd": null,
       "bankAcctNm": null,
-      "cltUsrNm": "SY",
+      "cltUsrNm": "DI",
       "mstCltAmt": "3000000",
       "cltBilSeq": "1",
       "cltAmt": "1000000",
       "cltRmk": "1차 수금",
       "bilRmk": "10월 수금",
-      "creUsrId": "SY",
+      "creUsrId": "DI",
       "creDt": "2026-10-19 17:30:00",
-      "updUsrId": "SY",
+      "updUsrId": "DI",
       "updDt": "2026-10-19 17:30:00",
       "cltBilCd": "CASH",
       "cltDcRt": "10.000",

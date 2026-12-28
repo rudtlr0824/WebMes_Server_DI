@@ -1,6 +1,6 @@
 """Explicit real-DB integration; only separate fixtures, final ROLLBACK, no commits.
 
-The internal test-only call may use ALLOW_NEGATIVE_STOCK=1 for C250915-SY.
+The internal test-only call may use ALLOW_NEGATIVE_STOCK=1 for C260701-DI.
 The public API always uses 0. Never modifies the preserved request.
 """
 import json
@@ -23,7 +23,7 @@ from app.services.inaud.comm_itm_out_service import CommItmOutService
 from app.services.inaud.comm_itm_rqst_service import CommItmRqstService
 from verify_comm_itm_rqst_db import RollbackOnly
 
-CHANNEL = "C250915-SY"
+CHANNEL = "C260701-DI"
 PRESERVED = "DO261028-0001"
 BASE = "/comm/item/out"
 
@@ -33,7 +33,7 @@ def run():
     session = Session(engine)
     proxy = RollbackOnly(session)
     prior = app.dependency_overrides.copy()
-    user = {"chnlCd": CHANNEL, "usrId": "SY"}
+    user = {"chnlCd": CHANNEL, "usrId": "DI"}
     app.dependency_overrides[get_db] = lambda: proxy
     app.dependency_overrides[get_current_user] = lambda: user
     client = TestClient(app, raise_server_exceptions=False)
@@ -61,12 +61,12 @@ def run():
         )]
 
     def fixture():
-        master = MasterInput(rqstDt="2099-12-30", rqstDeptId="61230", rqstUsrId="SY")
-        number = CommItmRqstService.write(db=proxy, channel=CHANNEL, user="SY", action="insert", values=master.model_dump()).rqstItmNo
+        master = MasterInput(rqstDt="2099-12-30", rqstDeptId="61230", rqstUsrId="DI")
+        number = CommItmRqstService.write(db=proxy, channel=CHANNEL, user="DI", action="insert", values=master.model_dump()).rqstItmNo
         check("separate_request_number", number != PRESERVED)
         for code in ("PRD-PRS-001", "PRD-PRS-002"):
             detail = DetailInsert(rqstItmNo=number, rqstItmCd=code, rqstItmQty=10, rqstItmRsn="rollback-only issue validation")
-            CommItmRqstService.write(db=proxy, channel=CHANNEL, user="SY", action="detail_insert", values=detail.model_dump())
+            CommItmRqstService.write(db=proxy, channel=CHANNEL, user="DI", action="detail_insert", values=detail.model_dump())
         return number
 
     def payload(number, quantities=(2, 1)):
@@ -76,7 +76,7 @@ def run():
     def internal_issue(value):
         # This path is only in this explicit rollback test script, never a public route.
         params = {"CHNL_CD": CHANNEL, "RQST_ITM_NO": value.rqstItmNo, "INAUD_DT": value.inaudDt,
-                  "LOC_CD": value.locCd, "ITEMS_XML": CommItmOutService.items_xml(value.items), "LOGIN_USR_ID": "SY", "ALLOW_NEGATIVE_STOCK": 1}
+                  "LOC_CD": value.locCd, "ITEMS_XML": CommItmOutService.items_xml(value.items), "LOGIN_USR_ID": "DI", "ALLOW_NEGATIVE_STOCK": 1}
         return CommItmOutService._write(db=proxy, suffix="INSERT", params=params, response_type=CommItmOutIssueResult, payload=value)
 
     try:

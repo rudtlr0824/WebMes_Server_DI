@@ -12,7 +12,7 @@ from app.core.dependencies import get_current_user
 
 
 def main():
-    app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C250915-SY', 'usrId': 'SY'}
+    app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C260701-DI', 'usrId': 'DI'}
     output = {}
     try:
         with TestClient(app, raise_server_exceptions=False) as client:

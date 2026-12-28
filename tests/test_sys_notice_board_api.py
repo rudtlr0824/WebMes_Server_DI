@@ -59,7 +59,7 @@ class NoticeBoardApiTests(unittest.TestCase):
         self.db = FakeDb()
         self.app.dependency_overrides[get_db] = lambda: self.db
         self.app.dependency_overrides[get_current_user] = lambda: {
-            'chnlCd': 'C250915-SY', 'usrId': 'tester'}
+            'chnlCd': 'C260701-DI', 'usrId': 'tester'}
         self.client = TestClient(self.app)
         self.addCleanup(self.client.close)
 
@@ -72,7 +72,7 @@ class NoticeBoardApiTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 sql, params = self.db.calls[0]
                 self.assertIn('@NTC_CD  = :ntc_cd', sql)
-                self.assertEqual(params, {'chnl_cd': 'C250915-SY', 'ntc_cd': expected,
+                self.assertEqual(params, {'chnl_cd': 'C260701-DI', 'ntc_cd': expected,
                                           'fm_dt': None, 'to_dt': None})
                 self.assertEqual(response.json()['data'][0]['ntcNo'], 3)
 
@@ -116,7 +116,7 @@ class NoticeBoardApiTests(unittest.TestCase):
                 self.assertEqual(response.json()['data']['ntcNo'], 17)
                 sql, params = self.db.calls[0]
                 self.assertIn('@NTC_CD       = :ntc_cd', sql)
-                self.assertEqual(params, dict(chnl_cd='C250915-SY', ntc_cd=code or 'A',
+                self.assertEqual(params, dict(chnl_cd='C260701-DI', ntc_cd=code or 'A',
                     tit_desc='title', subj_desc='body', file_nm='a.txt',
                     ntc_file=b'content', login_usr_id='tester'))
                 self.assertEqual(self.db.commits, 1)
@@ -133,7 +133,7 @@ class NoticeBoardApiTests(unittest.TestCase):
             response = self.client.put('/sys/notice/17', json={'titDesc': 'new', 'subjDesc': 'body'})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.json()['rtnCd'], 'OK')
-            self.assertEqual(self.db.calls[1][1], dict(chnl_cd='C250915-SY', ntc_no=17,
+            self.assertEqual(self.db.calls[1][1], dict(chnl_cd='C260701-DI', ntc_no=17,
                 ntc_cd=code, tit_desc='new', subj_desc='body', upd_usr_id='tester'))
 
     def test_update_mismatched_or_b_type_cannot_write(self):
@@ -151,7 +151,7 @@ class NoticeBoardApiTests(unittest.TestCase):
             self.db = FakeDb([Row(NTC_CD=code)], [Row(AFFECTED_ROWS=1)])
             response = self.client.delete('/sys/notice/17?ntcCd='+code)
             self.assertEqual(response.json()['rtnCd'], 'OK')
-            self.assertEqual(self.db.calls[1][1], dict(chnl_cd='C250915-SY', ntc_no=17, ntc_cd=code))
+            self.assertEqual(self.db.calls[1][1], dict(chnl_cd='C260701-DI', ntc_no=17, ntc_cd=code))
 
     def test_zero_affected_is_not_success(self):
         for method in ['put', 'delete']:
@@ -175,7 +175,7 @@ class NoticeBoardApiTests(unittest.TestCase):
                 self.db = FakeDb([Row(NTC_CD=code)], [Row(AFFECTED_ROWS=1)])
                 response = self.client.post('/sys/notice/17/file', files={'file': ('a.txt', content)})
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual(self.db.calls[1][1], dict(chnl_cd='C250915-SY', ntc_no=17,
+                self.assertEqual(self.db.calls[1][1], dict(chnl_cd='C260701-DI', ntc_no=17,
                     ntc_cd=code, ntc_seq=1, file_nm='a.txt', ntc_file=content, upd_usr_id='tester'))
             self.db = FakeDb([Row(NTC_CD=code)], [Row(FILE_NM='a.txt', NTC_FILE=b'replacement')])
             response = self.client.get('/sys/notice/17/download')

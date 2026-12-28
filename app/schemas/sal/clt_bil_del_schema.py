@@ -33,7 +33,7 @@ class CltBilDelRes(BaseModel):
     delUsrId: str = Field(..., description="삭제 요청 사용자 ID")
 
     model_config = {"json_schema_extra": {"example": {
-        "rtnCd": "OK", "chnlCd": "C250915-SY", "areaCd": "100",
+        "rtnCd": "OK", "chnlCd": "C260701-DI", "areaCd": "100",
         "cltBilNo": "AP261019-0001", "cltCoCd": "PRS-C001", "cltAmt": "3000000",
-        "mstDelCnt": 1, "dtlDelCnt": 2, "delUsrId": "SY",
+        "mstDelCnt": 1, "dtlDelCnt": 2, "delUsrId": "DI",
     }}}

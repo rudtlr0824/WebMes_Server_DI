@@ -91,7 +91,7 @@ class Db:
 class CommRequestTests(unittest.TestCase):
     def setUp(self):
         self.db = Db()
-        self.user = {"chnlCd": "C250915-SY", "usrId": "SY"}
+        self.user = {"chnlCd": "C260701-DI", "usrId": "DI"}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -120,7 +120,7 @@ class CommRequestTests(unittest.TestCase):
                 self.assertEqual(sql.count("?"), count)
                 self.assertEqual(params[0], self.user["chnlCd"])
                 if method != "delete":
-                    self.assertEqual(params[-1], "SY")
+                    self.assertEqual(params[-1], "DI")
                 if "@RQST_ITM_QTY" in sql:
                     self.assertIn(Decimal(ITEM["rqstItmQty"]), params)
         self.assertEqual((self.db.commits, self.db.rollbacks), (6, 0))
@@ -198,7 +198,7 @@ class CommRequestTests(unittest.TestCase):
         self.assertEqual(self.client.get(BASE, params={"fmDt": "bad"}).status_code, 422)
         response = self.client.get(BASE, params={"fmDt": "2026-10-01", "search": " A "})
         self.assertEqual(response.json()["data"], [])
-        self.assertEqual(self.db.cur.calls[-1][1], ("C250915-SY", "2026-10-01", None, "A"))
+        self.assertEqual(self.db.cur.calls[-1][1], ("C260701-DI", "2026-10-01", None, "A"))
         self.assertEqual(self.client.get(BASE + "/detail", params={"rqstItmNo": "N"}).json()["data"], [])
         self.assertEqual(self.db.commits, 0)
 

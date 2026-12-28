@@ -18,7 +18,7 @@ from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import Session
 from app.db.session import engine, get_db
 
-CHANNEL = 'C250915-SY'
+CHANNEL = 'C260701-DI'
 NAMES = ['SP_SYS_NTC_INSERT','SP_SYS_NTC_DETAIL','SP_SYS_NTC_UPDATE','SP_SYS_NTC_DELETE',
          'SP_SYS_NTC_LIST','SP_SYS_NTC_FILE_UPDATE','SP_SYS_NTC_FILE_DELETE','SP_SYS_NTC_FILE_DOWNLOAD']
 
@@ -59,7 +59,7 @@ def preflight():
             out['procedures'].append({'name':name,'definition':definition,'parameters':params,
                 'matches_reviewed_sql':bool(definition) and canonical(definition)==canonical(expected[name])})
         out['triggers'] = [dict(r) for r in db.execute(text("SELECT name,is_disabled FROM sys.triggers WHERE parent_id=OBJECT_ID('dbo.TB_SYS_NTC')")).mappings()]
-        out['test_user'] = [dict(r) for r in db.execute(text("SELECT USR_ID,USR_N1ST_NM FROM dbo.TB_SYS_USR WHERE CHNL_CD=:channel AND USR_ID='SY'"),{'channel':CHANNEL}).mappings()]
+        out['test_user'] = [dict(r) for r in db.execute(text("SELECT USR_ID,USR_N1ST_NM FROM dbo.TB_SYS_USR WHERE CHNL_CD=:channel AND USR_ID='DI'"),{'channel':CHANNEL}).mappings()]
         out['counts'] = [dict(r) for r in db.execute(text('SELECT NTC_CD,COUNT(*) AS row_count FROM dbo.TB_SYS_NTC WHERE CHNL_CD=:channel GROUP BY NTC_CD'),{'channel':CHANNEL}).mappings()]
         out['identity'] = str(db.execute(text("SELECT IDENT_CURRENT('dbo.TB_SYS_NTC')")).scalar_one())
         out['table_fingerprint'] = fingerprint(db)
@@ -160,7 +160,7 @@ def api_test(out):
         assert state(connection)==initial and outer.is_active
         out['session_commit_does_not_commit_outer'] = True
         app.dependency_overrides[get_db] = lambda: session
-        identity = {'chnlCd':CHANNEL,'usrId':'SY'}
+        identity = {'chnlCd':CHANNEL,'usrId':'DI'}
         app.dependency_overrides[get_current_user] = lambda: identity
 
         def req(client,label,method,url,status=200,**kwargs):

@@ -1,6 +1,6 @@
 # 게시판(C) KSTD SQL 적용 전 최종 검토
 
-2026-10-23 / KSTD / 테스트 채널 `C250915-SY`.
+2026-10-23 / KSTD / 테스트 채널 `C260701-DI`.
 
 이 문서는 적용 전 검토 기록이다. 후속 사용자 SQL 적용 및 실제 롤백 검증 결과는 [SQL 적용 후 통합 검증](sys_notice_board_integration_verification.md)을 참조한다.
 
@@ -108,7 +108,7 @@ Mock API 테스트를 확장해 같은 번호에 A/B/C가 모두 있는 경우 *
 5. 이 SQL은 A 기본 등록·C 등록, 긴 한글 본문, A/C 수정, 같은 번호 A/B/C와 순번 2 fixture, 상세, 첨부 업로드/교체/다운로드/삭제, 날짜 없는 C 목록, 타 채널 차단, A/C 삭제와 B/순번 2 보존을 확인한다. 모든 테스트 행은 새로 할당된 번호에 한정한다. 테이블에 활성 트리거가 있거나 기존 번호 충돌이 발견되면 중단한다. 기존 B 프로시저를 수정하지 않는다.
 6. 최외부 트랜잭션이 유지되는지 확인하고 성공·실패 모두 ROLLBACK한다. **IDENTITY 할당은 롤백되지 않으므로 정상 등록 테스트 두 건은 번호 공백을 남긴다.** DBCC 재시드로 원복하지 않는다. 충돌 fixture의 `IDENTITY_INSERT` 권한이 없으면 임의로 권한을 확대하지 말고 복제 환경 담당자와 조정한다. SQL 초안은 아직 SQL Server에서 실행·컴파일 검증하지 않았다.
 7. 성공 결과의 `a_number`, `c_number`, `marker`를 기록하고 **다른 연결**에서 해당 번호 0건을 확인한다. 출력 `ROLLBACK_OK`와 트랜잭션 종료 상태를 함께 보관한다. 보상 DELETE는 사용하지 않는다.
-8. API 검증은 동일 연결에 `Session(bind=connection, join_transaction_mode='rollback_only')`를 바인딩한 TestClient 방식으로 수행한다. 기존 `tests/verify_qlt_jaju_write_rollback.py`의 연결 commit 금지 가드·SPID/@@TRANCOUNT/XACT_STATE 확인 패턴을 재사용할 수 있다. 인증 override는 채널 `C250915-SY`, 기존 승인 사용자로 한정한다. SQL 초안은 `SY` 사용자가 없으면 쓰기 전에 중단하므로 실제 사용자 존재·이름 매핑을 확인하고 필요하면 초안 전체의 테스트 사용자와 override를 일치시킨다. Python 서비스의 commit이 외부 commit으로 전파되지 않음을 쓰기 전에 확인한다. 단순 HTTP 요청 후 별도 연결에서 ROLLBACK하면 이미 확정된 쓰기를 취소할 수 없다.
+8. API 검증은 동일 연결에 `Session(bind=connection, join_transaction_mode='rollback_only')`를 바인딩한 TestClient 방식으로 수행한다. 기존 `tests/verify_qlt_jaju_write_rollback.py`의 연결 commit 금지 가드·SPID/@@TRANCOUNT/XACT_STATE 확인 패턴을 재사용할 수 있다. 인증 override는 채널 `C260701-DI`, 기존 승인 사용자로 한정한다. SQL 초안은 `DI` 사용자가 없으면 쓰기 전에 중단하므로 실제 사용자 존재·이름 매핑을 확인하고 필요하면 초안 전체의 테스트 사용자와 override를 일치시킨다. Python 서비스의 commit이 외부 commit으로 전파되지 않음을 쓰기 전에 확인한다. 단순 HTTP 요청 후 별도 연결에서 ROLLBACK하면 이미 확정된 쓰기를 취소할 수 없다.
 9. API 시나리오는 A/C POST→PUT→상세→파일 POST 2회→download 바이트 확인→파일 DELETE→게시글 DELETE이다. 중복 fixture에서는 ntcCd 생략 409·명시 C만 처리·B와 타 채널 404를 확인한다. 날짜 미전달/양쪽/한쪽 및 기존 `/sys/request` 목록·상세·파일도 회귀 확인한다. 실제 토큰·배포 서버 검증은 승인된 폐기 가능한 복제 환경에서 별도로 수행한다.
 
 ## 자동 검증과 남은 위험

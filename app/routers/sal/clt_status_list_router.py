@@ -17,7 +17,7 @@ def clt_status_list(
     co_no: str | None = Query(None, alias="coNo", max_length=20, description="거래처코드. 미입력 시 전체", examples=["PRS-C001"]),
     area_cd: str | None = Query(None, alias="areaCd", max_length=20, description="영업지역코드. 미입력 시 전체", examples=["100"]),
     clt_st: str = Query("A", alias="cltSt", pattern="^[ANPCOZ]$", description="수금상태: A 전체, N 미수, P 부분수금, C 완납, O 초과수금, Z 금액없음", examples=["A"]),
-    sl_usr_id: str | None = Query(None, alias="slUsrId", max_length=50, description="수주 담당자 ID. 미입력 시 전체", examples=["SY"]),
+    sl_usr_id: str | None = Query(None, alias="slUsrId", max_length=50, description="수주 담당자 ID. 미입력 시 전체", examples=["DI"]),
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ) -> CltStatusListResponse:

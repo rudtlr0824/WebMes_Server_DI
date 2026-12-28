@@ -49,10 +49,10 @@ class DetailDelete(RequestModel):
 
 class BatchInput(MasterInput):
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [
-        {"rqstItmNo": None, "rqstDt": "2026-10-29", "rqstDeptId": "61230", "rqstUsrId": "SY",
+        {"rqstItmNo": None, "rqstDt": "2026-10-29", "rqstDeptId": "61230", "rqstUsrId": "DI",
          "insertItems": [{"rqstItmCd": "PRD-PRS-001", "rqstItmQty": "3.0000000000000", "rqstItmRsn": "생산 테스트", "rqstItmRmk": ""}],
          "updateItems": [], "deleteItems": []},
-        {"rqstItmNo": "DO261028-0001", "rqstDt": "2026-10-29", "rqstDeptId": "61230", "rqstUsrId": "SY",
+        {"rqstItmNo": "DO261028-0001", "rqstDt": "2026-10-29", "rqstDeptId": "61230", "rqstUsrId": "DI",
          "insertItems": [], "updateItems": [{"rqstItmSeq": 1, "rqstItmCd": "PRD-PRS-001", "rqstItmQty": "15", "rqstItmRsn": None, "rqstItmRmk": "수정"}],
          "deleteItems": []},
     ]})

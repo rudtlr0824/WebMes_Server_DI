@@ -9,9 +9,9 @@ from pydantic import BaseModel, Field
 
 # 테스트할때 사용 
 class LoginRequest(BaseModel):
-    chnlCd: str = Field("C250915-SY")
-    usrId: str = Field("sy")
-    usrPwd: str = Field("1")
+    chnlCd: str = Field("C260701-DI")
+    usrId: str = Field("DI")
+    usrPwd: str = Field(..., min_length=1)
 
 
 class LoginUser(BaseModel):

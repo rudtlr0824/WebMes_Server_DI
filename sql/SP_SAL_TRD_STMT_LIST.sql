@@ -112,7 +112,7 @@ GO
 /* 별도 테스트 예시: 현재 DB에 설치되지 않았으므로 실행하지 않음.
    DDL 없이 검증하려면 trd_stmt_analysis/select_trd_stmt_list.sql을 사용한다.
 EXEC dbo.SP_SAL_TRD_STMT_LIST
-     @CHNL_CD = 'C250915-SY',
+     @CHNL_CD = 'C260701-DI',
      @FM_DT = '2021-01-01',
      @TO_DT = '2030-01-01',
      @CO_NO = NULL;

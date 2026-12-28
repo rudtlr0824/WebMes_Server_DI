@@ -1,6 +1,6 @@
 {
   "database": "KSTD",
-  "channel": "C250915-SY",
+  "channel": "C260701-DI",
   "igs_count_before": 1,
   "igs_count_after": 1,
   "igs_original_values_unchanged": true,
@@ -46,7 +46,7 @@
       "AREA_CD": "100",
       "CO_NO": "PRS-C001",
       "CO_NM": "세림오토모텍",
-      "RTN_USR_ID": "SY",
+      "RTN_USR_ID": "DI",
       "MAST_RTN_RMK": "반품취소 기능 테스트",
       "ORG_INSRL_NO": "O261020-0001",
       "ORG_INSRL_SEQ": "1",
@@ -73,9 +73,9 @@
       "RTN_INAUD_SEQ": null,
       "APRV_USR_ID": null,
       "APRV_DT": null,
-      "CRE_USR_ID": "SY",
+      "CRE_USR_ID": "DI",
       "CRE_DT": "2026-10-21 17:59:14.197000",
-      "UPD_USR_ID": "SY",
+      "UPD_USR_ID": "DI",
       "UPD_DT": "2026-10-21 17:59:31.567000"
     },
     {
@@ -86,7 +86,7 @@
       "AREA_CD": "100",
       "CO_NO": "PRS-C001",
       "CO_NM": "세림오토모텍",
-      "RTN_USR_ID": "SY",
+      "RTN_USR_ID": "DI",
       "MAST_RTN_RMK": "판매출고 반품등록 테스트",
       "ORG_INSRL_NO": "O261020-0001",
       "ORG_INSRL_SEQ": "1",
@@ -113,9 +113,9 @@
       "RTN_INAUD_SEQ": null,
       "APRV_USR_ID": null,
       "APRV_DT": null,
-      "CRE_USR_ID": "SY",
+      "CRE_USR_ID": "DI",
       "CRE_DT": "2026-10-21 17:27:07.360000",
-      "UPD_USR_ID": "SY",
+      "UPD_USR_ID": "DI",
       "UPD_DT": "2026-10-21 17:56:41.460000"
     }
   ]

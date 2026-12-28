@@ -37,7 +37,7 @@ class FakeDb:
 class JajuApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {'chnlCd':'C250915-SY', 'usrId':'SY'}
+        self.user = {'chnlCd':'C260701-DI', 'usrId':'DI'}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -60,7 +60,7 @@ class JajuApiTests(unittest.TestCase):
             sql, params = self.db.calls[-1]
             self.assertIn('EXEC dbo.SP_QLT_JAJU_WORK_LIST', sql)
             self.assertIn('@PROD_ORD_NO = :barcd_val', sql)
-            self.assertEqual(params, {'chnl_cd':'C250915-SY', 'fm_dt':'2025-01-01', 'to_dt':'2026-12-31', 'barcd_val':filters.get('barcdVal'), 'rout_cd':filters.get('routCd')})
+            self.assertEqual(params, {'chnl_cd':'C260701-DI', 'fm_dt':'2025-01-01', 'to_dt':'2026-12-31', 'barcd_val':filters.get('barcdVal'), 'rout_cd':filters.get('routCd')})
         self.assertEqual(self.db.commits, 0)
 
     def test_work_all_columns_and_sql_types(self):
@@ -100,7 +100,7 @@ class JajuApiTests(unittest.TestCase):
                 self.assertEqual(response.json()['data'], [])
                 sql, params = self.db.calls[-1]
                 self.assertIn('EXEC dbo.SP_QLT_JAJU_DTL', sql)
-                self.assertEqual(params, {'chnl_cd':'C250915-SY', 'itm_cd':'650-test1111', 'insp_self_clss_cd':clss, 'insp_self_dt':'2026-05-28', 'insp_tp_cd':tp})
+                self.assertEqual(params, {'chnl_cd':'C260701-DI', 'itm_cd':'650-test1111', 'insp_self_clss_cd':clss, 'insp_self_dt':'2026-05-28', 'insp_tp_cd':tp})
         self.assertEqual(self.db.commits, 0)
 
     def test_detail_history_and_customer_identity(self):
@@ -198,7 +198,7 @@ class JajuApiTests(unittest.TestCase):
                     self.assertIn('EXEC dbo.'+procedure, sql)
                     self.assertEqual(params['cust_itm_cd'], customer)
                     self.assertEqual(params['itm_cd'], '650-test1111')
-                    self.assertEqual(params['chnl_cd'], 'C250915-SY')
+                    self.assertEqual(params['chnl_cd'], 'C260701-DI')
                     if method=='PUT' and url=='/qlt/jaju':
                         self.assertEqual(params['insp_seq'], Decimal('1'))
                         self.assertEqual(params['insp_self_val'], Decimal('1.23456'))

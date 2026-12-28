@@ -16,7 +16,7 @@ class FakeCursor:
     def __init__(self):
         self.columns = ["RTN_CD", "CLT_BIL_NO", "CHNL_CD", "AREA_CD", "CLT_CO_CD", "CLT_AMT", "DTL_CNT", "INS_CNT", "UPD_CNT", "DEL_CNT"]
         self.description = [(name,) for name in self.columns]
-        self.row = ("OK", "AP261019-0001", "C250915-SY", "100", "PRS-C001", Decimal("4000000.123"), 2, 0, 2, 0)
+        self.row = ("OK", "AP261019-0001", "C260701-DI", "100", "PRS-C001", Decimal("4000000.123"), 2, 0, 2, 0)
         self.calls = []
         self.error = None
         self.closed = False
@@ -64,7 +64,7 @@ class FakeDb:
 class CltBilUpdApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {"chnlCd": "C250915-SY", "usrId": "SY"}
+        self.user = {"chnlCd": "C260701-DI", "usrId": "DI"}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -85,16 +85,16 @@ class CltBilUpdApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json(), {
             "cltBilCd": None, "cltDcRt": None, "cltDcAmt": "0", "settleAmt": None, "lossFlg": None,
-            "rtnCd": "OK", "cltBilNo": "AP261019-0001", "chnlCd": "C250915-SY",
+            "rtnCd": "OK", "cltBilNo": "AP261019-0001", "chnlCd": "C260701-DI",
             "areaCd": "100", "cltCoCd": "PRS-C001", "cltAmt": "4000000.123", "dtlCnt": 2, "insCnt": 0, "updCnt": 2, "delCnt": 0,
         })
         sql, params = self.db.cur.calls[0]
         self.assertIn("EXEC dbo.SP_SAL_CLT_BIL_UPDATE", sql)
         self.assertEqual(sql.count("?"), 14)
-        self.assertEqual(params[:2], ("C250915-SY", "100"))
+        self.assertEqual(params[:2], ("C260701-DI", "100"))
         self.assertEqual(params[3].isoformat(), "2026-10-19")
         self.assertEqual(params[2], "AP261019-0001")
-        self.assertEqual(params[5:11], ("SY", "CASH", "BANK-1", "계좌", "SY", "세림오토모텍 10월 수금 수정"))
+        self.assertEqual(params[5:11], ("DI", "CASH", "BANK-1", "계좌", "DI", "세림오토모텍 10월 수금 수정"))
         self.assertEqual(json.loads(params[4]), [
             {**detail, "cltAmt": str(detail["cltAmt"])} for detail in self.payload["details"]
         ])
@@ -201,7 +201,7 @@ class CltBilUpdApiTests(unittest.TestCase):
             {**original[0], "cltAmt": "8000000.125", "cltRmk": "금액 및 비고 수정"},
             {"slRlseNo": "NEW-ORDER", "cltAmt": "0.001", "cltRmk": "추가"},
         ]
-        self.db.cur.row = ("OK", self.payload["cltBilNo"], "C250915-SY", "100", "PRS-C001",
+        self.db.cur.row = ("OK", self.payload["cltBilNo"], "C260701-DI", "100", "PRS-C001",
                            Decimal("8000000.126"), 2, 1, 1, 1)
         response = self.client.put(self.url, json=self.payload)
         self.assertEqual(response.status_code, 200)

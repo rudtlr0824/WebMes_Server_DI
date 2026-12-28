@@ -641,7 +641,7 @@
             ],
             "rqstDeptId": "61230",
             "rqstDt": "2026-10-29",
-            "rqstUsrId": "SY",
+            "rqstUsrId": "DI",
             "updateItems": []
           },
           {
@@ -650,7 +650,7 @@
             "rqstDeptId": "61230",
             "rqstDt": "2026-10-29",
             "rqstItmNo": "DO261028-0001",
-            "rqstUsrId": "SY",
+            "rqstUsrId": "DI",
             "updateItems": [
               {
                 "rqstItmCd": "PRD-PRS-001",

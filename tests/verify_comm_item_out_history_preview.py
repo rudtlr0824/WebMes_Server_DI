@@ -26,8 +26,8 @@ def preview():
 
         assert rows("SELECT DB_NAME() AS name")[0]["name"] == "KSTD"
         original = rows("SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.SP_COMM_ITM_OUT_HIST_LIST')) AS definition")[0]["definition"]
-        old = rows("EXEC dbo.SP_COMM_ITM_OUT_HIST_LIST @CHNL_CD=?, @RQST_ITM_NO=?", "C250915-SY", "DO261028-0001")
-        live = rows("DECLARE @CHNL_CD VARCHAR(50)=?, @RQST_ITM_NO VARCHAR(50)=?;\n" + query, "C250915-SY", "DO261028-0001")
+        old = rows("EXEC dbo.SP_COMM_ITM_OUT_HIST_LIST @CHNL_CD=?, @RQST_ITM_NO=?", "C260701-DI", "DO261028-0001")
+        live = rows("DECLARE @CHNL_CD VARCHAR(50)=?, @RQST_ITM_NO VARCHAR(50)=?;\n" + query, "C260701-DI", "DO261028-0001")
         assert [{key: row[key] for key in old[0]} for row in live] == old if old else not live
         checks.append("live_select_compiles_and_preserves_history_rows")
         added = {"RQST_DT", "ITM_GRP_NM", "RQST_ITM_QTY", "RMN_QTY", "RQST_ITM_RSN", "RQST_DEPT_ID", "RQST_USR_ID", "RQST_ITM_RMK"}

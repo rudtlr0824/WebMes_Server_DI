@@ -23,7 +23,7 @@ URL = "/comm/item/request/status"
 def run():
     engine = create_engine("mssql+pyodbc://", creator=lambda: pyodbc.connect(connection_string, timeout=5, autocommit=False))
     prior = app.dependency_overrides.copy()
-    user = {"chnlCd": "C250915-SY", "usrId": "SY"}
+    user = {"chnlCd": "C260701-DI", "usrId": "DI"}
     checks = []
     sample = []
 
@@ -38,8 +38,8 @@ def run():
 
             def snapshot():
                 return [list(session.execute(text(sql)).mappings()) for sql in (
-                    "SELECT * FROM dbo.TB_COMM_ITM_RQST WHERE CHNL_CD='C250915-SY' AND RQST_ITM_NO='DO261028-0001'",
-                    "SELECT * FROM dbo.TB_COMM_ITM_RQST_DTL WHERE CHNL_CD='C250915-SY' AND RQST_ITM_NO='DO261028-0001' ORDER BY RQST_ITM_SEQ",
+                    "SELECT * FROM dbo.TB_COMM_ITM_RQST WHERE CHNL_CD='C260701-DI' AND RQST_ITM_NO='DO261028-0001'",
+                    "SELECT * FROM dbo.TB_COMM_ITM_RQST_DTL WHERE CHNL_CD='C260701-DI' AND RQST_ITM_NO='DO261028-0001' ORDER BY RQST_ITM_SEQ",
                 )]
 
             original = snapshot()
@@ -65,9 +65,9 @@ def run():
                         check("unissued_keys_null_and_quantity_zero", all(row["insrlNo"] is None and row["insrlSeq"] is None and Decimal(row["inaudQty"]) == 0 for row in fixture))
                         check("unissued_remaining_equals_request", all(Decimal(row["rmnQty"]) == Decimal(row["rqstItmQty"]) for row in fixture))
                 user["chnlCd"] = "COMM-STATUS-NONEXISTENT-CHANNEL"
-                response = client.get(URL, params={"chnlCd": "C250915-SY"})
+                response = client.get(URL, params={"chnlCd": "C260701-DI"})
                 check("other_channel_cannot_select_fixture", response.status_code == 200 and response.json()["data"] == [])
-                user["chnlCd"] = "C250915-SY"
+                user["chnlCd"] = "C260701-DI"
                 check("reversed_dates_400", client.get(URL, params={"fmDt": "2026-10-31", "toDt": "2026-10-01"}).status_code == 400)
             check("preserved_request_unchanged", snapshot() == original)
             definition = session.execute(text("SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.SP_COMM_ITM_RQST_STATUS_LIST'))")).scalar()

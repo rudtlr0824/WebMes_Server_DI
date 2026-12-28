@@ -35,7 +35,7 @@
       "areaCd": "100",
       "coNo": "PRS-C001",
       "coNm": "세림오토모텍",
-      "rtnUsrId": "SY",
+      "rtnUsrId": "DI",
       "mastRtnRmk": "반품취소 기능 테스트",
       "orgInsrlNo": "O261020-0001",
       "orgInsrlSeq": "1",
@@ -62,9 +62,9 @@
       "rtnInaudSeq": null,
       "aprvUsrId": null,
       "aprvDt": null,
-      "creUsrId": "SY",
+      "creUsrId": "DI",
       "creDt": "2026-10-21T17:59:14.197000",
-      "updUsrId": "SY",
+      "updUsrId": "DI",
       "updDt": "2026-10-21T17:59:31.567000"
     },
     {
@@ -75,7 +75,7 @@
       "areaCd": "100",
       "coNo": "PRS-C001",
       "coNm": "세림오토모텍",
-      "rtnUsrId": "SY",
+      "rtnUsrId": "DI",
       "mastRtnRmk": "판매출고 반품등록 테스트",
       "orgInsrlNo": "O261020-0001",
       "orgInsrlSeq": "1",
@@ -102,9 +102,9 @@
       "rtnInaudSeq": null,
       "aprvUsrId": null,
       "aprvDt": null,
-      "creUsrId": "SY",
+      "creUsrId": "DI",
       "creDt": "2026-10-21T17:27:07.360000",
-      "updUsrId": "SY",
+      "updUsrId": "DI",
       "updDt": "2026-10-21T17:56:41.460000"
     }
   ],

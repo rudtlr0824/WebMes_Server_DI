@@ -36,4 +36,4 @@ STATUS_EXAMPLE = {"rtnCd": "OK", "rtnMsg": "조회 성공", "data": [{
     "insrlNo": "O261030-0001", "insrlSeq": 1, "itmGrpNm": "제품", "itmCd": "PRD-PRS-001",
     "itmNm": "프론트 브라켓 LH", "itmSzNm": "1.6T × 120 × 180", "rqstItmQty": "15.0000000000000",
     "inaudQty": "3.00000", "rmnQty": "7.0000000000000", "rqstItmRsn": "생산 테스트",
-    "rqstDeptId": "61230", "rqstUsrId": "SY", "rqstItmRmk": "청구 비고 예시"}]}
+    "rqstDeptId": "61230", "rqstUsrId": "DI", "rqstItmRmk": "청구 비고 예시"}]}

@@ -19,9 +19,9 @@ from app.db.session import connection_string, get_db
 from app.main import app
 
 BASE = "/comm/item/request"
-CHANNEL = "C250915-SY"
+CHANNEL = "C260701-DI"
 PRESERVED = "DO261028-0001"
-MASTER = {"rqstDt": "2099-12-30", "rqstDeptId": "61230", "rqstUsrId": "SY"}
+MASTER = {"rqstDt": "2099-12-30", "rqstDeptId": "61230", "rqstUsrId": "DI"}
 ITEM = {"rqstItmCd": "PRD-PRS-001", "rqstItmQty": "2.1234567890123", "rqstItmRsn": "API rollback validation", "rqstItmRmk": "temporary transaction only"}
 
 
@@ -46,7 +46,7 @@ def run():
     engine = create_engine("mssql+pyodbc://", creator=lambda: pyodbc.connect(connection_string, timeout=5, autocommit=False))
     output = {"mode": "rollback_only", "checks": [], "business_commits": 0}
     previous = app.dependency_overrides.copy()
-    user = {"chnlCd": CHANNEL, "usrId": "SY"}
+    user = {"chnlCd": CHANNEL, "usrId": "DI"}
     client = TestClient(app, raise_server_exceptions=False)
     session = Session(engine)
     proxy = RollbackOnly(session)

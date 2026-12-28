@@ -45,12 +45,12 @@ class CltStatusApiTests(unittest.TestCase):
             bindings = []
             for url, proc in zip(self.urls[:2], ["LIST", "SUM"]):
                 self.db.rows = [] if proc == "LIST" else [{"TOTAL_SALE_AMT": Decimal(0), "TOTAL_CLT_AMT": Decimal(0), "TOTAL_RMN_AMT": Decimal(0), "CO_CNT": 0}]
-                response = self.client.get(url, params={**(self.summary_params if proc == "SUM" else self.params), "cltSt": state, "coNo": " CO-1 ", "areaCd": "100", "slUsrId": "SY"})
+                response = self.client.get(url, params={**(self.summary_params if proc == "SUM" else self.params), "cltSt": state, "coNo": " CO-1 ", "areaCd": "100", "slUsrId": "DI"})
                 self.assertEqual(response.status_code, 200, response.text)
                 sql, bound = self.db.calls[-1]
                 self.assertIn("EXEC dbo.SP_SAL_CLT_STATUS_" + proc, sql)
                 self.assertNotIn("CO-1", sql)
-                self.assertEqual(bound, {"chnl_cd": "channel-one", "ym": "2026-10", "co_no": "CO-1", "area_cd": "100", **({"clt_st": state, "sl_usr_id": "SY"} if proc == "LIST" else {})})
+                self.assertEqual(bound, {"chnl_cd": "channel-one", "ym": "2026-10", "co_no": "CO-1", "area_cd": "100", **({"clt_st": state, "sl_usr_id": "DI"} if proc == "LIST" else {})})
                 bindings.append(bound)
             self.assertNotIn("clt_st", bindings[1])
 
@@ -87,7 +87,7 @@ class CltStatusApiTests(unittest.TestCase):
 
     def test_history_all_columns_order_dates_and_amounts(self):
         from app.schemas.sal.clt_status_hist_schema import CltStatusHistItem
-        self.db.rows = [{"RN": i, "SL_RLSE_NO": "S261007-0002", "SL_RLSE_DT": "2026-10-07", "CLT_BIL_NO": f"AP-{i}", "CLT_BIL_DT": dt, "MST_CLT_AMT": Decimal("3000000"), "CLT_AMT": Decimal("1000000.1234"), "CLT_BIL_SEQ": Decimal(i), "CLT_RMK": "디테일 비고", "BIL_RMK": "마스터 비고", "CRE_USR_ID": "SY", "CRE_DT": "2026-10-19 17:30:00", "UPD_USR_ID": "SY", "UPD_DT": "2026-10-19 18:30:00"} for i, dt in [(1, "2026-10-19"), (2, "2026-10-18")]]
+        self.db.rows = [{"RN": i, "SL_RLSE_NO": "S261007-0002", "SL_RLSE_DT": "2026-10-07", "CLT_BIL_NO": f"AP-{i}", "CLT_BIL_DT": dt, "MST_CLT_AMT": Decimal("3000000"), "CLT_AMT": Decimal("1000000.1234"), "CLT_BIL_SEQ": Decimal(i), "CLT_RMK": "디테일 비고", "BIL_RMK": "마스터 비고", "CRE_USR_ID": "DI", "CRE_DT": "2026-10-19 17:30:00", "UPD_USR_ID": "DI", "UPD_DT": "2026-10-19 18:30:00"} for i, dt in [(1, "2026-10-19"), (2, "2026-10-18")]]
         response = self.client.get(self.urls[2])
         self.assertEqual(response.status_code, 200)
         items = response.json()["items"]

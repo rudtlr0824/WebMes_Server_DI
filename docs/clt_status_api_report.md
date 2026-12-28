@@ -124,7 +124,7 @@ KSTD 연결을 기존 설정과 pyodbc, 연결 제한시간 5초로 시도했으
       "areaCd": "100",
       "coNo": "PRS-C001",
       "coNm": "세림오토모텍",
-      "slUsrId": "SY",
+      "slUsrId": "DI",
       "supplyAmt": "28000000",
       "taxAmt": "3150000",
       "slAmt": "31150000",
@@ -203,15 +203,15 @@ KSTD 연결을 기존 설정과 pyodbc, 연결 제한시간 5초로 시도했으
       "cltCd": null,
       "bankAcctCd": null,
       "bankAcctNm": null,
-      "cltUsrNm": "SY",
+      "cltUsrNm": "DI",
       "mstCltAmt": "3000000",
       "cltBilSeq": "1",
       "cltAmt": "1000000",
       "cltRmk": "1차 수금",
       "bilRmk": "10월 수금",
-      "creUsrId": "SY",
+      "creUsrId": "DI",
       "creDt": "2026-10-19 17:30:00",
-      "updUsrId": "SY",
+      "updUsrId": "DI",
       "updDt": "2026-10-19 17:30:00"
     }
   ]

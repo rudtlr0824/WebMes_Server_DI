@@ -86,7 +86,7 @@ class Db:
 class CommOutTests(unittest.TestCase):
     def setUp(self):
         self.db = Db()
-        self.user = {"chnlCd": "C250915-SY", "usrId": "ACTUAL"}
+        self.user = {"chnlCd": "C260701-DI", "usrId": "ACTUAL"}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -105,7 +105,7 @@ class CommOutTests(unittest.TestCase):
         sql, params = self.db.cur.calls[-1]
         self.assertIn("EXEC dbo.SP_COMM_ITM_OUT_INSERT", sql)
         self.assertEqual(sql.count("?"), 7)
-        self.assertEqual(params[:2], ("C250915-SY", INSERT_EXAMPLE["rqstItmNo"]))
+        self.assertEqual(params[:2], ("C260701-DI", INSERT_EXAMPLE["rqstItmNo"]))
         self.assertEqual(params[-2:], ("ACTUAL", 0))
         root = fromstring(params[4])
         self.assertEqual(root.tag, "ITEMS")
@@ -149,7 +149,7 @@ class CommOutTests(unittest.TestCase):
         self.assertEqual(response.json()["delMastCnt"], 0)
         sql, params = self.db.cur.calls[-1]
         self.assertIn("@INSRL_SEQ = ?", sql)
-        self.assertEqual(params, ("C250915-SY", "O261028-0009", 12, "ACTUAL"))
+        self.assertEqual(params, ("C260701-DI", "O261028-0009", 12, "ACTUAL"))
 
     def test_bad_delete_keys(self):
         for query in [{}, {"rqstItmNo": "N", "rn": 1}, {"insrlNo": " " , "insrlSeq": 1}, {"insrlNo": "x" * 16, "insrlSeq": 1}, {"insrlNo": "N", "insrlSeq": 0}, {"insrlNo": "N", "insrlSeq": 100000}]:
@@ -158,22 +158,22 @@ class CommOutTests(unittest.TestCase):
 
     def test_lists_empty_and_parameter_names(self):
         self.assertEqual(self.client.get(BASE, params={"fmDt": "2026-10-01", "search": " N "}).json()["data"], [])
-        self.assertEqual(self.db.cur.calls[-1][1], ("C250915-SY", "2026-10-01", None, "N"))
+        self.assertEqual(self.db.cur.calls[-1][1], ("C260701-DI", "2026-10-01", None, "N"))
         response = self.client.get(BASE + "/detail", params={"rqstItmNo": "N"})
         self.assertEqual(response.json()["data"], [])
         self.assertIn("OUT_DTL_LIST", self.db.cur.calls[-1][0])
-        self.assertEqual(self.db.cur.calls[-1][1], ("C250915-SY", "N"))
+        self.assertEqual(self.db.cur.calls[-1][1], ("C260701-DI", "N"))
         response = self.client.get(BASE + "/history", params={"fmDt": "2026-10-01", "toDt": "2026-10-31"})
         self.assertEqual(response.json()["data"], [])
         self.assertIn("OUT_HIST_LIST", self.db.cur.calls[-1][0])
-        self.assertEqual(self.db.cur.calls[-1][1], ("C250915-SY", None, "2026-10-01", "2026-10-31"))
+        self.assertEqual(self.db.cur.calls[-1][1], ("C260701-DI", None, "2026-10-01", "2026-10-31"))
         history_params = self.client.get("/openapi.json").json()["paths"][BASE + "/history"]["get"]["parameters"]
         self.assertEqual({param["name"] for param in history_params}, {"fmDt", "toDt"})
         self.assertTrue(all(not param.get("required", False) for param in history_params))
         self.assertEqual(self.db.commits, 0)
 
     def test_decimal_status_and_null_mapping(self):
-        self.db.cur.read_rows = [{"RN": 1, "CHNL_CD": "C250915-SY", "RQST_ITM_NO": "N", "RQST_ITM_SEQ": Decimal(1),
+        self.db.cur.read_rows = [{"RN": 1, "CHNL_CD": "C260701-DI", "RQST_ITM_NO": "N", "RQST_ITM_SEQ": Decimal(1),
             "RQST_ITM_CD": "I", "ITM_NM": None, "ITM_SZ_NM": None, "UOM_CD": None,
             "RQST_ITM_QTY": Decimal("15.0000000000001"), "OUT_QTY": Decimal("6.0000000000000"), "RMN_QTY": Decimal("9.0000000000001"),
             "RQST_ITM_RSN": None, "RQST_ITM_RMK": None, "OUT_STS": "P", "OUT_STS_NM": "부분출고", "OUT_POSS_FLG": "Y"}]
@@ -209,7 +209,7 @@ class CommOutTests(unittest.TestCase):
         self.assertEqual(rows[0]["itmGrpNm"], "완제품")
         self.assertEqual(rows[0]["rqstDt"], "2026-10-29")
         self.assertEqual(rows[0]["rqstDeptId"], "61230")
-        self.assertEqual(rows[0]["rqstUsrId"], "SY")
+        self.assertEqual(rows[0]["rqstUsrId"], "DI")
 
     def test_history_old_sql_and_null_fields_remain_compatible(self):
         from app.schemas.inaud.comm_itm_out_schema import HISTORY_EXAMPLE
@@ -263,7 +263,7 @@ class CommOutTests(unittest.TestCase):
     def test_cross_channel_result_rejected(self):
         self.db.cur.read_rows = [{"CHNL_CD": "OTHER", "RQST_ITM_NO": "N"}]
         self.assertEqual(self.client.get(BASE).status_code, 500)
-        self.db.cur.read_rows = [{"CHNL_CD": "C250915-SY", "RQST_ITM_NO": "OTHER"}]
+        self.db.cur.read_rows = [{"CHNL_CD": "C260701-DI", "RQST_ITM_NO": "OTHER"}]
         self.assertEqual(self.client.get(BASE + "/detail", params={"rqstItmNo": "N"}).status_code, 500)
 
     def test_authentication(self):

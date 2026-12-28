@@ -9,7 +9,7 @@ class SalRtnAprvReq(BaseModel):
 
 
 class SalRtnAprvRes(BaseModel):
-    model_config = {'json_schema_extra': {'example': {'rtnCd': 'OK', 'rtnMsg': 'Approved', 'rtnNo': 'QC261021-0001', 'rtnSeq': '1', 'itmCd': 'PRD-PRS-001', 'rtnQty': '2.00000', 'rtnSt': 'A', 'insrlNo': 'I261021-0002', 'insrlSeq': '1', 'locCd': '100', 'lotNo': 'LOT-EXAMPLE', 'aprvUsrId': 'SY', 'aprvDt': '2026-10-21T18:00:00'}}}
+    model_config = {'json_schema_extra': {'example': {'rtnCd': 'OK', 'rtnMsg': 'Approved', 'rtnNo': 'QC261021-0001', 'rtnSeq': '1', 'itmCd': 'PRD-PRS-001', 'rtnQty': '2.00000', 'rtnSt': 'A', 'insrlNo': 'I261021-0002', 'insrlSeq': '1', 'locCd': '100', 'lotNo': 'LOT-EXAMPLE', 'aprvUsrId': 'DI', 'aprvDt': '2026-10-21T18:00:00'}}}
     rtnCd: str = Field(..., description='Result code')
     rtnMsg: str | None = Field(None, description='Result message')
     rtnNo: str = Field(..., description='반품 번호')

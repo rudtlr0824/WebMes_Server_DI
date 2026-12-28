@@ -29,10 +29,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.parameters WHERE object_id=OBJECT_ID('dbo.SP_SY
 IF OBJECT_DEFINITION(OBJECT_ID('dbo.SP_SYS_NTC_LIST')) NOT LIKE '%@FM_DT IS NULL OR%'
     THROW 51000, 'Reviewed open date boundaries are missing.', 1;
 
-DECLARE @channel VARCHAR(50)='C250915-SY';
+DECLARE @channel VARCHAR(50)='C260701-DI';
 -- Use an existing approved user so detail/API author mapping can be verified.
-IF NOT EXISTS (SELECT 1 FROM dbo.TB_SYS_USR WHERE CHNL_CD=@channel AND USR_ID='SY')
-    THROW 51000, 'Test user SY is missing; choose an approved existing user consistently before running.', 1;
+IF NOT EXISTS (SELECT 1 FROM dbo.TB_SYS_USR WHERE CHNL_CD=@channel AND USR_ID='DI')
+    THROW 51000, 'Test user DI is missing; choose an approved existing user consistently before running.', 1;
 DECLARE @wrong_channel VARCHAR(50)='__NOTICE_REVIEW_OTHER__';
 DECLARE @marker VARCHAR(60)='NOTICE_REVIEW_'+REPLACE(CONVERT(VARCHAR(36),NEWID()),'-','');
 DECLARE @a INT, @c INT, @code VARCHAR(1), @no INT;
@@ -52,11 +52,11 @@ BEGIN TRY
 
     -- Omitted type must still create A. Both normal registration paths consume identity.
     EXEC dbo.SP_SYS_NTC_INSERT @CHNL_CD=@channel, @TIT_DESC=@marker,
-         @SUBJ_DESC=@body, @FILE_NM=N'', @NTC_FILE=NULL, @LOGIN_USR_ID='SY';
+         @SUBJ_DESC=@body, @FILE_NM=N'', @NTC_FILE=NULL, @LOGIN_USR_ID='DI';
     SELECT @a=NTC_NO FROM dbo.TB_SYS_NTC WHERE CHNL_CD=@channel AND NTC_CD='A'
       AND NTC_SEQ=1 AND TIT_DESC=@marker;
     EXEC dbo.SP_SYS_NTC_INSERT @CHNL_CD=@channel, @TIT_DESC=@marker,
-         @SUBJ_DESC=@body, @FILE_NM=N'', @NTC_FILE=NULL, @LOGIN_USR_ID='SY', @NTC_CD='C';
+         @SUBJ_DESC=@body, @FILE_NM=N'', @NTC_FILE=NULL, @LOGIN_USR_ID='DI', @NTC_CD='C';
     SELECT @c=NTC_NO FROM dbo.TB_SYS_NTC WHERE CHNL_CD=@channel AND NTC_CD='C'
       AND NTC_SEQ=1 AND TIT_DESC=@marker;
     IF @a IS NULL OR @c IS NULL OR @a=@c
@@ -68,15 +68,15 @@ BEGIN TRY
     SET IDENTITY_INSERT dbo.TB_SYS_NTC ON;
     SET @identity_insert_on=1;
     INSERT dbo.TB_SYS_NTC (CHNL_CD,NTC_CD,NTC_NO,NTC_SEQ,TIT_DESC,SUBJ_DESC,CRE_USR_ID,CRE_DT,UPD_USR_ID,UPD_DT)
-    VALUES (@channel,'B',@a,1,@marker,'B_SENTINEL','SY',GETDATE(),'SY',GETDATE()),
-           (@channel,'C',@a,1,@marker,'C_SENTINEL','SY',GETDATE(),'SY',GETDATE()),
-           (@channel,'A',@a,2,@marker,'SEQ2_SENTINEL','SY',GETDATE(),'SY',GETDATE());
+    VALUES (@channel,'B',@a,1,@marker,'B_SENTINEL','DI',GETDATE(),'DI',GETDATE()),
+           (@channel,'C',@a,1,@marker,'C_SENTINEL','DI',GETDATE(),'DI',GETDATE()),
+           (@channel,'A',@a,2,@marker,'SEQ2_SENTINEL','DI',GETDATE(),'DI',GETDATE());
     SET IDENTITY_INSERT dbo.TB_SYS_NTC OFF;
     SET @identity_insert_on=0;
 
     -- Exact-type updates on a colliding number; non-target sentinel must survive.
     INSERT @affected EXEC dbo.SP_SYS_NTC_UPDATE @CHNL_CD=@channel,@NTC_NO=@a,
-         @TIT_DESC=@title,@SUBJ_DESC=@body,@UPD_USR_ID='SY',@NTC_CD='A';
+         @TIT_DESC=@title,@SUBJ_DESC=@body,@UPD_USR_ID='DI',@NTC_CD='A';
     IF (SELECT COUNT(*) FROM @affected WHERE AFFECTED_ROWS=1)<>1
         THROW 51000, 'Expected exactly one updated A row.', 1;
     DELETE FROM @affected;
@@ -84,7 +84,7 @@ BEGIN TRY
                     AND NTC_CD='C' AND NTC_SEQ=1 AND CONVERT(VARCHAR(MAX),SUBJ_DESC)='C_SENTINEL')
         THROW 51000, 'A update touched the C sentinel.', 1;
     INSERT @affected EXEC dbo.SP_SYS_NTC_UPDATE @CHNL_CD=@channel,@NTC_NO=@a,
-         @TIT_DESC=@title,@SUBJ_DESC=@body,@UPD_USR_ID='SY',@NTC_CD='C';
+         @TIT_DESC=@title,@SUBJ_DESC=@body,@UPD_USR_ID='DI',@NTC_CD='C';
     IF (SELECT COUNT(*) FROM @affected WHERE AFFECTED_ROWS=1)<>1
         THROW 51000, 'Expected exactly one updated C row.', 1;
     DELETE FROM @affected;
@@ -106,9 +106,9 @@ BEGIN TRY
         DELETE FROM @detail;
         -- Upload and replace, then download and remove the attachment.
         INSERT @affected EXEC dbo.SP_SYS_NTC_FILE_UPDATE @CHNL_CD=@channel,@NTC_CD=@code,
-             @NTC_NO=@no,@NTC_SEQ=1,@FILE_NM='first.txt',@NTC_FILE=0x0102,@UPD_USR_ID='SY';
+             @NTC_NO=@no,@NTC_SEQ=1,@FILE_NM='first.txt',@NTC_FILE=0x0102,@UPD_USR_ID='DI';
         INSERT @affected EXEC dbo.SP_SYS_NTC_FILE_UPDATE @CHNL_CD=@channel,@NTC_CD=@code,
-             @NTC_NO=@no,@NTC_SEQ=1,@FILE_NM='replace.txt',@NTC_FILE=0x030405,@UPD_USR_ID='SY';
+             @NTC_NO=@no,@NTC_SEQ=1,@FILE_NM='replace.txt',@NTC_FILE=0x030405,@UPD_USR_ID='DI';
         IF (SELECT COUNT(*) FROM @affected WHERE AFFECTED_ROWS=1)<>2
             THROW 51000, 'Attachment upload/replace failed.', 1;
         DELETE FROM @affected;
@@ -118,7 +118,7 @@ BEGIN TRY
             THROW 51000, 'Attachment download mismatch.', 1;
         DELETE FROM @download;
         INSERT @affected EXEC dbo.SP_SYS_NTC_FILE_DELETE @CHNL_CD=@channel,@NTC_CD=@code,
-             @NTC_NO=@no,@NTC_SEQ=1,@UPD_USR_ID='SY';
+             @NTC_NO=@no,@NTC_SEQ=1,@UPD_USR_ID='DI';
         IF (SELECT COUNT(*) FROM @affected WHERE AFFECTED_ROWS=1)<>1
             THROW 51000, 'Attachment delete failed.', 1;
         DELETE FROM @affected;
@@ -140,10 +140,10 @@ BEGIN TRY
 
     -- Wrong channel cannot mutate the newly allocated number.
     INSERT @affected EXEC dbo.SP_SYS_NTC_UPDATE @CHNL_CD=@wrong_channel,@NTC_NO=@a,
-         @TIT_DESC=@title,@SUBJ_DESC=@body,@UPD_USR_ID='SY',@NTC_CD='A';
+         @TIT_DESC=@title,@SUBJ_DESC=@body,@UPD_USR_ID='DI',@NTC_CD='A';
     INSERT @affected EXEC dbo.SP_SYS_NTC_DELETE @CHNL_CD=@wrong_channel,@NTC_NO=@a,@NTC_CD='C';
     INSERT @affected EXEC dbo.SP_SYS_NTC_FILE_UPDATE @CHNL_CD=@wrong_channel,@NTC_CD='A',
-         @NTC_NO=@a,@NTC_SEQ=1,@FILE_NM='wrong.txt',@NTC_FILE=0x09,@UPD_USR_ID='SY';
+         @NTC_NO=@a,@NTC_SEQ=1,@FILE_NM='wrong.txt',@NTC_FILE=0x09,@UPD_USR_ID='DI';
     IF EXISTS (SELECT 1 FROM @affected WHERE AFFECTED_ROWS<>0)
         THROW 51000, 'Wrong channel affected a row.', 1;
     DELETE FROM @affected;
@@ -155,7 +155,7 @@ BEGIN TRY
     IF EXISTS (SELECT 1 FROM @download)
         THROW 51000, 'Wrong channel returned attachment.', 1;
     INSERT @affected EXEC dbo.SP_SYS_NTC_FILE_DELETE @CHNL_CD=@wrong_channel,@NTC_CD='A',
-         @NTC_NO=@a,@NTC_SEQ=1,@UPD_USR_ID='SY';
+         @NTC_NO=@a,@NTC_SEQ=1,@UPD_USR_ID='DI';
     IF EXISTS (SELECT 1 FROM @affected WHERE AFFECTED_ROWS<>0)
         THROW 51000, 'Wrong channel deleted attachment.', 1;
     DELETE FROM @affected;

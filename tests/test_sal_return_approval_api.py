@@ -11,7 +11,7 @@ from test_sal_return_registration_api import FakeDb
 class ApprovalApiTests(unittest.TestCase):
     def setUp(self):
         self.db = FakeDb()
-        self.user = {'chnlCd': 'C250915-SY', 'usrId': 'SY'}
+        self.user = {'chnlCd': 'C260701-DI', 'usrId': 'DI'}
         self.previous = app.dependency_overrides.copy()
         app.dependency_overrides[get_db] = lambda: self.db
         app.dependency_overrides[get_current_user] = lambda: self.user
@@ -33,7 +33,7 @@ class ApprovalApiTests(unittest.TestCase):
             r = self.client.get(self.base + '/list', params=query)
             self.assertEqual((r.status_code, r.json()), (200, []))
             self.assertEqual(self.db.calls[-1][1], {
-                'chnl_cd': 'C250915-SY', 'fm_dt': '2026-10-01',
+                'chnl_cd': 'C260701-DI', 'fm_dt': '2026-10-01',
                 'to_dt': '2026-10-21', 'co_no': 'PRS-C001',
                 'area_cd': '100', 'rtn_st': status})
 
@@ -62,7 +62,7 @@ class ApprovalApiTests(unittest.TestCase):
             self.assertEqual(r.status_code, 200, r.text)
             self.assertEqual(r.json()['insrlNo'], 'I261021-0002')
             self.assertEqual(r.json()['rtnQty'], '2.00000')
-            self.assertEqual(self.db.cur.calls[0][1], ('C250915-SY', 'QC261021-0001', 1, 'SY', (body or {}).get('inaudDt')))
+            self.assertEqual(self.db.cur.calls[0][1], ('C260701-DI', 'QC261021-0001', 1, 'DI', (body or {}).get('inaudDt')))
             self.assertEqual((self.db.commits, self.db.rollbacks), (1, 0))
             self.assertTrue(self.db.cur.closed)
 
@@ -72,7 +72,7 @@ class ApprovalApiTests(unittest.TestCase):
         r = self.client.post(self.item + '/cancel')
         self.assertEqual(r.status_code, 200, r.text)
         self.assertEqual(r.json()['delInsrlSeq'], '1')
-        self.assertEqual(self.db.cur.calls[0][1], ('C250915-SY', 'QC261021-0001', 1, 'SY'))
+        self.assertEqual(self.db.cur.calls[0][1], ('C260701-DI', 'QC261021-0001', 1, 'DI'))
 
     def test_validation_no_db_access(self):
         for q in [{}, {'fmDt': 'bad', 'toDt': '2026-10-21'}, {**self.query, 'rtnSt': 'Y'}, {'fmDt': '2026-10-22', 'toDt': '2026-10-21'}]:

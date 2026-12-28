@@ -1,6 +1,6 @@
 # 거래명세서 목록 SQL 수정 및 검증 준비
 
-기준일: 2026-10-19. DB KSTD / 채널 C250915-SY.
+기준일: 2026-10-19. DB KSTD / 채널 C260701-DI.
 
 ## 현재 상태
 
@@ -99,7 +99,7 @@ TOTAL_AMT = SUPPLY_AMT + TAX_AMT
 1. `inspect_trd_stmt_relation.sql`의 메타데이터/정의부터 조회한다. 특히 HIS 트리거와 호출 모듈에서 DTL 키/금액 전달을 추적한다. 실제 컬럼 확인 후 데이터 비교 부분을 실행한다. 정의가 NULL이면 권한/암호화를 확인한다.
 2. 기존 `inspect_trd_stmt_metadata.sql`로 나머지 테이블 PK/인덱스도 확인한다.
 3. `validate_trd_stmt_select.sql`로 각 JOIN 키 중복 0행, 업무일자 기준 상세 건수=JOIN 건수, NULL/0 금액, 단가 누락, 업무일자/등록일자 차이를 확인한다. 이 파일의 수주 연결도 잠정 조건임에 유의한다.
-4. `select_trd_stmt_list.sql`: C250915-SY / 2021-01-01~2030-01-01 / CO_NO=NULL로 조회한다. CO_NO 공백/실제 코드, 같은 날짜 조회, 역전 기간, 경계일 포함/제외를 확인한다.
+4. `select_trd_stmt_list.sql`: C260701-DI / 2021-01-01~2030-01-01 / CO_NO=NULL로 조회한다. CO_NO 공백/실제 코드, 같은 날짜 조회, 역전 기간, 경계일 포함/제외를 확인한다.
 5. CMD 연결을 확정한 후 실제 등록금액 우선 로직을 구현하고, 분할출고 포함 CMD별 합계/금액 NULL 대체/0원 유지와 기존 결과를 비교한다.
 
 `../SP_SAL_TRD_STMT_LIST.sql`은 DDL이므로 이번 조회 검증에서는 실행하지 않는다. EXEC 예시는 향후 별도 승인된 배포 이후 참고용이다.

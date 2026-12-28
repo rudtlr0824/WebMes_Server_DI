@@ -1,6 +1,6 @@
 # 자주검사(1706) 등록·수정 API 연동 검증
 
-작성일: 2026-10-23. DB KSTD, 테스트 채널 `C250915-SY`.
+작성일: 2026-10-23. DB KSTD, 테스트 채널 `C260701-DI`.
 
 ## 결과
 
@@ -17,7 +17,7 @@
 
 `app.openapi()`에서 기존 POST/PUT 경로, 요청·응답 스키마, 인증 요구를 확인했다. `/inaud`는 추가하지 않았다. 로그인 토큰은 `Authorization: Bearer <access_token>`으로 전달한다. 채널과 등록·수정 사용자는 기존 `get_current_user` 결과에서 추출한다. 요청 body의 채널·사용자 추가 필드는 로그인 정보를 덮어쓰지 않는다.
 
-기존 라우터는 채널 키 `chnlCd` / `CHNL_CD` / `chnl_cd`, 사용자 키 `usrId` / `USR_ID` / `usr_id` / `sub`를 지원한다. 사용자 키가 없을 때 기존 `sy` fallback도 그대로 있다. 이 작업에서 인증 계약을 변경하지 않았다.
+기존 라우터는 채널 키 `chnlCd` / `CHNL_CD` / `chnl_cd`, 사용자 키 `usrId` / `USR_ID` / `usr_id` / `sub`를 지원한다. 사용자 키가 없을 때 기존 `DI` fallback도 그대로 있다. 이 작업에서 인증 계약을 변경하지 않았다.
 
 작업 전에 기존 자주검사 등록·수정 6개 모듈과 유사 쓰기 모듈 `qlt_jaju_insp_ins`, `qlt_jaju_insp_upd`, `sal_rtn_ins`, 기존 FakeDb 테스트 패턴을 확인했다.
 

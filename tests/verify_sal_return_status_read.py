@@ -15,8 +15,8 @@ from app.schemas.sal.sal_rtn_status_list_schema import SalRtnStatusListItem
 
 def main():
     previous = app.dependency_overrides.copy()
-    app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C250915-SY', 'usrId': 'SY'}
-    output = {'channel': 'C250915-SY', 'verified_on': '2026-10-21', 'cases': {}}
+    app.dependency_overrides[get_current_user] = lambda: {'chnlCd': 'C260701-DI', 'usrId': 'DI'}
+    output = {'channel': 'C260701-DI', 'verified_on': '2026-10-21', 'cases': {}}
     base = {'fmDt': '2026-10-01', 'toDt': '2026-10-31'}
     cases = [('all', {}, 200), ('R', {'rtnSt': 'R'}, 200), ('A', {'rtnSt': 'A'}, 200), ('C', {'rtnSt': 'C'}, 200), ('star', {'rtnSt': '*'}, 200), ('customer', {'coNo': 'PRS-C001'}, 200), ('area', {'areaCd': '100'}, 200), ('empty_customer', {'coNo': '__NO_MATCH__'}, 200), ('empty_area', {'areaCd': '__NO_MATCH__'}, 200), ('date', {'fmDt': '2026-10-20', 'toDt': '2026-10-20'}, 200), ('invalid_status', {'rtnSt': 'Y'}, 422), ('invalid_range', {'fmDt': '2026-11-01'}, 422)]
     try:

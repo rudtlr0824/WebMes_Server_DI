@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 from app.db.session import engine, get_db
 
-CHANNEL = 'C250915-SY'
+CHANNEL = 'C260701-DI'
 FAMILIES = (
     dict(name='item', stem='dwg_itm_dwg_dtl', prefix='dwg', key='itm_cd',
          seq='itm_dwg_seq', table='TB_CD_ITM_DWG_RVIS', column='ITM_CD',
@@ -126,7 +126,7 @@ def preflight():
                     transaction_or_nested_execution_tokens=controls))
             out['families'].append(item)
         out['test_user'] = fetch(db, 'SELECT USR_ID,USR_N1ST_NM FROM dbo.TB_SYS_USR '
-                                    "WHERE CHNL_CD=:channel AND USR_ID='SY'", {'channel': CHANNEL})
+                                    "WHERE CHNL_CD=:channel AND USR_ID='DI'", {'channel': CHANNEL})
         out['fingerprints'] = {table: fingerprint(db, table) for table in WATCH_TABLES}
         out['blockers'] = []
         for f in out['families']:
@@ -139,7 +139,7 @@ def preflight():
             if not all(p['service_parameter_match'] for p in f['procedures']):
                 out['blockers'].append(f['name'] + ': procedure parameter mismatch')
         if not out['test_user']:
-            out['blockers'].append('Missing SY test user')
+            out['blockers'].append('Missing DI test user')
     return out
 
 
@@ -208,13 +208,13 @@ class GuardedCursor:
                 if action == 'INS':
                     assert g.insert_count < 12, 'Approved 12-row scope exceeded'
                     assert bound[f['prefix'].upper() + '_NM'].startswith(g.marker)
-                    assert bound['CRE_USR_ID'] == bound['UPD_USR_ID'] == 'SY'
+                    assert bound['CRE_USR_ID'] == bound['UPD_USR_ID'] == 'DI'
                     g.insert_count += 1
                 else:
                     target = (f['name'], bound[key_param], int(bound[f['seq'].upper()]))
                     assert target in g.created, 'Attempt to modify/delete an existing row'
                     if action == 'UPD':
-                        assert bound['UPD_USR_ID'] == 'SY'
+                        assert bound['UPD_USR_ID'] == 'DI'
             g.calls.append({'procedure': name, 'action': action})
         else:
             # Only the exact preservation SELECT used by the reviewed PUT service.
@@ -308,7 +308,7 @@ def api_test(snapshot, execute=False):
         guard.commit()
         out['session_and_dbapi_commit_probes_preserved_transaction'] = True
         app.dependency_overrides[get_db] = lambda: session
-        app.dependency_overrides[get_current_user] = lambda: {'chnlCd': CHANNEL, 'usrId': 'SY'}
+        app.dependency_overrides[get_current_user] = lambda: {'chnlCd': CHANNEL, 'usrId': 'DI'}
 
         def req(client, label, method, url, expected=200, **kwargs):
             check()
@@ -331,7 +331,7 @@ def api_test(snapshot, execute=False):
             assert actual == stored == expected
             assert item[f['prefix'] + '_file_nm'] == expected_name
             assert row[f['prefix'].upper() + '_FILE_NM'] == expected_name
-            assert row['CRE_USR_ID'] == row['UPD_USR_ID'] == 'SY'
+            assert row['CRE_USR_ID'] == row['UPD_USR_ID'] == 'DI'
             out['byte_comparisons'].append(dict(family=f['name'], seq=seq, stage=stage,
                 byte_length=len(expected), input_sha256=hashlib.sha256(expected).hexdigest(),
                 database_sha256=hashlib.sha256(stored).hexdigest(),
@@ -496,7 +496,7 @@ def api_test(snapshot, execute=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute-api', action='store_true', help='Separately approved rollback scope only')
-    parser.add_argument('--approved-rollback-scope', default='', help='Required exact scope: C250915-SY:12-new-drawing-rows')
+    parser.add_argument('--approved-rollback-scope', default='', help='Required exact scope: C260701-DI:12-new-drawing-rows')
     parser.add_argument('--rehearse', action='store_true', help='Read-only GET and commit-interception rehearsal')
     args = parser.parse_args()
     assert not (args.execute_api and args.rehearse), 'Choose one mode'
