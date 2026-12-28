@@ -17,16 +17,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Apply temporary DI development TLS exception
-        shell: powershell
-        run: |
-          @'
-          import runpy, subprocess
-          deploy = runpy.run_path(r"E:\DI_MES\shared\di.py")
-          release = deploy["active"]()
-          raise SystemExit(subprocess.call([deploy["python"](release), "scripts/configure_di_tls.py"]))
-          '@ | & (Get-Content 'E:\DI_MES\shared\python.txt' -First 1) -I -
-          exit $LASTEXITCODE
       - name: Publish api
         shell: powershell
         run: |
