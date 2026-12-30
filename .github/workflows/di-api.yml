@@ -22,6 +22,23 @@ jobs:
         run: |
           & (Get-Content 'E:\DI_MES\shared\python.txt' -First 1) 'E:\DI_MES\shared\di.py' api
           exit $LASTEXITCODE
+      - name: Identify failed deployment stage
+        if: failure()
+        shell: powershell
+        run: |
+          # Report only known failure categories. Do not upload server logs or environment values.
+          $log = Get-Content -LiteralPath 'E:\DI_MES\logs\deploy.log' -Tail 90
+          $block = ($log -join "`n") -split 'API task' | Select-Object -Last 1
+          $categories = 'No matching distribution','Could not find a version','pip install','Could not install','venv','pip','Timeout','SSL','PermissionError','Access is denied','No space','WinError [0-9]+','API port already occupied','API failed','connection','ReadTimeout','getaddrinfo','in use','ValueError','FileNotFoundError','ProxyError','OSError','HTTP error [0-9]+'
+          foreach ($pattern in $categories) {
+            if ($block -match $pattern) { Write-Output ("Deployment stage hint " + $Matches[0]) }
+          }
+          if ($block -match 'API failed, see .+?(api-[a-f0-9]{10}\.log)') {
+            $trace = Get-Content -LiteralPath (Join-Path 'E:\DI_MES\logs' $Matches[1]) -Tail 45
+            foreach ($line in $trace) {
+              if ($line -match '(\w+Error|\w+Exception):|[\\/]app[\\/]di[\\/]\w+\.py", line [0-9]+') { Write-Output ("Service hint " + $Matches[0]) }
+            }
+          }
       - name: Check deployed database connection
         shell: powershell
         run: |
