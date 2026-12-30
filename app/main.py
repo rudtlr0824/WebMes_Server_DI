@@ -439,6 +439,12 @@ async def preflight_handler(rest_of_path: str):
 # ─────────────────────────────
 # 인증 / 로그인 / 토큰
 app.include_router(auth_router)
+
+# 대일전자 확장 API는 기존 로그인 세션과 회사별 별도 권한을 함께 확인한다.
+from app.di.api import make_router as make_di_router
+from app.core.dependencies import get_current_user as di_identity
+from app.db.session import get_db as di_session
+app.include_router(make_di_router(di_session, di_identity))
 # ───────────────────────────────시스템────────────────────────────────────────────────────────
 # 시스템 관리 - 공지사항
 app.include_router(notice_router)
