@@ -45,6 +45,24 @@ audit = Table("TB_DI_AUDIT", metadata,
     Column("current_value", Unicode(None)))
 
 
+receipts = Table("TB_DI_RECEIPTS", metadata,
+    Column("CHNL_CD", Unicode(24), primary_key=True),
+    Column("number", Unicode(36), primary_key=True),
+    Column("customer", Unicode(80), nullable=False),
+    Column("day", Date, nullable=False),
+    Column("version", Integer, nullable=False),
+    Column("attributes", Unicode(None), nullable=False))
+allocations = Table("TB_DI_ALLOCATIONS", metadata,
+    Column("CHNL_CD", Unicode(24), primary_key=True),
+    Column("number", Unicode(36), primary_key=True),
+    Column("header", Unicode(36), primary_key=True),
+    Column("paid", Numeric(19, 3), nullable=False),
+    Column("discount", Numeric(19, 3), nullable=False),
+    Column("remark", Unicode(500)),
+    ForeignKeyConstraint(["CHNL_CD", "number"], [receipts.c.CHNL_CD, receipts.c.number]),
+    ForeignKeyConstraint(["CHNL_CD", "header"], [tables["sales_headers"].c.CHNL_CD, tables["sales_headers"].c.id]))
+
+
 def ddl():
     dialect = mssql.dialect()
     dialect.server_version_info = (15, 0)  # SQL Server 2019 이상, 날짜는 DATE로 생성

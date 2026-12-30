@@ -200,7 +200,8 @@ def test_series_and_sql(s):
     from pathlib import Path
     path = Path(__file__).resolve().parents[1] / "sql" / "di_extension.sql"
     assert ddl() == path.read_text(encoding="utf-8")
-    assert ddl().count("CREATE TABLE") == 34
+    assert ddl().count("CREATE TABLE") == 36
+    assert "TB_DI_RECEIPTS" in ddl() and "TB_DI_ALLOCATIONS" in ddl()
 
 
 def test_lot_and_process(s):

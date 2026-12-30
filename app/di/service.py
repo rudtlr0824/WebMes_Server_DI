@@ -321,6 +321,9 @@ class Store:
 
     def validate(self, key, row, old):
         affected = [r for r in (row, old) if r]
+        if key == "completions" and old:
+            from .collections_api import validate_balances
+            validate_balances(self)
         if key in ("plans", "completions", "finals", "shipments", "runs"):
             for lot_id in {r["lot"] for r in affected}:
                 order = self.get("orders", lot_id)

@@ -38,6 +38,14 @@ def make_router(db_provider, identity):
             db.rollback()
             raise HTTPException(503, "대일전자 확장 DB 연결 또는 테이블 구성을 확인하세요.") from exc
 
+    from .collections_api import attach
+    attach(router, service)
+
+    @router.get("/masters/hidden")
+    def hidden(store: Store = Depends(service)):
+        from .reference import LEGACY_SOURCES, legacy_codes
+        return {k: legacy_codes(store, k) for k in LEGACY_SOURCES}
+
     @router.get("/sales-order")
     def sales(store: Store = Depends(service)):
         return {"rtnCd": "OK", "data": jsonable_encoder(read_sales(store))}
